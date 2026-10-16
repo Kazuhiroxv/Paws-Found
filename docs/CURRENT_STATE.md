@@ -75,7 +75,7 @@ see §4a. **Correction 7 adds no migration**; 013 is the final schema cleanup.
 | Production | **https://paws-found-production.up.railway.app** (Railway: PHP 8.3 + Apache, MySQL 9.4) |
 | What Railway deploys | remote **`portfolio`** → `Kazuhiroxv/Paws-Found`, branch `team/current`. A push there triggers a build. |
 | Team repository | remote **`origin`** → `Arkemic/paws-and-found`. **Its push URL is disabled on purpose** (`DISABLED-do-not-push-to-team-repo`). Do not re-enable it. |
-| Last deployed commit | **`2947a43`** "docs: reopening a decision; counts to 689" (bundle `assets/index-C9niofAT.js`) |
+| Last deployed commit | **`ef12898`** "Privacy Notice: a dialog every visitor answers before using the site", on branch `release/demo-2026-10-07`, 16 October 2026 (bundle `assets/index-qzs_2cXz.js`). Before it: `5041384` on 7 October, with migrations 008–013 applied to the production database; before that `2947a43`. |
 | Local stack | XAMPP at `C:\xampp`: Apache + PHP 8.3, **MariaDB 10.4 on port 3307** (not 3306), database `pawsandfound`. Vite dev server on `:5173`. |
 | Stack | React 19 + Vite 8 + Tailwind 4 + React Router 7 + Leaflet; PHP REST API in `api/`; MySQL schema `database/schema.sql` (24 tables, 34 FKs, through migration 013) |
 
@@ -226,8 +226,8 @@ footer. **Privacy Notice acknowledgement**: an account whose latest consent is
 for an older notice version sees a message that does not block anything,
 with "Review Privacy Notice" and "Acknowledge"; acknowledging writes a
 `privacy_consents` row and a `privacy_notice_acknowledged` activity row
-(`POST /api/auth/privacy-acknowledgement`). *(Replaced on 2026-10-16, on the
-development branch only, by a dialog every visitor must answer before using
+(`POST /api/auth/privacy-acknowledgement`). *(Replaced on 2026-10-16, and
+deployed the same day, by a dialog every visitor must answer before using
 the site — `docs/DECISIONS.md`, "The Privacy Notice is agreed to before the
 site is used".)* The notice version stays
 2026-10-03. The report list API now also returns `created_at` to signed-in
@@ -584,9 +584,16 @@ Rolling back and operating the live site: [PRODUCTION_RUNBOOK.md](PRODUCTION_RUN
 
 ## 10. Still open
 
-- **Section 4 and Corrections 1–7 are committed locally, not deployed**
-  (12 commits; §1). Shipping them is Kyle's call, and they need migrations
-  `008` to `013` on Railway first (§4a), then the IP check.
+- **Deployed.** Section 4, Corrections 1–7, migration 013 and the Privacy
+  Notice dialog are in production: `5041384` on 7 October (migrations 008–013
+  applied first, backup taken), `ef12898` on 16 October (no migration).
+  Production deploys from `release/demo-2026-10-07` (worktree
+  `C:\Projects\paws-and-found-release`), which leaves out the Claude
+  tooling commits on this branch (the project-context restructure is
+  reverted there; the audit guard and Playwright tooling are not on it).
+  **Still not reported back by Kyle** from the 7 October checklist: the
+  verifier run (it signs in), the two-network IP check in Logs → Sessions,
+  and turning the Railway MySQL public proxy off.
 - **Schema freeze status (6 October 2026)** — `docs/final-schema-audit.md`
   is the schema source of truth. Cancel (register 16): **DEFERRED PENDING
   INSTRUCTOR CLARIFICATION**, no Cancel publication state. Reset (11):
@@ -598,11 +605,11 @@ Rolling back and operating the live site: [PRODUCTION_RUNBOOK.md](PRODUCTION_RUN
   The freeze, the final ERD and then the production backup and migrations
   follow, in that order (`docs/DECISIONS.md`, "Schema freeze notes").
 - **No automatic log retention** (`docs/security-activity-logging.md`).
-- **Privacy Notice dialog (2026-10-16), development branch only, not deployed.**
+- **Privacy Notice dialog (2026-10-16), deployed the same day (`ef12898`).**
   Every visitor agrees to the notice in a dialog that cannot be dismissed
   before using the site (guests: remembered in the browser; accounts:
-  `privacy_consents`). Production still shows Correction 7's message;
-  deploying the dialog needs Kyle's go-ahead.
+  `privacy_consents`). Production's existing accounts agreed to 2026-09-23,
+  so each is asked once at its next visit — the demonstration accounts too.
 - **The Filipino has not had a native-speaker review**; recommended before the
   final presentation (`docs/localization.md` §7).
 - **Feature freeze after Correction 7**: nothing new unless a clarification
