@@ -30,6 +30,8 @@ function handle_reference(string $method, ?string $identifier): never
             'breeds' => reference_breeds(),
             'areas' => reference_areas(),
             'cities' => reference_cities(),
+            // Map -> form (V2 Phase 2C): which city a pin falls in.
+            'locate' => reference_locate(),
             default => null,
         };
     }
@@ -96,10 +98,13 @@ function reference_cities(): never
         json_error("Say which area: 'area' must be a 10-digit PSGC code.", 422);
     }
 
+    // With the centre of each, when boundaries are loaded (migration 015), so
+    // choosing a city can move the map to it (V2 Phase 2C).
     $statement = db()->prepare(
-        "SELECT city_code, city_name, is_city
-           FROM ph_cities
-          WHERE area_code = :area
+        "SELECT c.city_code, c.city_name, c.is_city, b.center_lat, b.center_lng
+           FROM ph_cities c
+      LEFT JOIN ph_city_boundaries b ON b.city_code = c.city_code
+          WHERE c.area_code = :area
           ORDER BY CASE WHEN city_name LIKE 'City of %' THEN SUBSTRING(city_name, 9) ELSE city_name END,
                    city_name"
     );
@@ -114,5 +119,49 @@ function reference_cities(): never
         'code' => $row['city_code'],
         'name' => $row['city_name'],
         'is_city' => (bool) $row['is_city'],
+        'center' => $row['center_lat'] === null ? null
+            : ['lat' => (float) $row['center_lat'], 'lng' => (float) $row['center_lng']],
     ], $rows)]);
+}
+
+/**
+ * GET /api/reference/locate?lat=14.65&lng=121.05 — the city or municipality a
+ * point falls in, from the PSGC boundaries (migration 015), or null.
+ *
+ * A suggestion for the report form, which the reporter confirms; never a
+ * correction. Public reference data about a point the caller already has:
+ * nothing about any report is read. The bounding box narrows the candidates
+ * with an ordinary index; ST_Contains decides.
+ */
+function reference_locate(): never
+{
+    $lat = $_GET['lat'] ?? null;
+    $lng = $_GET['lng'] ?? null;
+    if (!is_numeric($lat) || !is_numeric($lng)) {
+        json_error("Give 'lat' and 'lng' as numbers.", 422);
+    }
+    $lat = (float) $lat;
+    $lng = (float) $lng;
+    if ($lat < 4.2 || $lat > 21.4 || $lng < 114.0 || $lng > 127.0) {
+        json_response(['data' => null]);
+    }
+
+    $statement = db()->prepare(
+        "SELECT b.city_code, c.city_name, a.area_code, a.area_name
+           FROM ph_city_boundaries b
+           JOIN ph_cities c ON c.city_code = b.city_code
+           JOIN ph_areas a  ON a.area_code = c.area_code
+          WHERE :lat1 BETWEEN b.min_lat AND b.max_lat AND :lng1 BETWEEN b.min_lng AND b.max_lng
+            AND ST_Contains(b.boundary, ST_GeomFromText(:point))
+          LIMIT 1"
+    );
+    $statement->execute([':lat1' => $lat, ':lng1' => $lng, ':point' => sprintf('POINT(%.7F %.7F)', $lng, $lat)]);
+    $row = $statement->fetch();
+
+    json_response(['data' => $row ? [
+        'city_code' => $row['city_code'],
+        'city_name' => $row['city_name'],
+        'area_code' => $row['area_code'],
+        'area_name' => $row['area_name'],
+    ] : null]);
 }

@@ -636,8 +636,10 @@ if (!/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
   check('REPORT-ACTIONS-2', 'An Active report at 390px: the More menu still holds Edit report and Close report',
     menuItems.includes('Edit report') && menuItems.includes('Close report'), menuItems.join(', '))
 
-  // EDIT-MATCH-2: a report with an open possible match is frozen. Milo is one
-  // in the seed: no Edit anywhere on its card, and its edit address explains.
+  // EDIT-MATCH-2 (V2 Phase 1): a report with an open possible match is still
+  // editable, as a revision a coordinator approves only after the pairing is
+  // resolved. Milo is one in the seed: its card offers Edit, and the edit page
+  // opens the form with the note that changes are reviewed first.
   const milo = await page.evaluate(() => {
     const card = [...document.querySelectorAll('#reports-panel article')].find((c) => c.innerText.includes('Milo'))
     const actions = card ? [...card.querySelectorAll('a, button')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()) : []
@@ -646,10 +648,10 @@ if (!/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
   await page.goto(BASE + '/dashboard/reports/1/edit', { waitUntil: 'networkidle2' })
   await pause(1000)
   const paused = await page.evaluate(() => ({ title: document.querySelector('main h1')?.textContent.trim(),
-    form: Boolean(document.querySelector('main form, main [role=tablist] ~ * input')) }))
-  check('EDIT-MATCH-2', 'Possible Match (Milo): no Edit on its card; its edit address says editing is paused',
-    !milo.editLink && !milo.menu && !milo.actions.some((a) => /^Edit/.test(a)) && milo.actions.includes('Close report')
-      && paused.title === 'Editing is paused',
+    note: document.querySelector('main [role=note]')?.textContent ?? '' }))
+  check('EDIT-MATCH-2', 'Possible Match (Milo): Edit is offered; the edit page says changes are reviewed first',
+    // Edit and Close share the More menu, as on any open report (REPORT-ACTIONS-2).
+    (milo.editLink || milo.menu) && paused.title === 'Edit Milo' && paused.note.includes('Pet Coordinator first'),
     `card: ${milo.actions.join(', ')}; edit page: ${paused.title}`)
 
   // 4: closing through the new button still asks first, and Keep it open keeps it.
@@ -762,13 +764,24 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
   // Milo's pairing is now withdrawn and report 2 is Active again, so its finder
   // may edit it. The pairing keeps the reasons it was made with ("dog"), the
   // report card shows today's turtle, and the page has to say which is which.
-  // (Editing under an OPEN pairing is refused; that is audit EM-03.)
-  const edited = await finder.evaluate(async (api) => {
+  // V2 Phase 1: the edit is a revision; a coordinator approves it (the
+  // pairing is no longer open, so approval is allowed) before the report
+  // reads "turtle".
+  const send = (who, path, method, body) => who.evaluate(async (api, path, method, body) => {
     const me = await (await fetch(api + '/auth/me', { credentials: 'include' })).json()
-    return (await fetch(api + '/reports/2', { method: 'PUT', credentials: 'include',
+    return (await fetch(api + path, { method, credentials: 'include',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': me.csrf_token ?? '' },
-      body: JSON.stringify({ species: 'other', breed: 'turtle' }) })).status
-  }, API)
+      body: JSON.stringify(body) })).status
+  }, API, path, method, body)
+  const submitted = await send(finder, '/reports/2', 'PUT', { species: 'other', breed: 'turtle' })
+  // The coordinator names the revision and edit they reviewed (the server
+  // refuses a decision about something changed since).
+  const seen = await staff.evaluate(async (api) =>
+    (await (await fetch(api + '/reports/2', { credentials: 'include' })).json()).data?.pending_revision, API)
+  const edited = submitted === 200
+    ? await send(staff, '/reports/2/revision', 'PATCH',
+      { action: 'approve', revision_id: seen?.revision_id, edit_count: seen?.edit_count })
+    : submitted
   await staff.goto(BASE + '/staff/matches', { waitUntil: 'networkidle2' })
   await pause(1000)
   await staff.evaluate(() => [...document.querySelectorAll('[role=tab], button')].find((t) => t.textContent.trim().startsWith('Ruled out'))?.click())

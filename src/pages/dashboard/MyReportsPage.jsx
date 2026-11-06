@@ -296,17 +296,18 @@ function ReportCaseCard({ report, openMatches, onClose }) {
   const isPublished = report.publicationStatus === PUBLISHED
   // Only a published report has a case to close (Correction 4).
   const canClose = isPublished && report.status !== REPORT_STATUSES.CLOSED
-  // Only an Active report is editable. A finished case keeps its details, and
-  // one with an open possible match is frozen so the pairing's score and
-  // signals keep describing the report being verified. The API refuses both
-  // with a 409; offering a button that can only fail is worse than not
-  // offering it. Close stays available either way.
+  // An open case is editable. A finished case keeps its details (the API
+  // answers 409). V2 Phase 1: a published report's edit is a revision a Pet
+  // Coordinator approves, so a report with an open possible match is editable
+  // too: the pairing keeps describing the approved version, and the change
+  // cannot be approved until the pairing is resolved. Hiding your own email
+  // never waits.
   //
-  // Correction 4: a report waiting for review is frozen too, so the
-  // coordinator approves what they read; one that was not approved is
-  // editable, then submitted again from its page; a removed one is not.
+  // Correction 4: a report waiting for review is frozen, so the coordinator
+  // approves what they read; one that was not approved is editable, then
+  // submitted again from its page; a removed one is not.
   const canEdit =
-    (isPublished && report.status === REPORT_STATUSES.ACTIVE) ||
+    (isPublished && OPEN_STATUSES.includes(report.status)) ||
     report.publicationStatus === PUBLICATION_STATUSES.REJECTED
   const kind = [speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')
 

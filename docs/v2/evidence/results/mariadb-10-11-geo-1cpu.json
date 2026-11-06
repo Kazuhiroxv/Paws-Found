@@ -1,0 +1,453 @@
+{
+ "image": "mariadb:10.11",
+ "limits": {
+  "db_cpus": "1",
+  "php_cpus": "1",
+  "db_memory": "1g",
+  "php_memory": "256m"
+ },
+ "version": "10.11.19-MariaDB-ubu2204",
+ "load_seconds": {
+  "bgy_medres": 10.2,
+  "city_medres": 1.0,
+  "bgy_hires": 15.2,
+  "city_hires": 2.7
+ },
+ "rows": {
+  "bgy_medres": 42008,
+  "bgy_hires": 42008,
+  "city_medres": 1642,
+  "city_hires": 1642
+ },
+ "invalid_geometry": "ST_IsValid does not exist on MariaDB",
+ "size_mb": {
+  "spike_report": {
+   "data": 0.4,
+   "index": 0.2
+  },
+  "bgy_hires": {
+   "data": 46.6,
+   "index": 1.5
+  },
+  "city_medres": {
+   "data": 4.5,
+   "index": 0.0
+  },
+  "city_hires": {
+   "data": 32.5,
+   "index": 0.0
+  },
+  "bgy_medres": {
+   "data": 11.5,
+   "index": 1.5
+  }
+ },
+ "geo": {
+  "php": "8.3.36",
+  "version": "10.11.19-MariaDB-ubu2204",
+  "variants": {
+   "barangay medres, Cartesian": {
+    "table": "bgy_medres",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": "1",
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.287,
+     "p95_ms": 0.774,
+     "p99_ms": 1.06,
+     "max_ms": 7.006,
+     "barangay_correct": 912,
+     "city_correct": 973,
+     "no_match": 22,
+     "multiple": 5,
+     "sample_wrong": [
+      [
+       "123.4044049",
+       "9.8266940",
+       "0702207005",
+       [
+        "0702207029"
+       ]
+      ],
+      [
+       "121.3527064",
+       "16.6564429",
+       "0205006008",
+       [
+        "0205006010"
+       ]
+      ],
+      [
+       "120.9667356",
+       "13.9129663",
+       "0401025002",
+       [
+        "0401025009"
+       ]
+      ],
+      [
+       "122.9426708",
+       "11.2996714",
+       "0603027019",
+       [
+        "0603027027"
+       ]
+      ],
+      [
+       "121.0370933",
+       "13.8781686",
+       "0401002006",
+       [
+        "0401009013"
+       ]
+      ],
+      [
+       "123.6216803",
+       "8.2354004",
+       "1004217011",
+       [
+        "1004217004"
+       ]
+      ],
+      [
+       "125.6902700",
+       "8.6227689",
+       "1600303007",
+       [
+        "1600303023"
+       ]
+      ],
+      [
+       "121.7690511",
+       "16.7749687",
+       "0203102047",
+       [
+        "0203102054"
+       ]
+      ]
+     ]
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.172,
+     "p95_ms": 0.55,
+     "p99_ms": 0.774,
+     "max_ms": 1.405,
+     "no_match": 257
+    },
+    "reference": {
+     "city_correct": 122,
+     "city_total": 123,
+     "barangay_correct": 104,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 94,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ],
+      [
+       "Tañong Barangay Hall",
+       "1380700011",
+       [
+        "1380700001"
+       ]
+      ],
+      [
+       "Zapote Barangay Hall",
+       "1380200009",
+       []
+      ]
+     ]
+    }
+   },
+   "barangay hires, Cartesian": {
+    "table": "bgy_hires",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": "1",
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.172,
+     "p95_ms": 0.402,
+     "p99_ms": 0.621,
+     "max_ms": 2.45,
+     "barangay_correct": 1000,
+     "city_correct": 1000,
+     "no_match": 0,
+     "multiple": 1,
+     "sample_wrong": []
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.149,
+     "p95_ms": 0.46,
+     "p99_ms": 0.824,
+     "max_ms": 2.238,
+     "no_match": 255
+    },
+    "reference": {
+     "city_correct": 123,
+     "city_total": 123,
+     "barangay_correct": 106,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 96,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "no_index_medres": {
+   "n": 15,
+   "p50_ms": 25.15,
+   "p95_ms": 31.154,
+   "p99_ms": 31.154,
+   "max_ms": 31.164
+  },
+  "city_medres": {
+   "n": 1000,
+   "p50_ms": 0.215,
+   "p95_ms": 0.549,
+   "p99_ms": 0.847,
+   "max_ms": 7.855,
+   "correct": 977
+  },
+  "distance_15km": {
+   "n": 500,
+   "p50_ms": 0.231,
+   "p95_ms": 1.52,
+   "p99_ms": 4.089,
+   "max_ms": 27.374,
+   "median_found": 9,
+   "max_found": 2017,
+   "plan_key": "pt",
+   "plan_type": "range"
+  },
+  "distance_check_m": 571024.0893738631,
+  "tx": false,
+  "read_errors": []
+ },
+ "geo_tx": {
+  "php": "8.3.36",
+  "version": "10.11.19-MariaDB-ubu2204",
+  "variants": {
+   "barangay medres, Cartesian": {
+    "table": "bgy_medres",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": "1",
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.412,
+     "p95_ms": 1.191,
+     "p99_ms": 1.506,
+     "max_ms": 2.497,
+     "barangay_correct": 912,
+     "city_correct": 973,
+     "no_match": 22,
+     "multiple": 5,
+     "sample_wrong": [
+      [
+       "123.4044049",
+       "9.8266940",
+       "0702207005",
+       [
+        "0702207029"
+       ]
+      ],
+      [
+       "121.3527064",
+       "16.6564429",
+       "0205006008",
+       [
+        "0205006010"
+       ]
+      ],
+      [
+       "120.9667356",
+       "13.9129663",
+       "0401025002",
+       [
+        "0401025009"
+       ]
+      ],
+      [
+       "122.9426708",
+       "11.2996714",
+       "0603027019",
+       [
+        "0603027027"
+       ]
+      ],
+      [
+       "121.0370933",
+       "13.8781686",
+       "0401002006",
+       [
+        "0401009013"
+       ]
+      ],
+      [
+       "123.6216803",
+       "8.2354004",
+       "1004217011",
+       [
+        "1004217004"
+       ]
+      ],
+      [
+       "125.6902700",
+       "8.6227689",
+       "1600303007",
+       [
+        "1600303023"
+       ]
+      ],
+      [
+       "121.7690511",
+       "16.7749687",
+       "0203102047",
+       [
+        "0203102054"
+       ]
+      ]
+     ]
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.262,
+     "p95_ms": 0.632,
+     "p99_ms": 0.784,
+     "max_ms": 1.182,
+     "no_match": 257
+    },
+    "reference": {
+     "city_correct": 122,
+     "city_total": 123,
+     "barangay_correct": 104,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 94,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ],
+      [
+       "Tañong Barangay Hall",
+       "1380700011",
+       [
+        "1380700001"
+       ]
+      ],
+      [
+       "Zapote Barangay Hall",
+       "1380200009",
+       []
+      ]
+     ]
+    }
+   },
+   "barangay hires, Cartesian": {
+    "table": "bgy_hires",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": "1",
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.441,
+     "p95_ms": 1.264,
+     "p99_ms": 1.749,
+     "max_ms": 3.325,
+     "barangay_correct": 1000,
+     "city_correct": 1000,
+     "no_match": 0,
+     "multiple": 1,
+     "sample_wrong": []
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.575,
+     "p95_ms": 1.44,
+     "p99_ms": 1.934,
+     "max_ms": 3.125,
+     "no_match": 255
+    },
+    "reference": {
+     "city_correct": 123,
+     "city_total": 123,
+     "barangay_correct": 106,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 96,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "no_index_medres": {
+   "n": 15,
+   "p50_ms": 21.586,
+   "p95_ms": 26.389,
+   "p99_ms": 26.389,
+   "max_ms": 28.792
+  },
+  "city_medres": {
+   "n": 1000,
+   "p50_ms": 0.959,
+   "p95_ms": 1.717,
+   "p99_ms": 2.232,
+   "max_ms": 5.465,
+   "correct": 977
+  },
+  "distance_15km": {
+   "n": 500,
+   "p50_ms": 1.322,
+   "p95_ms": 4.187,
+   "p99_ms": 11.28,
+   "max_ms": 16.462,
+   "median_found": 9,
+   "max_found": 2017,
+   "plan_key": "pt",
+   "plan_type": "range"
+  },
+  "distance_check_m": 571024.0893738631,
+  "tx": true,
+  "read_errors": []
+ }
+}

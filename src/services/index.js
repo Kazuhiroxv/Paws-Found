@@ -18,6 +18,7 @@ import * as moderationService from './moderationService'
 import * as categoryService from './categoryService'
 import * as referenceService from './referenceService'
 import * as logService from './logService'
+import * as analyticsService from './analyticsService'
 
 export {
   petService,
@@ -28,5 +29,6 @@ export {
   categoryService,
   referenceService,
   logService,
+  analyticsService,
 }
 export { NotFoundError } from './errors'

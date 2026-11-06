@@ -47,6 +47,7 @@ import { ReportMap } from '@/components/LazyMaps'
 import { ReportTypeBadge } from '@/components/ReportTypeBadge'
 import { PublicationBadge, StatusBadge } from '@/components/StatusBadge'
 import { PublicationPanel } from '@/components/PublicationPanel'
+import { RevisionPanel } from '@/components/RevisionPanel'
 import { Timeline } from '@/components/Timeline'
 import { FlagReportDialog } from '@/components/FlagReportDialog'
 import { PhotoLightbox } from '@/components/PhotoLightbox'
@@ -97,6 +98,7 @@ export function PetDetailPage({ role }) {
   // What a review decision just did. Kept here, not in the panel: the report
   // reloads after the decision, which remounts the panel.
   const [publicationNotice, setPublicationNotice] = useState(null)
+  const [revisionNotice, setRevisionNotice] = useState(null)
   const openFinish = (kind) => {
     setFinishError(null)
     setCloseReason('')
@@ -286,6 +288,11 @@ export function PetDetailPage({ role }) {
         )}
       </ConfirmDialog>
 
+      {location.state?.revisionSaved && isOwner && (
+        <p role="status" className="rounded-control border border-border bg-surface-alt px-4 py-3 text-sm text-fg">
+          {t('revision.saved')}
+        </p>
+      )}
       {photoWarning && isOwner && (
         <p role="alert" className="rounded-control border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-fg">
           {t('detail.photoWarning', { message: photoWarning })}
@@ -562,6 +569,19 @@ export function PetDetailPage({ role }) {
             }}
           />
 
+          {/* Changes to a published report waiting for a Pet Coordinator (V2
+              Phase 1). Only the reporter, coordinators and administrators are
+              sent a revision, so for anybody else this renders nothing. */}
+          <RevisionPanel
+            report={report}
+            viewer={currentUser}
+            notice={revisionNotice?.reportId === report.id ? revisionNotice.message : null}
+            onChanged={(message) => {
+              setRevisionNotice({ reportId: report.id, message })
+              reload()
+            }}
+          />
+
           {isPublished && !isOwner && report.status !== REPORT_STATUSES.CLOSED && (
             <NextStepCard report={report} />
           )}
@@ -660,9 +680,7 @@ export function PetDetailPage({ role }) {
                 </Button>
                 <p className="text-sm text-fg-muted">
                   {t('detail.closeNote')}{' '}
-                  {report.status === REPORT_STATUSES.POSSIBLE_MATCH
-                    ? t('detail.lockedWhileMatch')
-                    : t('detail.editOnMyReports')}
+                  {t('detail.editOnMyReports')}
                 </p>
               </CardBody>
             </Card>

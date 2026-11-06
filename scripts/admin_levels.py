@@ -238,12 +238,12 @@ try:
     pending, _ = audit.file_report('customer2', publish=False, pet_name='Review Role Dog')
     owner = audit.session('customer2')
     check('REV-ROLE-01', 'Customer (the reporter) approves their pending report -> 403', 403,
-          code(owner, 'PATCH', f'/reports/{pending}/publication', {'action': 'approve'}))
+          code(owner, 'PATCH', f'/reports/{pending}/publication', {**audit.publication_ref(pending), 'action': 'approve'}))
     check('REV-ROLE-02', 'Customer rejects it -> 403', 403,
           code(owner, 'PATCH', f'/reports/{pending}/publication', {'action': 'reject', 'note': 'Not mine to decide.'}))
     for n, (label, s) in enumerate((('Moderator', mod), ('Manager', man), ('Super Administrator', sa))):
         check(f'REV-ROLE-{3 + 2 * n:02d}', f'{label} approves a pending report -> 403', 403,
-              code(s, 'PATCH', f'/reports/{pending}/publication', {'action': 'approve'}))
+              code(s, 'PATCH', f'/reports/{pending}/publication', {**audit.publication_ref(pending), 'action': 'approve'}))
         check(f'REV-ROLE-{4 + 2 * n:02d}', f'{label} rejects it -> 403', 403,
               code(s, 'PATCH', f'/reports/{pending}/publication', {'action': 'reject', 'note': 'Administrator attempt.'}))
     check('REV-ROLE-08b', 'After all that: still pending, never paired, readable by the Super Administrator',
@@ -252,7 +252,7 @@ try:
            sql(f'SELECT COUNT(*) FROM match_claims WHERE lost_report_id = {pending} OR found_report_id = {pending}'),
            code(sa, 'GET', f'/reports/{pending}')))
     check('REV-ROLE-09', 'Pet Coordinator approves it -> 200, published', (200, 'published'),
-          (code(staff, 'PATCH', f'/reports/{pending}/publication', {'action': 'approve'}),
+          (code(staff, 'PATCH', f'/reports/{pending}/publication', {**audit.publication_ref(pending), 'action': 'approve'}),
            sql(f'SELECT publication_status FROM pet_reports WHERE report_id = {pending}')))
     second, _ = audit.file_report('customer2', publish=False, pet_name='Review Role Cat')
     check('REV-ROLE-10', 'Pet Coordinator rejects another, with a reason -> 200, rejected', (200, 'rejected'),
@@ -263,7 +263,7 @@ try:
     # session at a time for a privileged account) ended ours: use that one.
     staff = audit.session('staff')
     check('REV-ROLE-11', 'A Pet Coordinator cannot approve a report they filed themselves -> 403', 403,
-          code(staff, 'PATCH', f'/reports/{own}/publication', {'action': 'approve'}))
+          code(staff, 'PATCH', f'/reports/{own}/publication', {**audit.publication_ref(own), 'action': 'approve'}))
     check('REV-ROLE-12', 'The approval is recorded with the Pet Coordinator as reviewer',
           f'{uid(COORDINATOR)}\tstaff',
           sql(f"SELECT p.actor_user_id, u.role FROM publication_logs p JOIN users u ON u.user_id = p.actor_user_id "

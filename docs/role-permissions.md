@@ -41,6 +41,8 @@ the administrators and the security record.
 | Read a full report | — | yes | yes | yes | yes | yes |
 | File a report; drafts | — | own | own | — ¹ | — ¹ | — ¹ |
 | Review new reports (approve / not approved) | — | — | **yes**, never their own | **—** (may inspect) | **—** (may inspect) | **—** (may inspect) |
+| Review changes to published reports (revisions, V2 Phase 1) | — | own: submit, withdraw | **yes**, never their own | **—** (may read) | **—** (may read) | **—** (may read) |
+| See a private photograph (unpublished report, pending revision) | — | own only | **yes** | **yes** | **yes** | **yes** |
 | Decide pairings, verification | — | own pairings: claim / "not my pet" | yes | — ³ | — ³ | — ³ |
 | Moderation queue; remove a published report | — | flag only | — | **yes** | **yes** | **yes** |
 | Suspend / reinstate / unlock customers and coordinators | — | — | — | — | **yes** | **yes** |
@@ -49,6 +51,8 @@ the administrators and the security record.
 | Change roles; set administrator levels | — | — | — | — | — | **yes** |
 | Manage another administrator's account | — | — | — | — | — | **yes** |
 | Logs: sessions, IPs, activity, security events | — | — | — | — | — | **yes** |
+| Reports & Analytics: overview, recovery, operations, data quality; CSV and print (V2 Phase 2) | — | — | **yes** | **yes** | **yes** | **yes** |
+| Reports & Analytics: security section and its CSV (`view_security_logs`) | — | — | — | — | — | **yes** |
 | Change their own role, level or status | — | — | — | — | — | — |
 
 ¹ The administrator stays in Administration: the community pages send them to
@@ -249,6 +253,9 @@ Everything a customer can do, plus:
 | `GET /matches/{id}` | Read the proof notes on a case they are handling | `matches.php:468` |
 | `GET /reports?publication=pending_review` | The review queue (Correction 4) | `reports_list()` |
 | `PATCH /reports/{id}/publication` `approve` / `reject` | Publish a report, or mark it not approved with a reason — **never their own**. **Pet Coordinators only** (`role = 'staff'`): every administrator level gets 403 (Correction 6A) | `report_publication()` |
+| `PATCH /reports/{id}/revision` `approve` / `reject` | Apply or refuse a published report's pending changes, naming the `revision_id` and `edit_count` reviewed — **never their own**, refused while a pairing is open. **Pet Coordinators only**; administrators 403; the owner may `withdraw` (V2 Phase 1) | `report_revision_action()` |
+| `GET /reports/revisions` | The queue of pending revisions (coordinators and administrators) | `revisions_queue()` |
+| `GET /reports/{id}/photo-file` | A private photograph: the reporter, coordinators, administrators; anybody else 404 | `report_photo_file()` |
 
 **What staff deliberately cannot do**, and this is the boundary the project
 brief asks for (CLAUDE.md §4.2 — *"must not have unrestricted administrator

@@ -70,10 +70,16 @@ function users_list(): never
 
     if (($search = query_string_param('q')) !== null) {
         // One placeholder per column: a native prepared statement binds each
-        // marker exactly once.
-        $where[] = '(full_name LIKE :q1 OR email LIKE :q2)';
+        // marker exactly once. By email only for a level that may see email
+        // addresses: otherwise the search reveals them a character at a time
+        // (Phase 1).
+        if ($withContact) {
+            $where[] = '(full_name LIKE :q1 OR email LIKE :q2)';
+            $params[':q2'] = '%' . $search . '%';
+        } else {
+            $where[] = 'full_name LIKE :q1';
+        }
         $params[':q1'] = '%' . $search . '%';
-        $params[':q2'] = '%' . $search . '%';
     }
 
     $clause = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);
@@ -108,6 +114,13 @@ function users_list(): never
 function user_detail(int $id, array $extra = []): never
 {
     $viewer = require_login();
+
+    // A customer looks up only their own account (Phase 1). Nothing a customer
+    // sees needs another account's record, and stepping through ids would
+    // otherwise list every account's name, role and status.
+    if ($viewer['role'] === 'user' && (int) $viewer['user_id'] !== $id) {
+        json_error('That account does not exist.', 404);
+    }
 
     $statement = db()->prepare(
         'SELECT user_id, first_name, last_name, full_name, email, contact_number, role, admin_level,

@@ -21,8 +21,10 @@ const CHROME = process.env.CHROME
   ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const AXE = fs.readFileSync(path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
 const MYSQL = process.env.PAWS_MYSQL ?? 'C:/xampp/mysql/bin/mysql.exe'
+// '-u root -h 127.0.0.1 -P 3380' for the Docker devdb (scripts/gate.py sets it); XAMPP is the legacy default.
+const MYSQL_ARGS = (process.env.PAWS_MYSQL_ARGS ?? '-uroot -h127.0.0.1 -P3307').split(/\s+/)
 const sql = (query) =>
-  execFileSync(MYSQL, ['-uroot', '-h127.0.0.1', '-P3307', '--default-character-set=utf8mb4', '-N', '-B', 'pawsandfound', '-e', query])
+  execFileSync(MYSQL, [...MYSQL_ARGS, '--default-character-set=utf8mb4', '-N', '-B', 'pawsandfound', '-e', query])
 
 // Administrator levels (Correction 6). The seed has one administrator, a
 // Super Administrator, so a Moderator and a Manager are made for this run
@@ -234,4 +236,6 @@ if (all.size === 0) {
     console.log(`            ${v.sample}`)
     console.log('')
   }
+  // Printing violations is not enough: the gate reads the exit code.
+  process.exitCode = 1
 }

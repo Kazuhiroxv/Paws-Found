@@ -3,9 +3,9 @@ A fresh install and an upgraded install must end up the same database.
 
     python scripts/migration_parity.py        (npm run test:migrations)
 
-For each engine — MySQL 9.4 in strict mode (Docker, as Railway runs) and
-XAMPP's MariaDB (scratch databases, never `pawsandfound`) — it builds two
-databases:
+For each engine — the Docker images in PAWS_PARITY_IMAGES (default MySQL 8.4,
+MySQL 9.4 and MariaDB 10.11) and, with PAWS_PARITY_XAMPP=1, XAMPP's MariaDB (scratch databases, never
+`pawsandfound`) — it builds two databases:
 
     upgrade   production's schema and seed at 2947a43, then 008, 009, 010, 011,
               012, 013, then 013 again (a migration must survive being run twice)
@@ -22,6 +22,11 @@ anything (column, key, value and schema_migrations untouched); with it cleared,
 
 Correction 3A (PSGC9); 010 since Correction 4, 011 since 5, 012 since 6, 013
 since the schema freeze. Never touches Railway; needs Docker for the MySQL half.
+
+The migrations are fed EXACTLY as committed, with the target database chosen
+by the client (`mysql ... <database> < file`), as on Railway: they have no USE
+line, so nothing is rewritten. Only the two baseline files (schema.sql and
+seed.sql, which create `pawsandfound` themselves) are renamed on the way in.
 """
 import os
 import re
@@ -69,6 +74,7 @@ SELECT CONCAT_WS('|', c.category_code, b.breed_name) FROM pet_breeds b
   JOIN pet_categories c ON c.category_id = b.category_id WHERE b.is_listed ORDER BY 1;"""
 
 results = []
+MIGRATIONS = set()   # basenames of the migration files: fed unchanged, database chosen by the client
 
 
 def check(name, ok, detail=''):
@@ -99,8 +105,11 @@ def files(folder):
                save('g-010.sql', current('database/migrations/010_report_publication_workflow.sql')),
                save('h-011.sql', current('database/migrations/011_session_activity_logging.sql')),
                save('i-012.sql', current('database/migrations/012_admin_privilege_levels.sql')),
-               save('j-013.sql', current('database/migrations/013_remove_unused_staff_assignment.sql'))]
+               save('j-013.sql', current('database/migrations/013_remove_unused_staff_assignment.sql')),
+               save('k-014.sql', current('database/migrations/014_report_revisions.sql')),
+               save('l-015.sql', current('database/migrations/015_city_boundaries.sql'))]
     upgrade.append(upgrade[-1])
+    MIGRATIONS.update(os.path.basename(path) for path in upgrade[2:])
     fresh = [save('e-schema.sql', current('database/schema.sql')),
              save('f-seed.sql', current('database/seed.sql'))]
     return upgrade, fresh
@@ -111,11 +120,15 @@ def normalise(dump):
     return re.sub(r'`?(c3p_\w+|pawsandfound)`?', 'DB', dump)
 
 
-# ----------------------------------------------------------------- MySQL 9.4
-def mysql94(upgrade, fresh):
-    name = 'paws-parity-mysql94'
+# ------------------------------------------------------- Docker engines (V2)
+def docker_engine(image, upgrade, fresh):
+    is_mariadb = image.startswith('mariadb')
+    client = 'mariadb' if is_mariadb else 'mysql'
+    dumper = 'mariadb-dump' if is_mariadb else 'mysqldump'
+    label = f'{image} (strict)' if not is_mariadb else image
+    name = 'paws-parity-' + re.sub(r'\W+', '-', image)
     subprocess.run(['docker', 'rm', '-f', name], capture_output=True)
-    subprocess.run(['docker', 'run', '-d', '--name', name, '-e', 'MYSQL_ROOT_PASSWORD=parity', 'mysql:9.4'],
+    subprocess.run(['docker', 'run', '-d', '--name', name, '-e', 'MYSQL_ROOT_PASSWORD=parity', image],
                    check=True, capture_output=True)
     try:
         # The image boots a temporary server (no TCP port) to initialise,
@@ -127,20 +140,23 @@ def mysql94(upgrade, fresh):
             time.sleep(2)
 
         def run(db, path=None, query=None):
-            # Both paths create `pawsandfound`, so each runs in its own pass,
-            # renamed on the way in.
+            # The baseline files create `pawsandfound`, so they are renamed on
+            # the way in; a migration goes in unchanged, into `db`.
             if path:
                 with open(path, encoding='utf-8') as source:
-                    sql = re.sub(r'\bpawsandfound\b', db, source.read())
-                return subprocess.run(['docker', 'exec', '-i', name, 'mysql', '-uroot', '-pparity',
-                                       '--default-character-set=utf8mb4'], input=sql, capture_output=True,
-                                      text=True, encoding='utf-8')
-            return subprocess.run(['docker', 'exec', name, 'mysql', '-uroot', '-pparity', '-N', '-B',
+                    sql = source.read()
+                target = [db] if os.path.basename(path) in MIGRATIONS else []
+                if not target:
+                    sql = re.sub(r'\bpawsandfound\b', db, sql)
+                return subprocess.run(['docker', 'exec', '-i', name, client, '-uroot', '-pparity',
+                                       '--default-character-set=utf8mb4'] + target, input=sql,
+                                      capture_output=True, text=True, encoding='utf-8')
+            return subprocess.run(['docker', 'exec', name, client, '-uroot', '-pparity', '-N', '-B',
                                    '--default-character-set=utf8mb4', db, '-e', query],
                                   capture_output=True, text=True, encoding='utf-8')
 
-        return compare('MySQL 9.4 (strict)', run,
-                       lambda db: subprocess.run(['docker', 'exec', name, 'mysqldump', '-uroot', '-pparity',
+        return compare(label, run,
+                       lambda db: subprocess.run(['docker', 'exec', name, dumper, '-uroot', '-pparity',
                                                   '--no-data', '--skip-dump-date', '--skip-comments', db],
                                                  capture_output=True, text=True, encoding='utf-8').stdout,
                        upgrade, fresh)
@@ -153,8 +169,11 @@ def mariadb(upgrade, fresh):
     def run(db, path=None, query=None):
         if path:
             with open(path, encoding='utf-8') as source:
-                sql = re.sub(r'\bpawsandfound\b', db, source.read())
-            return subprocess.run(MARIADB, input=sql, capture_output=True, text=True, encoding='utf-8')
+                sql = source.read()
+            target = [db] if os.path.basename(path) in MIGRATIONS else []
+            if not target:
+                sql = re.sub(r'\bpawsandfound\b', db, sql)
+            return subprocess.run(MARIADB + target, input=sql, capture_output=True, text=True, encoding='utf-8')
         return subprocess.run(MARIADB + ['-N', '-B', db, '-e', query], capture_output=True, text=True,
                               encoding='utf-8')
 
@@ -183,11 +202,16 @@ def compare(engine, run, dump, upgrade, fresh):
     # area_type is an ENUM, so GROUP_CONCAT orders it by its declared order.
     # Report 9 was removed by moderation: 010 makes it removed/active with its
     # removal in publication_logs, and no 'closed' case entry left for it.
-    expected = ('24 | 34 | 001,002,003,004,005,006,007,008,009,010,011,012,013 | province=82,ncr=1,special_area=1'
+    # 014 adds report_revisions (3 foreign keys) and revision_images (1);
+    # 015 adds ph_city_boundaries (1).
+    expected = ('27 | 39 | 001,002,003,004,005,006,007,008,009,010,011,012,013,014,015 | province=82,ncr=1,special_area=1'
                 ' | 1642 | 17 | 32 | 0 | 43697479206F66204C6173205069C3B16173'
                 ' | published/active=19,published/possible_match=6,published/returned=4,'
                 'published/closed=2,removed/active=1 | 9:10:published:removed | 0 | 4 | 0 | 0'
-                ' | user/-=7,staff/-=2,admin/super_admin=1 | 3')
+                ' | user/-=7,staff/-=2,admin/super_admin=1 | '
+                # MariaDB's JSON is LONGTEXT with a json_valid() CHECK, so
+                # report_revisions.proposed_changes adds a fourth there.
+                + ('4' if 'mariadb' in engine.lower() else '3'))
     check(f'{engine}: and they are the expected ones', facts['c3p_upgrade'] == expected,
           'tables | FKs | migrations | areas | cities | colours | listed breeds | uncoded places | Las Piñas'
           ' | publication/case | publication log | report 9 closed entries | pairings'
@@ -214,8 +238,10 @@ GUARD_STATE = """SELECT CONCAT_WS(' | ',
 def guard(engine, run, upgrade):
     """013 refuses while any report has an assignment, and changes nothing."""
     db = 'c3p_guard'
-    migration_013 = upgrade[-1]
-    for path in upgrade[:-2]:          # 2947a43 schema and seed, 008 ... 012
+    # Found by name: later migrations follow it in the list.
+    at = next(i for i, path in enumerate(upgrade) if os.path.basename(path) == 'j-013.sql')
+    migration_013 = upgrade[at]
+    for path in upgrade[:at]:          # 2947a43 schema and seed, 008 ... 012
         run(db, path=path)
     staff = run(db, query="SELECT MIN(user_id) FROM users WHERE role = 'staff'").stdout.strip()
     run(db, query=f'UPDATE pet_reports SET assigned_staff_id = {staff} WHERE report_id = 1')
@@ -240,8 +266,14 @@ def guard(engine, run, upgrade):
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as folder:
         upgrade, fresh = files(folder)
-        mysql_rows = mysql94(upgrade, fresh)
-        maria_rows = mariadb(upgrade, fresh)
-        check('Both engines hold exactly the same reference rows', mysql_rows == maria_rows and bool(mysql_rows))
+        # V2 tests portability, not one host: the images come from
+        # PAWS_PARITY_IMAGES. XAMPP's MariaDB is legacy V1 compatibility
+        # (docs/v2/DECISIONS.md, D7) and joins only with PAWS_PARITY_XAMPP=1.
+        images = os.environ.get('PAWS_PARITY_IMAGES', 'mysql:8.4,mysql:9.4,mariadb:10.11').split(',')
+        rows = [docker_engine(image.strip(), upgrade, fresh) for image in images]
+        if os.environ.get('PAWS_PARITY_XAMPP', '0') == '1':
+            rows.append(mariadb(upgrade, fresh))
+        check('Every engine holds exactly the same reference rows',
+              all(row == rows[0] for row in rows) and bool(rows[0]))
     print(f'\n{sum(results)}/{len(results)} passed')
     sys.exit(0 if all(results) else 1)

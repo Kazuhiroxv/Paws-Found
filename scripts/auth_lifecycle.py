@@ -35,7 +35,8 @@ PW = audit.PW
 # The test account's own password. The seeded accounts keep PW (demo1234), which
 # still signs in: the 15-character rule applies only when a password is chosen.
 LIFECYCLE_PW = 'quiet harbour passphrase'  # no piece of "Lifecycle Tester": the name rule is a substring rule
-CAPTURE_DIR = os.path.join(os.environ.get('TEMP', '/tmp'), 'pawsandfound-mail')
+# Inside the repository (gitignored .tmp/), so PHP sees the same folder in Docker and XAMPP.
+CAPTURE_DIR = os.path.join(audit.PROJECT, '.tmp', 'mail-lifecycle')
 LOCAL_CONFIG = os.path.join(audit.PROJECT, 'api', 'config.local.php')
 
 # This suite registers accounts, resets passwords and revokes sessions, so it
@@ -102,7 +103,7 @@ shutil.rmtree(CAPTURE_DIR, ignore_errors=True)
 with open(LOCAL_CONFIG, 'w', encoding='utf-8') as handle:
     print('<?php', file=handle)
     print("define('MAIL_TRANSPORT', 'capture');", file=handle)
-    print("define('MAIL_CAPTURE_DIR', '" + CAPTURE_DIR.replace('\\', '/') + "');", file=handle)
+    print("define('MAIL_CAPTURE_DIR', dirname(realpath(__DIR__)) . '/.tmp/mail-lifecycle');", file=handle)
     # Turnstile off for most of the run; one section turns it back on to prove
     # production cannot silently skip it.
     print("define('TURNSTILE_ENABLED', false);", file=handle)

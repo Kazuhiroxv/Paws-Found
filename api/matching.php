@@ -129,7 +129,7 @@ function matching_generate(int $reportId, array &$trace, string &$stage): array
     // Species is a gate, so filtering on it in SQL avoids comparing a report
     // against every cat in the country to discover it is a dog.
     $statement = db()->prepare(
-        'SELECT r.report_id, r.user_id, r.report_type, r.status,
+        'SELECT r.report_id, r.user_id, r.report_type, r.status, r.content_version,
                 c.category_code AS species,
                 b.breed_name AS breed,
                 r.pet_size AS size, r.primary_color, r.secondary_color,
@@ -251,8 +251,33 @@ function matching_store(array $suggestions): array
         );
 
         $created = [];
+        // The two reports as they are NOW, locked until this commits. A
+        // revision approved between the comparison above and this insert
+        // (V2 Phase 1) has changed content_version: the comparison describes
+        // values nobody shows any more, so the pair is not stored. The report
+        // that changed is compared afresh after its approval.
+        $current = $pdo->prepare(
+            'SELECT report_id, content_version, publication_status FROM pet_reports
+              WHERE report_id IN (:a, :b) ORDER BY report_id FOR UPDATE'
+        );
 
         foreach ($suggestions as $suggestion) {
+            $current->execute([':a' => $suggestion['lost']['report_id'], ':b' => $suggestion['found']['report_id']]);
+            $now = array_column($current->fetchAll(), null, 'report_id');
+            $stale = false;
+            foreach ([$suggestion['lost'], $suggestion['found']] as $side) {
+                $row = $now[$side['report_id']] ?? null;
+                if ($row === null || $row['publication_status'] !== 'published'
+                    || (int) $row['content_version'] !== (int) ($side['content_version'] ?? $row['content_version'])) {
+                    $stale = true;
+                }
+            }
+            if ($stale) {
+                error_log('[pawsandfound] matching skipped a pair whose report changed while it was compared: '
+                    . $suggestion['lost']['report_id'] . '/' . $suggestion['found']['report_id']);
+                continue;
+            }
+
             $insertMatch->execute([
                 ':lost' => $suggestion['lost']['report_id'],
                 ':found' => $suggestion['found']['report_id'],
@@ -327,7 +352,7 @@ function matching_mark_possible(int $reportId, string $currentStatus): void
 function matching_load_report(int $reportId): ?array
 {
     $statement = db()->prepare(
-        'SELECT r.report_id, r.user_id, r.report_type, r.status, r.publication_status,
+        'SELECT r.report_id, r.user_id, r.report_type, r.status, r.publication_status, r.content_version,
                 c.category_code AS species,
                 b.breed_name AS breed,
                 r.pet_size AS size, r.primary_color, r.secondary_color,

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
+import { useEffect, useState } from 'react'
+import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { KeepMapSized, WheelZoomWhenChosen } from './ReportMap'
@@ -35,7 +35,7 @@ import { t } from '@/i18n'
  * @param {number|null} props.lng
  * @param {(lat: number|null, lng: number|null) => void} props.onChange
  */
-export function LocationPicker({ reportType, lat, lng, onChange }) {
+export function LocationPicker({ reportType, lat, lng, onChange, focus = null }) {
   const hasPin = lat != null && lng != null
   const [outside, setOutside] = useState(false)
 
@@ -94,6 +94,8 @@ export function LocationPicker({ reportType, lat, lng, onChange }) {
           <KeepMapSized />
           <WheelZoomWhenChosen />
           <ClickToPlacePin onPick={pick} />
+          {/* Form -> map: a chosen city moves the view there while no pin is set. */}
+          <FocusOn focus={hasPin ? null : focus} />
 
           {hasPin && (
             <Marker
@@ -118,6 +120,17 @@ export function LocationPicker({ reportType, lat, lng, onChange }) {
       </p>
     </div>
   )
+}
+
+/** Move the map to `focus` ({lat, lng}) whenever it changes. Places nothing. */
+function FocusOn({ focus }) {
+  const map = useMap()
+  const lat = focus?.lat
+  const lng = focus?.lng
+  useEffect(() => {
+    if (lat != null && lng != null) map.setView([lat, lng], 13)
+  }, [map, lat, lng])
+  return null
 }
 
 function ClickToPlacePin({ onPick }) {

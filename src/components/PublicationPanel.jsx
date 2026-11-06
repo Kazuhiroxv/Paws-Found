@@ -89,7 +89,7 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
     setIsBusy(true)
     setFailure(null)
     try {
-      await petService.updatePublication(report.id, action, needsNote ? note.trim() : null)
+      await petService.updatePublication(report.id, action, needsNote ? note.trim() : null, report.contentVersion)
       setDialog(null)
       onChanged(`publication.done.${action}`)
     } catch (caught) {

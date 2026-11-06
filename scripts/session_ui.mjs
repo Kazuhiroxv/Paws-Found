@@ -21,7 +21,6 @@
 /* global document, window, PopStateEvent */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer-core'
@@ -32,6 +31,8 @@ const BASE = process.env.PAWS_BASE ?? 'http://localhost:5173'
 const API = BASE + '/api'
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const MYSQL = process.env.PAWS_MYSQL ?? 'C:/xampp/mysql/bin/mysql.exe'
+// '-u root -h 127.0.0.1 -P 3380' for the Docker devdb (scripts/gate.py sets it); XAMPP is the legacy default.
+const MYSQL_ARGS = (process.env.PAWS_MYSQL_ARGS ?? '-uroot -h127.0.0.1 -P3307').split(/\s+/)
 const PASSWORD = process.env.PAWS_PW
 if (!PASSWORD) {
   console.error('Set PAWS_PW to the password of the seeded accounts (see README, "Signing in").')
@@ -39,7 +40,8 @@ if (!PASSWORD) {
 }
 
 const LOCAL_CONFIG = path.join(ROOT, 'api', 'config.local.php')
-const CAPTURE_DIR = path.join(os.tmpdir(), 'pawsandfound-mail-session-ui')
+// Inside the repository (gitignored .tmp/), so PHP sees it in Docker and XAMPP alike.
+const CAPTURE_DIR = path.join(ROOT, '.tmp', 'mail-session-ui')
 const REPORT = '/pet/1'
 const GATE = 'Sign in to see this report'
 const NEW_PASSWORD = 'quiet harbour passphrase'
@@ -51,7 +53,7 @@ const check = (id, description, ok, detail = '') => {
 }
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const sql = (query) =>
-  execFileSync(MYSQL, ['-uroot', '-h127.0.0.1', '-P3307', '--default-character-set=utf8mb4', '-N', '-B', 'pawsandfound', '-e', query])
+  execFileSync(MYSQL, [...MYSQL_ARGS, '--default-character-set=utf8mb4', '-N', '-B', 'pawsandfound', '-e', query])
     .toString().trim()
 const uid = (email) => Number(sql(`SELECT user_id FROM users WHERE email = '${email}'`))
 const newestSession = (email) =>
@@ -63,7 +65,7 @@ const pageViews = (record, route) =>
 function writeConfig(defines = {}) {
   const lines = ['<?php',
     "define('MAIL_TRANSPORT', 'capture');",
-    `define('MAIL_CAPTURE_DIR', '${CAPTURE_DIR.replaceAll('\\', '/')}');`,
+    "define('MAIL_CAPTURE_DIR', dirname(realpath(__DIR__)) . '/.tmp/mail-session-ui');",
     "define('TURNSTILE_ENABLED', false);",
     ...Object.entries(defines).map(([name, value]) => `define('${name}', ${value});`)]
   fs.writeFileSync(LOCAL_CONFIG, lines.join('\n') + '\n')
@@ -482,7 +484,8 @@ try {
     await pause(800)
     const activity = await text(page)
     check('LOGUI-1', 'Administration has Logs; the activity tab lists sign-ins with IP and session',
-      activity.includes('Signed in') && /::1|127\.0\.0\.1/.test(activity) && /[0-9a-f]{8}…/.test(activity))
+      // Any address: loopback under XAMPP, the compose network's gateway under Docker.
+      activity.includes('Signed in') && /::1|\b\d{1,3}(\.\d{1,3}){3}\b/.test(activity) && /[0-9a-f]{8}…/.test(activity))
     await page.evaluate(() => [...document.querySelectorAll('[role=tab]')].find((t) => t.textContent.includes('Sessions'))?.click())
     await pause(1200)
     const sessions = await text(page)
@@ -521,7 +524,7 @@ try {
   else fs.writeFileSync(LOCAL_CONFIG, previousConfig)
   fs.rmSync(CAPTURE_DIR, { recursive: true, force: true })
   await browser.close().catch(() => {})
-  execFileSync(MYSQL, ['-uroot', '-h127.0.0.1', '-P3307', '--default-character-set=utf8mb4', 'pawsandfound'],
+  execFileSync(MYSQL, [...MYSQL_ARGS, '--default-character-set=utf8mb4', 'pawsandfound'],
     { input: fs.readFileSync(path.join(ROOT, 'database', 'seed.sql')) })
 }
 

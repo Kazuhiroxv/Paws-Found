@@ -62,6 +62,11 @@ async function primeCsrf() {
 }
 
 /** Resolve a stored image filename to something an `<img src>` can load. */
+/** An address relative to the API (the private photograph endpoint, say), made absolute. */
+export function apiUrl(path) {
+  return `${API_BASE}/${path}`
+}
+
 export function assetUrl(filename) {
   if (!filename) return null
   return photoByFilename[filename] ?? `${API_BASE}/uploads/${filename}`

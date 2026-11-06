@@ -129,7 +129,54 @@ export function valuesFromReport(report) {
     photos: report.photos.map((photo) => ({ ...photo })),
     allowPlatformContact: report.contactPreferences.allowPlatformContact,
     showEmail: report.contactPreferences.showEmail,
+    // A published report is edited as a revision (V2 Phase 1): the form
+    // carries which pending revision it opened (null: none), and shows the
+    // pending changes rather than the approved values, so saving again
+    // continues the proposal instead of quietly dropping it.
+    ...(report.publicationStatus === 'published'
+      ? {
+          revisionId: report.pendingRevision?.revisionId ?? null,
+          revisionEditCount: report.pendingRevision?.editCount ?? null,
+          ...proposedValues(report.pendingRevision),
+        }
+      : {}),
   }
+}
+
+/** A pending revision's proposed changes, as form values. */
+function proposedValues(revision) {
+  const proposed = revision?.proposedChanges ?? {}
+  const text = (value) => (value === null || value === undefined ? '' : String(value))
+  const map = {
+    pet_name: ['petName', text],
+    species: ['species', text],
+    breed: ['breed', text],
+    size: ['size', text],
+    sex: ['sex', text],
+    primary_color: ['primaryColor', text],
+    secondary_color: ['secondaryColor', text],
+    distinct_features: ['distinctiveMarkings', text],
+    description: ['description', text],
+    has_collar: ['hasCollar', text],
+    condition: ['condition', text],
+    incident_date: ['incidentDate', text],
+    incident_time: ['incidentTime', (value) => text(value).slice(0, 5)],
+    location_label: ['locationLabel', text],
+    area_code: ['areaCode', text],
+    city_code: ['cityCode', text],
+    lat: ['lat', (value) => value],
+    lng: ['lng', (value) => value],
+    allow_platform_contact: ['allowPlatformContact', Boolean],
+    show_email: ['showEmail', Boolean],
+  }
+  const values = {}
+  for (const [field, value] of Object.entries(proposed)) {
+    if (map[field]) values[map[field][0]] = map[field][1](value)
+  }
+  // A new place's names come from the list once the form loads it.
+  if ('area_code' in proposed) values.province = ''
+  if ('city_code' in proposed) values.city = ''
+  return values
 }
 
 const required = (value) => !String(value ?? '').trim()
@@ -323,6 +370,8 @@ export function toReportInput(values, reporterId) {
       allowPlatformContact: values.allowPlatformContact,
       showEmail: values.showEmail,
     },
+    revisionId: values.revisionId,
+    revisionEditCount: values.revisionEditCount,
   }
 }
 

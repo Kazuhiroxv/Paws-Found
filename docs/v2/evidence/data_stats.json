@@ -1,0 +1,58 @@
+{
+ "bgy_medres": {
+  "features": 42008,
+  "vertices": 445457,
+  "levels": {
+   "Bgy": 42006,
+   "null": 2
+  },
+  "sources": {
+   "source": 42000,
+   "plotted": 7,
+   "dissolved": 1
+  },
+  "types": {
+   "Polygon": 41325,
+   "MultiPolygon": 683
+  }
+ },
+ "city_medres": {
+  "features": 1642,
+  "vertices": 177597
+ },
+ "bgy_hires": {
+  "features": 42008,
+  "vertices": 2113214,
+  "levels": {
+   "Bgy": 42006,
+   "null": 2
+  },
+  "sources": {
+   "source": 42000,
+   "plotted": 7,
+   "dissolved": 1
+  },
+  "types": {
+   "Polygon": 40931,
+   "MultiPolygon": 1077
+  }
+ },
+ "city_hires": {
+  "features": 1642,
+  "vertices": 1518077
+ },
+ "psgc_join": {
+  "v1_cities": 1642,
+  "dataset_cities": 1642,
+  "joined": 1642,
+  "v1_not_in_dataset": 0,
+  "dataset_not_in_v1": 0,
+  "sample_v1_not_in_dataset": [],
+  "sample_dataset_not_in_v1": [],
+  "name_differences": 0,
+  "sample_name_differences": [],
+  "barangays_unique": 42008,
+  "cities_with_barangays": 1642,
+  "dataset_cities_without_barangays": 0
+ }
+}

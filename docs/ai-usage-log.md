@@ -190,6 +190,20 @@ message.
 
 ---
 
+## V2 (ITS120P), 4–6 November 2026
+
+Claude (Claude Code) did the Phase 0 measurements, the Phase 0.5 hosting kit and the Phase 1
+hardening, on a `v2/` branch with nothing committed. Records: `docs/v2/PHASE0.md`,
+`PHASE05.md`, `PHASE1.md`.
+
+| # | Date | What the AI proposed or did | Human decision | Why it matters |
+| --- | --- | --- | --- | --- |
+| V2-1 | 2026-11-06 | Recommended proving HelioHost before Phase 1 | Kyle and Elara deferred hosting to a Pre-Release Gate and chose Railway as the planned target | Hosting stopped blocking development; the trial is saved for the presentation |
+| V2-2 | 2026-11-06 | Changing `scripts/audit.py`'s target guard to accept a local Docker database was refused by the permission system as weakening a safety check | **Kyle approved** the narrow change explicitly; it was then tightened and tested (wrong port, spoofed name, remote engine all refused) | A safety check was changed only with the owner's consent, and its tests grew |
+| V2-3 | 2026-11-06 | AI-written revision approval checked only `revision_id` | An **independent** AI security review (read-only agent) found it High: an owner could change a revision after the coordinator opened it. Fixed and tested (REV-13b, REV-13c) | The implementing agent did not grade its own security; the review caught a real flaw |
+| V2-4 | 2026-11-06 | `api/config.local.php` looked like a leftover test config | Left untouched; reading it was refused, and Kyle checks it | Local credentials are never read or moved on an inference |
+| V2-5 | 2026-11-07 | AI-written Phase 2 analytics and place suggestions | Its own focused tests and browser smoke caught four defects before review: a MySQL `only_full_group_by` error (places), a wrong `Select` API, a section rendering another section's data, and an untranslated status family | Defects found by tests and the rendered page, not by reading the code; all fixed and re-tested |
+
 ## Summary of accepted output
 
 Not every phase needed correction. The following were largely accepted as

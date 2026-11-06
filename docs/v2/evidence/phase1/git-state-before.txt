@@ -1,0 +1,82 @@
+Recorded 2026-11-06T08:24Z before Phase 1 edits
+branch: v2/phase-0-baseline
+HEAD: 2b9f17c docs: record the 7 and 16 October production deployments
+== staged (Phase 0: 5041384 cherry-pick)
+M	database/migrations/008_split_user_names.sql
+M	database/migrations/009_report_reference_data.sql
+M	database/migrations/010_report_publication_workflow.sql
+M	database/migrations/011_session_activity_logging.sql
+M	database/migrations/012_admin_privilege_levels.sql
+M	database/migrations/013_remove_unused_staff_assignment.sql
+M	database/migrations/README.md
+M	docs/CURRENT_STATE.md
+M	docs/PRODUCTION_RUNBOOK.md
+M	scripts/migration_parity.py
+== unstaged
+M	.claude/rules/database.md
+M	CLAUDE.md
+M	docs/CURRENT_STATE.md
+M	package.json
+M	scripts/a11y.mjs
+M	scripts/audit.py
+M	scripts/migration_parity.py
+== untracked
+docker-compose.yml
+docs/dbeaver-defense-queries.pdf
+docs/v2/DECISIONS.md
+docs/v2/PHASE0.md
+docs/v2/PHASE05.md
+docs/v2/evidence/app_smoke.json
+docs/v2/evidence/data_stats.json
+docs/v2/evidence/db_portability.json
+docs/v2/evidence/johnny-capabilities.json
+docs/v2/evidence/phase05/git-state-before.txt
+docs/v2/evidence/phase1/git-state-before.txt
+docs/v2/evidence/results/mariadb-10-11-embed-1cpu.json
+docs/v2/evidence/results/mariadb-10-11-embed-quarter-cpu.json
+docs/v2/evidence/results/mariadb-10-11-geo-1cpu.json
+docs/v2/evidence/results/mariadb-10-11-geo-quarter-cpu.json
+docs/v2/evidence/results/mariadb-10-5-geo-1cpu.json
+docs/v2/evidence/results/mariadb-11-4-geo-1cpu.json
+docs/v2/evidence/results/mysql-8-4-embed-1cpu.json
+docs/v2/evidence/results/mysql-8-4-geo-1cpu.json
+docs/v2/evidence/results/mysql-9-4-geo-1cpu.json
+docs/v2/evidence/spotcheck/sheet.csv
+docs/v2/evidence/spotcheck/sheet.md
+scripts/docker_db.py
+scripts/gate.py
+scripts/harness_guard.py
+scripts/spikes/Dockerfile
+scripts/spikes/analyze_miss.py
+scripts/spikes/app_smoke.py
+scripts/spikes/bench_embed.php
+scripts/spikes/bench_geo.php
+scripts/spikes/build_reference.py
+scripts/spikes/build_reference2.py
+scripts/spikes/build_reference3.py
+scripts/spikes/db_portability.py
+scripts/spikes/heliohost/build_kit.py
+scripts/spikes/heliohost/echo.php
+scripts/spikes/heliohost/local/Dockerfile
+scripts/spikes/heliohost/p05-reports.csv
+scripts/spikes/heliohost/p05-test.jpg
+scripts/spikes/heliohost/probe.php
+scripts/spikes/heliohost/run_probe.py
+scripts/spikes/heliohost/storage_estimate.py
+scripts/spikes/host_probe.php
+scripts/spikes/prepare_geo.py
+scripts/spikes/reference_pins.csv
+scripts/spikes/repro_1207_all.py
+scripts/spikes/run_spike.py
+scripts/spikes/show_embed.py
+scripts/spikes/show_geo.py
+scripts/spikes/spotcheck_sheet.py
+scripts/spikes/summary.py
+== checksums of modified/untracked tracked-path files
+0747c4cfb18c88d3a53ba395ddf4211f409ab6e49b6a70bf379a1e5e3c23513b *.claude/rules/database.md
+76c0e8e180c08ec6ba97ab18c9f7c6c880b32348e241e201679754331f7e131b *CLAUDE.md
+3dc8cd8ddb2e71fe4423f65484907abb4cf0883c1666839a8785170296581ec2 *docs/CURRENT_STATE.md
+d1ce82bdcc23863b6686f73ed0435bfd10fa776643d55cd8cdf2a5568b7b7f99 *package.json
+c5e1bdaaf9185b2db95908cb6d5157963eedc9dedafb0d60785e315a6e1eaddc *scripts/a11y.mjs
+20088b9a01cde7186fb6bc8148528635dc26e7a80cfb55c8544584cc60b298fb *scripts/audit.py
+0911a37905d49b745c1656c36cd58432e786062f89a0afcb3bc6c28ec84bd7b5 *scripts/migration_parity.py

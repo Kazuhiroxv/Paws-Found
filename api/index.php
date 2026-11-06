@@ -54,6 +54,18 @@ if (count($segments) > 3 || ($sub !== null && $resource !== 'reports')) {
     json_error('No such endpoint.', 404);
 }
 
+// Fail closed (V2 Phase 1). A production deployment missing a secret, or with
+// a development default still in place, answers 503 to everything but /health
+// rather than running insecurely. The server log names the settings; the
+// response does not, so a visitor learns nothing about the configuration.
+$configProblems = config_problems();
+if ($configProblems !== []) {
+    error_log('[pawsandfound] refusing requests, configuration incomplete: ' . implode('; ', $configProblems));
+    if ($resource !== 'health') {
+        json_error('This service is not configured correctly yet. Please try again later.', 503, ['code' => 'misconfigured']);
+    }
+}
+
 try {
     switch ($resource) {
         case '':
@@ -67,6 +79,9 @@ try {
         // nothing about versions, hosts or paths. A health endpoint that
         // reports the PHP version is a reconnaissance endpoint.
         case 'health':
+            if ($configProblems !== []) {
+                json_response(['status' => 'misconfigured'], 503);
+            }
             try {
                 db()->query('SELECT 1');
                 json_response(['status' => 'ok', 'database' => 'ok']);
@@ -135,6 +150,11 @@ try {
         case 'activity':
             require __DIR__ . '/logs.php';
             handle_activity($method, $identifier);
+
+        // Reporting & Analytics Center (V2 Phase 2).
+        case 'analytics':
+            require __DIR__ . '/analytics.php';
+            handle_analytics($method, $identifier);
 
         case 'logs':
             require __DIR__ . '/logs.php';

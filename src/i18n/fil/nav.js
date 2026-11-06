@@ -20,6 +20,7 @@ export default {
   categories: 'Mga Kategorya ng Alaga',
   moderation: 'Moderasyon',
   logs: 'Logs',
+  analytics: 'Mga report at analytics',
   countWaiting: 'Naghihintay',
   countOpen: 'Bukas',
   myDashboard: 'Aking Dashboard',

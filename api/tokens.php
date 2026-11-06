@@ -165,6 +165,13 @@ function rate_limit_subject(string $value): string
  * simultaneous requests cannot both read the same count and both write it
  * back. The window restarts when it has expired, which is what makes this a
  * rolling allowance rather than a permanent ban.
+ *
+ * The ORDER of the two assignments matters. MySQL and MariaDB apply them left
+ * to right, and each one sees the columns as already updated. When
+ * window_started_at was assigned first, the count's IF() read the NEW window
+ * start, never saw it expired, and kept counting: an expired window never
+ * reset (V2 Phase 0, reproduced on five engines; fixed in Phase 1). The count
+ * is therefore decided first, from the old window start.
  */
 function rate_limit_hit(string $action, string $subject): ?int
 {
@@ -175,10 +182,10 @@ function rate_limit_hit(string $action, string $subject): ?int
         'INSERT INTO auth_rate_limits (action, subject_hash, window_started_at, attempt_count)
               VALUES (:action, :subject, NOW(), 1)
          ON DUPLICATE KEY UPDATE
-              window_started_at = IF(window_started_at < DATE_SUB(NOW(), INTERVAL :window SECOND),
-                                     NOW(), window_started_at),
               attempt_count     = IF(window_started_at < DATE_SUB(NOW(), INTERVAL :window2 SECOND),
-                                     1, attempt_count + 1)'
+                                     1, attempt_count + 1),
+              window_started_at = IF(window_started_at < DATE_SUB(NOW(), INTERVAL :window SECOND),
+                                     NOW(), window_started_at)'
     );
     $statement->execute([
         ':action' => $action,

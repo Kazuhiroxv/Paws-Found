@@ -1,0 +1,77 @@
+# Paws&Found V2 local development (docs/v2/DECISIONS.md, D7: Docker is the
+# authoritative local environment; XAMPP is legacy V1 compatibility only).
+#
+#   docker compose up -d devdb api          the development database and PHP API
+#   python scripts/docker_db.py devdb       load schema.sql + seed.sql into devdb
+#   npm run dev                             Vite on :5173, proxying /api to :8080
+#
+# Scratch engines for the gate's checks (removed after each check):
+#   python scripts/docker_db.py mysql84     or mysql94 (3394), mariadb1011 (3311)
+#   docker compose --profile all down -v    remove everything and its data
+#
+# Local development only: bound to 127.0.0.1, with a throwaway password.
+#
+# Do not mount schema.sql in /docker-entrypoint-initdb.d. MySQL's image imports
+# those files with a latin1 client, which stores "Las Piñas" double-encoded while
+# every count still looks right. scripts/docker_db.py imports as utf8mb4 and checks.
+# Behaviour differences between engines: docs/v2/PHASE0.md.
+
+x-database: &database
+  environment:
+    MYSQL_ROOT_PASSWORD: paws-local
+  command:
+    - --character-set-server=utf8mb4
+    - --collation-server=utf8mb4_unicode_ci
+
+services:
+  # The development database. A named volume keeps its data between restarts;
+  # `docker compose down -v` (or docker_db.py devdb) starts it over.
+  devdb:
+    <<: *database
+    image: ${PAWS_DEV_MYSQL_IMAGE:-mysql:8.4}
+    ports:
+      - 127.0.0.1:3380:3306
+    volumes:
+      - paws-devdb:/var/lib/mysql
+
+  # PHP 8.3 + Apache serving api/ from the mounted repository.
+  api:
+    build:
+      context: .
+      dockerfile: docker/dev/api.Dockerfile
+    ports:
+      - 127.0.0.1:8080:80
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: development
+      DB_HOST: devdb
+      DB_PORT: '3306'
+      DB_NAME: pawsandfound
+      DB_USER: root
+      DB_PASS: paws-local
+    depends_on:
+      - devdb
+
+  mysql84:
+    <<: *database
+    image: mysql:8.4
+    ports:
+      - 127.0.0.1:3384:3306
+
+  mysql94:
+    <<: *database
+    image: mysql:9.4
+    profiles: [all]
+    ports:
+      - 127.0.0.1:3394:3306
+
+  mariadb1011:
+    <<: *database
+    image: mariadb:10.11
+    profiles: [all]
+    ports:
+      - 127.0.0.1:3311:3306
+
+volumes:
+  paws-devdb:

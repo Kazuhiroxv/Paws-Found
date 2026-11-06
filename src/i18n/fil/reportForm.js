@@ -224,4 +224,13 @@ export default {
     city: 'Piliin ang lungsod o bayan.',
     contact: 'Pumili ng kahit isang paraan para maabot ka ng mga tao o ng mga Pet Coordinator.',
   },
+  // Map -> form (V2 Phase 2C): iminumungkahi lang, hindi kusang inilalapat.
+  placeSuggest: {
+    pinIn: 'Ang pin na ito ay nasa {city}, {area}.',
+    use: 'Gamitin ang {city}',
+    mismatch: 'Pinili mo ang {chosen}, pero ang pin ay nasa {city}.',
+    keep: 'Panatilihin ang {city}',
+    movePin: 'Ilipat ang pin',
+    theChosenCity: 'ang napiling lungsod',
+  },
 }

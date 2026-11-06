@@ -188,6 +188,11 @@ defined('RATE_LIMITS') || define('RATE_LIMITS', [
     'register' => [5, 3600],
     'resend_verification' => [3, 900],
     'forgot_password' => [3, 3600],
+    // Per signed-in account (V2 Phase 1). Generous for a person reporting
+    // their own pets; a script filing hundreds of reports is stopped.
+    'report_create' => [10, 3600],
+    'report_photos' => [20, 3600],
+    'report_edit' => [30, 3600],
 ]);
 
 // The key that turns an address or an IP into the subject_hash stored in
@@ -256,6 +261,96 @@ defined('BEHIND_RAILWAY_EDGE') || define(
     'BEHIND_RAILWAY_EDGE',
     APP_ENV === 'production' && (string) getenv('RAILWAY_ENVIRONMENT_ID') !== ''
 );
+
+// -----------------------------------------------------------------------------
+// Private photographs (V2 Phase 1, api/photos.php)
+//
+// Photographs nobody has approved yet — a report waiting for review, a
+// revision's new photographs — are kept here, OUTSIDE the web root, and only
+// api/photos.php hands them out, after checking who is asking. In the Docker
+// image that is the persistent volume; locally, the repository's storage/
+// folder, which no web server here serves (Docker serves api/ only, and XAMPP
+// reaches the repository through the api junction only).
+// -----------------------------------------------------------------------------
+defined('PRIVATE_UPLOAD_DIR') || define('PRIVATE_UPLOAD_DIR', rtrim((string) env_setting(
+    'PRIVATE_UPLOAD_DIR',
+    'PRIVATE_UPLOAD_DIR',
+    getenv('PERSIST_ROOT') ? rtrim((string) getenv('PERSIST_ROOT'), '/') . '/private-uploads'
+        : dirname((string) realpath(__DIR__)) . '/storage/private-uploads'
+), '/\\'));
+
+/**
+ * What a production deployment is missing or has set unsafely, as setting
+ * NAMES only — never a value. Empty in development, where the local defaults
+ * are deliberate. index.php refuses every request but /health while this is
+ * not empty: a deployed site that quietly runs with a published key, a fake
+ * mail transport or private files in the web root is worse than one that says
+ * it is misconfigured.
+ */
+function config_problems(): array
+{
+    if (APP_ENV !== 'production') {
+        // A deployment that forgot APP_ENV would otherwise run with every
+        // development default: Railway says so itself; anywhere else, a
+        // request for a public hostname gives it away. Local names, private
+        // LAN addresses (docs/lan-testing.md) and the command line are fine.
+        if ((string) getenv('RAILWAY_ENVIRONMENT_ID') !== '') {
+            return ['APP_ENV (must be production on Railway)'];
+        }
+        $host = strtolower((string) preg_replace('/:\d+$/', '', trim((string) ($_SERVER['HTTP_HOST'] ?? ''), '[]')));
+        $local = $host === '' || PHP_SAPI === 'cli' || in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+            || str_ends_with($host, '.localhost') || str_ends_with($host, '.test')
+            || (filter_var($host, FILTER_VALIDATE_IP) && !filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE));
+        return $local ? [] : ['APP_ENV (this server answers on a public address; set APP_ENV=production)'];
+    }
+
+    $problems = [];
+    if (RATE_LIMIT_SECRET === 'pawsandfound-local-only' || strlen(RATE_LIMIT_SECRET) < 32) {
+        $problems[] = 'RATE_LIMIT_SECRET (missing, the local default, or shorter than 32 characters)';
+    }
+    $host = (string) parse_url(APP_URL, PHP_URL_HOST);
+    if (!str_starts_with(APP_URL, 'https://') || in_array($host, ['', 'localhost', '127.0.0.1'], true)) {
+        $problems[] = 'APP_URL (must be the public https:// address)';
+    }
+    switch (MAIL_TRANSPORT) {
+        case 'smtp':
+            foreach (['MAIL_HOST' => MAIL_HOST, 'MAIL_FROM_ADDRESS' => MAIL_FROM_ADDRESS,
+                      'MAIL_USERNAME' => MAIL_USERNAME, 'MAIL_PASSWORD' => MAIL_PASSWORD] as $name => $value) {
+                if ($value === '') {
+                    $problems[] = $name . ' (required for MAIL_TRANSPORT=smtp)';
+                }
+            }
+            break;
+        case 'brevo_api':
+            foreach (['BREVO_API_KEY' => BREVO_API_KEY, 'MAIL_FROM_ADDRESS' => MAIL_FROM_ADDRESS] as $name => $value) {
+                if ($value === '') {
+                    $problems[] = $name . ' (required for MAIL_TRANSPORT=brevo_api)';
+                }
+            }
+            break;
+        default:
+            $problems[] = 'MAIL_TRANSPORT (production sends real mail: smtp or brevo_api)';
+    }
+    if (DB_PASS === '') {
+        $problems[] = 'DB_PASS / MYSQLPASSWORD (missing)';
+    }
+    // Private photographs must be neither in the web root nor in, around or
+    // equal to the public uploads folder (which in the Docker image is a
+    // symlink into the volume, so its real path is compared).
+    $inside = fn (string $a, string $b) => $a !== '' && $b !== '' && str_starts_with(rtrim($a, '/') . '/', rtrim($b, '/') . '/');
+    $private = realpath(PRIVATE_UPLOAD_DIR) ?: PRIVATE_UPLOAD_DIR;
+    $public = realpath(__DIR__ . '/uploads') ?: __DIR__ . '/uploads';
+    $root = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? '')) ?: '';
+    if ($inside($private, $root) || $inside($private, $public) || $inside($public, $private)) {
+        $problems[] = 'PRIVATE_UPLOAD_DIR (must be outside the web root and apart from the public uploads folder)';
+    }
+    // Bot protection is switched off in production only on purpose.
+    if (!TURNSTILE_ENABLED && strtolower((string) getenv('TURNSTILE_ENABLED')) !== 'false') {
+        $problems[] = 'TURNSTILE_SECRET_KEY (missing; or set TURNSTILE_ENABLED=false to switch bot protection off deliberately)';
+    }
+
+    return $problems;
+}
 
 // Changed on 2026-10-03 (Correction 5): the notice now says what the session
 // and activity logs record. See src/pages/public/PrivacyPage.jsx.

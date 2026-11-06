@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Checkbox, Input, Select, Textarea } from '@/components/ui'
 import { LocationPicker } from '@/components/LazyMaps'
+import { PlaceSuggestion } from './PlaceSuggestion'
 import { areaHint, areaLabel, REPORT_TYPES } from '@/constants'
 import { referenceService } from '@/services'
 import { useAsync } from '@/hooks/useAsync'
@@ -25,6 +26,11 @@ const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'))
  */
 export function LocationDateStep({ values, errors, onChange }) {
   const isFound = values.reportType === REPORT_TYPES.FOUND
+  // Form -> map (V2 Phase 2C): the chosen city's centre, to move the map
+  // there. It is where to look, not a pin: nothing is placed for the reporter.
+  const loadCities = useCallback(() => referenceService.getCities(values.areaCode), [values.areaCode])
+  const { data: cities } = useAsync(loadCities)
+  const focus = cities?.find((city) => city.code === values.cityCode)?.center ?? null
 
   return (
     <div className="flex flex-col gap-5">
@@ -66,11 +72,13 @@ export function LocationDateStep({ values, errors, onChange }) {
         reportType={values.reportType}
         lat={values.lat}
         lng={values.lng}
+        focus={focus}
         onChange={(lat, lng) => {
           onChange('lat', lat)
           onChange('lng', lng)
         }}
       />
+      <PlaceSuggestion values={values} onChange={onChange} />
 
       <DescriptionField
         isFound={isFound}

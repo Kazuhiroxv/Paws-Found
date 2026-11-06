@@ -35,9 +35,13 @@ export default defineConfig(({ command }) => ({
     // development, which browsers block. Vite forwards anything starting with
     // /api to Apache, so the app can call '/api/reports' as though it were the
     // same server — which it will be once the built site is served by Apache.
+    //
+    // V2 develops against the Docker API (docker-compose.yml, service `api`).
+    // PAWS_API_ORIGIN=http://localhost/pawsandfound points it at XAMPP's Apache
+    // instead, which is kept only for V1 compatibility.
     proxy: {
       '/api': {
-        target: 'http://localhost/pawsandfound',
+        target: process.env.PAWS_API_ORIGIN || 'http://127.0.0.1:8080/pawsandfound', // 127.0.0.1: "localhost" tries ::1 first, and Windows waits ~2 s before falling back
         changeOrigin: false, // keep the Origin header so PHP's CORS check sees it
       },
     },

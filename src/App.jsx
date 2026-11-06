@@ -48,6 +48,7 @@ import { AdminReportsPage } from '@/pages/admin/AdminReportsPage'
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage'
 import { AdminModerationPage } from '@/pages/admin/AdminModerationPage'
 import { AdminLogsPage } from '@/pages/admin/AdminLogsPage'
+import { ReportingCenterPage } from '@/pages/shared/ReportingCenterPage'
 
 import { NotFoundPage } from '@/pages/system/NotFoundPage'
 import { UnauthorizedPage } from '@/pages/system/UnauthorizedPage'
@@ -244,6 +245,7 @@ export default function App() {
             <Route path="reports" element={<StaffReportsPage />} />
             <Route path="matches" element={<StaffMatchesPage />} />
             <Route path="verification" element={<StaffVerificationPage />} />
+            <Route path="analytics" element={<ReportingCenterPage user={user} />} />
             <Route
               path="notifications"
               element={
@@ -276,6 +278,8 @@ export default function App() {
             }
           >
             <Route index element={<AdminOverviewPage />} />
+            {/* Every level (V2 Phase 2); the Security section asks for view_security_logs. */}
+            <Route path="analytics" element={<ReportingCenterPage user={user} />} />
             {/* Each section needs a capability of the administrator's level
                 (Correction 6); without it the page says so instead. */}
             <Route

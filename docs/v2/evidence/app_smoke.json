@@ -1,0 +1,90 @@
+[
+ {
+  "image": "mysql:8.4",
+  "flows": {
+   "health": "ok",
+   "public report list": "ok",
+   "search runs": "ok",
+   "PSGC reference list": "ok",
+   "wrong password refused": "ok",
+   "sign-in with different email case": "ok",
+   "session survives": "ok",
+   "signed-in list": "ok",
+   "coordinator sign-in": "ok",
+   "stats (GROUP BY, DATE_FORMAT)": "ok",
+   "pairings list": "ok",
+   "admin sign-in": "ok",
+   "session log": "ok",
+   "timestamp format": "ok",
+   "report edit (UPDATE, rerun matching)": "ok",
+   "edit reads back": "ok"
+  },
+  "php_errors": []
+ },
+ {
+  "image": "mysql:9.4",
+  "flows": {
+   "health": "ok",
+   "public report list": "ok",
+   "search runs": "ok",
+   "PSGC reference list": "ok",
+   "wrong password refused": "ok",
+   "sign-in with different email case": "ok",
+   "session survives": "ok",
+   "signed-in list": "ok",
+   "coordinator sign-in": "ok",
+   "stats (GROUP BY, DATE_FORMAT)": "ok",
+   "pairings list": "ok",
+   "admin sign-in": "ok",
+   "session log": "ok",
+   "timestamp format": "ok",
+   "report edit (UPDATE, rerun matching)": "ok",
+   "edit reads back": "ok"
+  },
+  "php_errors": []
+ },
+ {
+  "image": "mariadb:10.5",
+  "flows": {
+   "health": "ok",
+   "public report list": "ok",
+   "search runs": "ok",
+   "PSGC reference list": "ok",
+   "wrong password refused": "ok",
+   "sign-in with different email case": "ok",
+   "session survives": "ok",
+   "signed-in list": "ok",
+   "coordinator sign-in": "ok",
+   "stats (GROUP BY, DATE_FORMAT)": "ok",
+   "pairings list": "ok",
+   "admin sign-in": "ok",
+   "session log": "ok",
+   "timestamp format": "ok",
+   "report edit (UPDATE, rerun matching)": "ok",
+   "edit reads back": "ok"
+  },
+  "php_errors": []
+ },
+ {
+  "image": "mariadb:10.11",
+  "flows": {
+   "health": "ok",
+   "public report list": "ok",
+   "search runs": "ok",
+   "PSGC reference list": "ok",
+   "wrong password refused": "ok",
+   "sign-in with different email case": "ok",
+   "session survives": "ok",
+   "signed-in list": "ok",
+   "coordinator sign-in": "ok",
+   "stats (GROUP BY, DATE_FORMAT)": "ok",
+   "pairings list": "ok",
+   "admin sign-in": "ok",
+   "session log": "ok",
+   "timestamp format": "ok",
+   "report edit (UPDATE, rerun matching)": "ok",
+   "edit reads back": "ok"
+  },
+  "php_errors": []
+ }
+]

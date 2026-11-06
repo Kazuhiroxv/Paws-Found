@@ -55,6 +55,9 @@ CREATE DATABASE IF NOT EXISTS pawsandfound
 USE pawsandfound;
 
 -- Dropped in reverse dependency order so the file can be re-run while we build.
+DROP TABLE IF EXISTS ph_city_boundaries;
+DROP TABLE IF EXISTS revision_images;
+DROP TABLE IF EXISTS report_revisions;
 DROP TABLE IF EXISTS user_activity_logs;
 DROP TABLE IF EXISTS user_sessions;
 DROP TABLE IF EXISTS report_drafts;
@@ -341,6 +344,10 @@ CREATE TABLE pet_reports (
   -- The default is the safe one: leaving the column out never publishes.
   publication_status ENUM('pending_review','published','rejected','removed')
                       NOT NULL DEFAULT 'pending_review',
+  -- 1, 2, 3 ... one more each time a Pet Coordinator approves changed content
+  -- (migration 014). A revision is only approved against the version it was
+  -- written for.
+  content_version   INT UNSIGNED NOT NULL DEFAULT 1,
 
   -- A found report must not require a pet name: the finder does not know it.
   pet_name          VARCHAR(80)      NULL,
@@ -413,6 +420,10 @@ CREATE TABLE report_images (
   image_path      VARCHAR(255) NOT NULL,
   alt_text        VARCHAR(180)     NULL,   -- described by the reporter; used by screen readers
   is_primary_photo BOOLEAN     NOT NULL DEFAULT FALSE,
+  -- Migration 014: the file is in the public uploads folder (1) or in private
+  -- storage outside the web root (0) — a report's photographs stay private
+  -- until it is published, and go back if an administrator removes it.
+  is_public       BOOLEAN      NOT NULL DEFAULT TRUE,
   uploaded_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   PRIMARY KEY (image_id),
@@ -636,7 +647,9 @@ CREATE TABLE notifications (
                          'status_changed','pet_returned','report_flagged',
                          -- migration 010
                          'report_submitted','report_published','report_rejected',
-                         'report_removed') NOT NULL,
+                         'report_removed',
+                         -- migration 014
+                         'revision_submitted','revision_approved','revision_rejected') NOT NULL,
   title           VARCHAR(160) NOT NULL,
   body            VARCHAR(255)     NULL,
   report_id       INT UNSIGNED     NULL,
@@ -765,7 +778,9 @@ CREATE TABLE audit_logs (
                      -- migration 010
                      'report_reviewed','report_removed',
                      -- migration 012
-                     'admin_level_changed') NOT NULL,
+                     'admin_level_changed',
+                     -- migration 014
+                     'report_revision_reviewed') NOT NULL,
 
   target_type   ENUM('user','report','match','category','moderation_case') NULL,
   target_id     INT UNSIGNED     NULL,
@@ -894,6 +909,82 @@ CREATE TABLE user_activity_logs (
 
 
 -- -----------------------------------------------------------------------------
+-- report_revisions, revision_images — changes to a published report waiting
+-- for a Pet Coordinator (migration 014, V2 Phase 1; docs/v2/PHASE1.md)
+--
+-- The approved version stays in pet_reports and is the only one shown,
+-- searched or matched. A revision holds only the fields the owner changed
+-- (proposed_changes, JSON, validated like a filing) and is kept for good with
+-- its decision. At most one is pending per report: every write locks the
+-- report row first. A revision's new photographs are stored privately until it
+-- is approved, and deleted if it is not.
+-- -----------------------------------------------------------------------------
+CREATE TABLE report_revisions (
+  revision_id      INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  report_id        INT UNSIGNED NOT NULL,
+  revision_number  SMALLINT UNSIGNED NOT NULL,   -- 1, 2, 3 ... per report
+  base_version     INT UNSIGNED NOT NULL,        -- pet_reports.content_version it was written against
+  status           ENUM('pending','approved','rejected','withdrawn') NOT NULL DEFAULT 'pending',
+  proposed_changes JSON NOT NULL,                -- {"species": "cat", ...}: only what changed
+  edit_count       SMALLINT UNSIGNED NOT NULL DEFAULT 1,  -- bumps when the owner edits it again
+  submitted_by     INT UNSIGNED NOT NULL,
+  submitted_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  reviewed_by      INT UNSIGNED     NULL,
+  reviewed_at      TIMESTAMP        NULL DEFAULT NULL,
+  review_note      VARCHAR(255)     NULL,
+
+  PRIMARY KEY (revision_id),
+  UNIQUE KEY uq_revisions_number (report_id, revision_number),
+  KEY idx_revisions_status (status, submitted_at),
+  CONSTRAINT fk_revisions_report
+    FOREIGN KEY (report_id) REFERENCES pet_reports (report_id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_revisions_submitter
+    FOREIGN KEY (submitted_by) REFERENCES users (user_id)
+    ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_revisions_reviewer
+    FOREIGN KEY (reviewed_by) REFERENCES users (user_id)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE revision_images (
+  revision_image_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  revision_id       INT UNSIGNED NOT NULL,
+  file_name         VARCHAR(64)  NOT NULL,       -- generated: 32 hex characters + .webp
+  alt_text          VARCHAR(180)     NULL,
+  uploaded_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (revision_image_id),
+  CONSTRAINT fk_revision_images_revision
+    FOREIGN KEY (revision_id) REFERENCES report_revisions (revision_id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  KEY idx_revision_images_revision (revision_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- ph_city_boundaries — where each city or municipality is, for the report
+-- form's place suggestions (migration 015, V2 Phase 2C). Rows come from
+-- database/reference/ph_city_boundaries.sql (PSGC boundaries, CC BY-IGO).
+-- -----------------------------------------------------------------------------
+CREATE TABLE ph_city_boundaries (
+  city_code  CHAR(10)      NOT NULL,
+  center_lat DECIMAL(9,6)  NOT NULL,   -- where to point the map; not a location of anything
+  center_lng DECIMAL(9,6)  NOT NULL,
+  min_lat    DECIMAL(8,5)  NOT NULL,
+  max_lat    DECIMAL(8,5)  NOT NULL,
+  min_lng    DECIMAL(8,5)  NOT NULL,
+  max_lng    DECIMAL(8,5)  NOT NULL,
+  boundary   GEOMETRY      NOT NULL,   -- lon lat, simplified to about 100 m
+
+  PRIMARY KEY (city_code),
+  KEY idx_city_boundaries_box (min_lat, max_lat, min_lng, max_lng),
+  CONSTRAINT fk_city_boundaries_city
+    FOREIGN KEY (city_code) REFERENCES ph_cities (city_code)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
 -- Infrastructure, not a domain table, and not on the ERD.
 --
 -- A database built from this file already contains everything the migrations
@@ -908,14 +999,14 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A fresh import of this file already contains everything migrations 001 to
--- 013 do, so it records all thirteen as applied. Otherwise somebody running the
+-- 015 do, so it records all fifteen as applied. Otherwise somebody running the
 -- migrations afterwards would re-apply changes that are already here.
 --
 -- 004 and 005 were missing from this list: the baseline had their schema
 -- changes but claimed only three migrations had run. Harmless until somebody
 -- trusted the list.
 INSERT INTO schema_migrations (version)
-VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013')
+VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015')
   ON DUPLICATE KEY UPDATE version = version;
 
 

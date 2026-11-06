@@ -10,6 +10,9 @@
  *   POST  /api/reports        file a report (must be signed in)
  *   PUT   /api/reports/12     edit a report (the reporter only)
  *   PATCH /api/reports/12     change its status (the reporter, or a coordinator)
+ *   GET   /api/reports/revisions        pending revisions (coordinators, administrators)
+ *   PATCH /api/reports/12/revision      approve, reject or withdraw a revision
+ *   GET   /api/reports/12/photo-file    a private photograph, after checking who asks
  *
  * Two rules run through this file:
  *
@@ -23,6 +26,10 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/helpers.php';
+// Report revisions and the photograph pipeline (V2 Phase 1).
+require_once __DIR__ . '/revisions.php';
+// rate_limit_or_fail(): report filing, uploads and edits are rate limited (Phase 1).
+require_once __DIR__ . '/tokens.php';
 
 /** Sort keys the caller may ask for, mapped to SQL we wrote ourselves. */
 const REPORT_SORTS = [
@@ -123,6 +130,11 @@ function handle_reports(string $method, ?string $identifier, ?string $sub = null
         reports_stats();
     }
 
+    // Changes to published reports waiting for a Pet Coordinator (V2 Phase 1).
+    if ($method === 'GET' && $identifier === 'revisions') {
+        revisions_queue();
+    }
+
     if (ctype_digit((string) $identifier)) {
         $id = (int) $identifier;
 
@@ -130,6 +142,8 @@ function handle_reports(string $method, ?string $identifier, ?string $sub = null
         if ($method === 'PATCH' && $sub === 'photos') report_edit_photos($id);
         // Submit again, approve, reject, remove (Correction 4).
         if ($method === 'PATCH' && $sub === 'publication') report_publication($id);
+        if ($method === 'PATCH' && $sub === 'revision') report_revision_action($id);
+        if ($method === 'GET' && $sub === 'photo-file') report_photo_file($id);
 
         if ($sub === null) {
             if ($method === 'GET') report_detail($id);
@@ -151,6 +165,8 @@ function handle_reports(string $method, ?string $identifier, ?string $sub = null
 function report_create(): never
 {
     $user = require_login();
+    // Per account, counted before anything is validated or stored (Phase 1).
+    rate_limit_or_fail('report_create', 'user:' . $user['user_id']);
     $body = request_body();
 
     $type = require_one_of(trim((string) ($body['report_type'] ?? '')), ['lost', 'found'], 'report_type');
@@ -375,14 +391,37 @@ function report_publication(int $id): never
         json_error('Keep the note to 255 characters.', 422, ['fields' => ['note' => 'Keep the note to 255 characters.']]);
     }
 
+    // Approval names the exact content reviewed (V2 Phase 1): the reporter may
+    // add photographs while a report waits, and a coordinator must not approve
+    // a version they never saw. Rejecting stale content is harmless.
+    $reviewed = isset($body['content_version']) && ctype_digit((string) $body['content_version'])
+        ? (int) $body['content_version'] : null;
+    if ($action === 'approve' && $reviewed === null) {
+        json_error('Say which version of the report you reviewed (content_version).', 422, ['code' => 'version_unspecified']);
+    }
+
     $pdo = db();
     $pdo->beginTransaction();
+    $moved = [];
     try {
+        if ($action === 'approve') {
+            $now = $pdo->prepare('SELECT content_version FROM pet_reports WHERE report_id = :id FOR UPDATE');
+            $now->execute([':id' => $id]);
+            if ((int) $now->fetchColumn() !== $reviewed) {
+                $pdo->rollBack();
+                json_error('This report changed after you opened it (new photographs or details). Reload it and review it again.',
+                    409, ['code' => 'stale_review']);
+            }
+        }
         if ($action === 'remove') {
-            report_remove_publication($report, $user, $note);
+            $moved = report_remove_publication($report, $user, $note);
         } else {
             set_publication_status($id, $from, $rule['to']);
             log_publication_change($id, (int) $user['user_id'], $from, $rule['to'], $note);
+            // Published: its photographs leave private storage (Phase 1).
+            if ($action === 'approve') {
+                $moved = report_photos_set_public($id, true);
+            }
 
             $owner = (int) $report['user_id'];
             if ($action === 'approve') {
@@ -400,6 +439,7 @@ function report_publication(int $id): never
         $pdo->commit();
     } catch (Throwable $exception) {
         $pdo->rollBack();
+        report_photos_undo_move($moved);
         throw $exception;
     }
 
@@ -439,7 +479,7 @@ function report_publication(int $id): never
  * told why. Used by an administrator from the report and by moderation.
  * Runs inside the caller's transaction.
  */
-function report_remove_publication(array $report, array $admin, string $reason): void
+function report_remove_publication(array $report, array $admin, string $reason): array
 {
     $id = (int) $report['report_id'];
     set_publication_status($id, 'published', 'removed');
@@ -449,6 +489,48 @@ function report_remove_publication(array $report, array $admin, string $reason):
     dismiss_open_pairings_for_report($id, $admin);
 
     notify_report_owner((int) $report['user_id'], $id, 'report_removed', 'Your report was removed', $reason);
+
+    // No longer public, so neither are its photographs (Phase 1): an address
+    // somebody copied while it was published stops working.
+    return report_photos_set_public($id, false);
+}
+
+/**
+ * Move a report's own photographs into public or private storage and record
+ * where they are. Inside the caller's transaction. Returns what was moved, so
+ * a failure can move it back (report_photos_undo_move()).
+ */
+function report_photos_set_public(int $id, bool $public): array
+{
+    $rows = db()->prepare('SELECT image_id, image_path FROM report_images WHERE report_id = :id AND is_public = :from');
+    $rows->execute([':id' => $id, ':from' => $public ? 0 : 1]);
+    $mark = db()->prepare('UPDATE report_images SET is_public = :to WHERE image_id = :image');
+    $moved = [];
+    foreach ($rows->fetchAll() as $row) {
+        if (!photo_move((string) $row['image_path'], $public)) {
+            report_photos_undo_move($moved);
+            throw new RuntimeException('could not move a photograph between public and private storage');
+        }
+        $moved[] = [(string) $row['image_path'], $public];
+        $mark->execute([':to' => $public ? 1 : 0, ':image' => (int) $row['image_id']]);
+    }
+
+    return $moved;
+}
+
+/** The report's content changed: one more version, so an older review no longer approves it. */
+function report_bump_version(int $id): void
+{
+    db()->prepare('UPDATE pet_reports SET content_version = content_version + 1 WHERE report_id = :id')
+        ->execute([':id' => $id]);
+}
+
+/** Put back photographs moved by report_photos_set_public() in a request that failed. */
+function report_photos_undo_move(array $moved): void
+{
+    foreach ($moved as [$name, $public]) {
+        photo_move($name, !$public);
+    }
 }
 
 /** Move the state, but only from the one expected: a decision made a moment ago by somebody else wins. */
@@ -495,7 +577,22 @@ function notify_report_owner(int $userId, int $reportId, string $type, string $t
 function report_update(int $id): never
 {
     $user = require_login();
-    $publication = report_open_for_owner($id, $user, 'Only the person who filed a report can edit it.')['publication_status'];
+
+    // A PUBLISHED report is edited through a revision (api/revisions.php): the
+    // approved version stays public until a Pet Coordinator approves the
+    // change. Everything below is the report a coordinator has not published
+    // yet (not approved: edited, then submitted again).
+    $existing = find_report_or_404($id);
+    if ((int) $existing['user_id'] !== (int) $user['user_id']) {
+        json_error('Only the person who filed a report can edit it.', 403);
+    }
+    // Every edit counts, published or not (Phase 1).
+    rate_limit_or_fail('report_edit', 'user:' . $user['user_id']);
+    if ($existing['publication_status'] === 'published') {
+        report_update_published($id, $user, request_body());
+    }
+
+    report_open_for_owner($id, $user, 'Only the person who filed a report can edit it.');
 
     // The report as it stands, in the API's own field names, so the request's
     // changes can be laid over it and the result checked as a whole.
@@ -556,85 +653,23 @@ function report_update(int $id): never
     // through an edit that does not touch them.
     $v = report_validated($merged, $current['report_type'], $sent);
 
-    // Only the columns this request changes are written.
-    $report = [];
-    $location = [];
-    $columns = [
-        'pet_name' => 'pet_name', 'size' => 'pet_size', 'sex' => 'pet_sex',
-        'primary_color' => 'primary_color', 'secondary_color' => 'secondary_color',
-        'distinct_features' => 'distinct_features', 'description' => 'description',
-        'has_collar' => 'has_collar', 'condition' => 'pet_condition',
-        'incident_date' => 'incident_date', 'incident_time' => 'incident_time',
-        'allow_platform_contact' => 'allow_platform_contact', 'show_email' => 'show_email',
-    ];
-    foreach ($columns as $key => $column) {
-        if (in_array($key, $sent, true)) {
-            $report[$column] = $v[$column];
-        }
-    }
-    if (in_array('species', $sent, true) || in_array('breed', $sent, true)) {
-        $report['category_id'] = $v['category_id'];
-        $report['breed_id'] = breed_id_for($v['category_id'], $v['breed']);
-    }
-    foreach (['location_label' => 'label', 'lat' => 'latitude', 'lng' => 'longitude'] as $key => $column) {
-        if (in_array($key, $sent, true)) {
-            $location[$column] = $v[$column];
-        }
-    }
-    // A new place is the code and both names, together.
-    if (in_array('area_code', $sent, true) || in_array('city_code', $sent, true)) {
-        foreach (['city_code', 'city', 'province'] as $column) {
-            $location[$column] = $v[$column];
-        }
-    }
-
-    // The report and its location together, or neither. The location row it
-    // already has is updated in place, so an edit never orphans one.
+    // Only the columns this request changes are written: the report and its
+    // location together, or neither. The location row it already has is
+    // updated in place, so an edit never orphans one.
     $pdo = db();
     $pdo->beginTransaction();
-
     try {
-        $targets = [
-            ['pet_reports', $report, 'report_id', $id],
-            ['locations', $location, 'location_id', (int) $current['location_id']],
-        ];
-
-        foreach ($targets as [$table, $values, $key, $keyValue]) {
-            if ($values === []) {
-                continue;
-            }
-            // Column names come from the literal lists above, never from the
-            // request; only the values are bound.
-            $sets = implode(', ', array_map(fn ($column) => "`{$column}` = :{$column}", array_keys($values)));
-            $params = [':row_key' => $keyValue];
-            foreach ($values as $column => $value) {
-                $params[":{$column}"] = $value;
-            }
-            $pdo->prepare("UPDATE {$table} SET {$sets} WHERE {$key} = :row_key")->execute($params);
-        }
-
+        report_write_changes($id, (int) $current['location_id'], $v, $sent);
+        // A coordinator's earlier look at this report no longer covers it.
+        report_bump_version($id);
         $pdo->commit();
     } catch (Throwable $exception) {
         $pdo->rollBack();
         throw $exception;
     }
 
-    // Compare the report again, as it now reads. Only an Active report reaches
-    // here (report_open_for_owner), so there is no open pairing to go stale.
-    // Pairings already decided are left as they were: a pair is never
-    // suggested twice. After the commit and in its own try, as on filing: the
-    // edit is saved whatever the comparison does.
-    // Only a published report is compared; an edit to a report that is not
-    // approved (returned for changes) waits for review like any other.
-    // generate_matches_for_report() refuses an unpublished report as well.
-    if ($publication === 'published') {
-        try {
-            require_once __DIR__ . '/matching.php';
-            generate_matches_for_report($id);
-        } catch (Throwable $exception) {
-            error_log('[pawsandfound] matching failed for report ' . $id . ' after an edit: ' . $exception->getMessage());
-        }
-    }
+    // No matching: this report is not published, and nothing unpublished is
+    // compared (it is compared when a coordinator publishes it).
 
     activity_log((int) $user['user_id'], 'report_edited', 'report', $id);
 
@@ -975,9 +1010,17 @@ const PHOTO_TYPES = [
 function report_add_photos(int $id): never
 {
     $user = require_login();
-    // True: the photographs filed with a report go up just after it, while it
-    // waits for review (Correction 4).
-    report_open_for_owner($id, $user, 'Only the person who filed a report can add photographs to it.', true);
+    $existing = find_report_or_404($id);
+    if ((int) $existing['user_id'] !== (int) $user['user_id']) {
+        json_error('Only the person who filed a report can add photographs to it.', 403);
+    }
+    $published = $existing['publication_status'] === 'published';
+    if (!$published) {
+        // True: the photographs filed with a report go up just after it, while
+        // it waits for review (Correction 4).
+        report_open_for_owner($id, $user, 'Only the person who filed a report can add photographs to it.', true);
+    }
+    rate_limit_or_fail('report_photos', 'user:' . $user['user_id']);
 
     if (empty($_FILES['photos'])) {
         json_error('No photographs were received.', 422);
@@ -991,18 +1034,12 @@ function report_add_photos(int $id): never
         json_error('No photographs were received.', 422);
     }
 
-    $existing = db()->prepare('SELECT COUNT(*) FROM report_images WHERE report_id = :id');
-    $existing->execute([':id' => $id]);
-    $already = (int) $existing->fetchColumn();
+    $stored = db()->prepare('SELECT COUNT(*) FROM report_images WHERE report_id = :id');
+    $stored->execute([':id' => $id]);
+    $already = (int) $stored->fetchColumn();
 
     if ($already + $count > PHOTO_MAX_PER_REPORT) {
         json_error('A report can have at most ' . PHOTO_MAX_PER_REPORT . ' photographs.', 422);
-    }
-
-    $directory = __DIR__ . '/uploads';
-    if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
-        error_log('[pawsandfound] could not create the uploads directory');
-        json_error('The server could not store the photographs.', 500);
     }
 
     $altText = $_POST['alt'] ?? [];
@@ -1035,32 +1072,38 @@ function report_add_photos(int $id): never
             json_error('Each photograph must be 5 MB or smaller.', 422);
         }
 
-        // This reads the file's own header. It is the check that matters:
-        // anything that is not really an image fails here, whatever it is
-        // called and whatever content type the browser announced.
-        $info = @getimagesize($temporary);
-
-        if ($info === false || !isset(PHOTO_TYPES[$info[2]])) {
+        // Decoded, checked against pixel limits, turned upright and written
+        // out again as a new WebP (api/photos.php). Anything that is not
+        // really an image fails here, whatever it is called; and nothing the
+        // browser sent — EXIF, GPS, XMP, trailing bytes — reaches storage.
+        $clean = photo_sanitize($temporary);
+        if (isset($clean['error'])) {
             cleanup_uploads($written);
-            json_error('Photographs must be JPEG, PNG or WebP images.', 422);
+            json_error($clean['error'], 422);
         }
 
-        // The stored name is generated, never taken from the upload. A caller
-        // cannot choose the extension, the folder, or anything else about it.
-        $filename = bin2hex(random_bytes(16)) . '.' . PHOTO_TYPES[$info[2]];
-        $destination = $directory . '/' . $filename;
+        $accepted[] = [
+            'bytes' => $clean['bytes'],
+            'alt' => blank_to_null(is_string($altText[$i] ?? null) ? $altText[$i] : null),
+        ];
+    }
 
-        if (!move_uploaded_file($temporary, $destination)) {
+    // A published report's new photographs wait in its revision, privately.
+    if ($published) {
+        revision_add_photos($id, $user, $accepted);
+    }
+
+    // Not yet published: kept privately until a coordinator publishes it. The
+    // stored name is generated, never taken from the upload.
+    foreach ($accepted as $index => $photo) {
+        $filename = photo_store($photo['bytes'], false);
+        if ($filename === null) {
             cleanup_uploads($written);
-            error_log('[pawsandfound] move_uploaded_file failed for report ' . $id);
+            error_log('[pawsandfound] could not store a photograph for report ' . $id);
             json_error('The server could not store the photographs.', 500);
         }
-
-        $written[] = $destination;
-        $accepted[] = [
-            'filename' => $filename,
-            'alt' => blank_to_null($altText[$i] ?? null),
-        ];
+        $written[] = photo_path($filename, false);
+        $accepted[$index]['filename'] = $filename;
     }
 
     // The rows and the files have to agree. If a row fails to insert, the files
@@ -1071,9 +1114,11 @@ function report_add_photos(int $id): never
 
     try {
         $insert = $pdo->prepare(
-            'INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo)
-                  VALUES (:report, :path, :alt, :primary)'
+            'INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo, is_public)
+                  VALUES (:report, :path, :alt, :primary, 0)'
         );
+        // New photographs: a review of the report before them is stale.
+        report_bump_version($id);
 
         foreach ($accepted as $index => $photo) {
             $insert->execute([
@@ -1102,19 +1147,32 @@ function report_add_photos(int $id): never
 function report_photo_list(int $id): array
 {
     $rows = db()->prepare(
-        'SELECT image_id, image_path, alt_text, is_primary_photo
+        'SELECT image_id, image_path, alt_text, is_primary_photo, is_public
            FROM report_images
           WHERE report_id = :id
           ORDER BY is_primary_photo DESC, image_id ASC'
     );
     $rows->execute([':id' => $id]);
 
-    return array_map(fn ($r) => [
+    return array_map(fn ($r) => report_photo_shape($id, $r), $rows->fetchAll());
+}
+
+/**
+ * One photograph as the API returns it. A public one has a path in the public
+ * uploads folder; a private one has no path at all, only the authorised
+ * address that serves it (report_photo_file()).
+ */
+function report_photo_shape(int $reportId, array $r): array
+{
+    $public = (bool) ($r['is_public'] ?? true);
+
+    return [
         'image_id' => (int) $r['image_id'],
-        'path' => $r['image_path'],
+        'path' => $public ? $r['image_path'] : null,
+        'url' => $public ? null : "reports/{$reportId}/photo-file?image=" . (int) $r['image_id'],
         'alt' => $r['alt_text'],
         'is_primary' => (bool) $r['is_primary_photo'],
-    ], $rows->fetchAll());
+    ];
 }
 
 /** The form's limit (LIMITS.photoAlt), inside the column's 180. */
@@ -1139,7 +1197,19 @@ const PHOTO_ALT_MAX = 120;
 function report_edit_photos(int $id): never
 {
     $user = require_login();
-    report_open_for_owner($id, $user, 'Only the person who filed a report can change its photographs.');
+    $existing = find_report_or_404($id);
+    if ((int) $existing['user_id'] !== (int) $user['user_id']) {
+        json_error('Only the person who filed a report can change its photographs.', 403);
+    }
+    // A published report's photographs may be removed or reordered at any
+    // time, an open pairing or a finished case included: removing your own
+    // photograph is a privacy decision, and matching never reads photographs.
+    // A new description waits for review like any other text (below).
+    $published = $existing['publication_status'] === 'published';
+    if (!$published) {
+        report_open_for_owner($id, $user, 'Only the person who filed a report can change its photographs.');
+    }
+    rate_limit_or_fail('report_photos', 'user:' . $user['user_id']);
     $body = request_body();
 
     $rows = db()->prepare('SELECT image_id, image_path FROM report_images WHERE report_id = :id');
@@ -1196,10 +1266,44 @@ function report_edit_photos(int $id): never
         json_error('Nothing to change.', 422);
     }
 
+    // A finished case takes only privacy changes: removing a photograph.
+    if ($published && in_array($existing['status'], ['returned', 'closed'], true)
+        && ($primary !== null || array_filter($alt, fn ($text) => $text !== null) !== [])) {
+        json_error('This report is finished. You can still remove a photograph, but not change the others.',
+            409, ['status' => $existing['status'], 'code' => 'finished']);
+    }
+
+    // On a published report a new description is a proposal (revision
+    // photo_alt); clearing one only reduces what is shown, so it applies now.
+    $proposedAlt = [];
+    if ($published) {
+        foreach ($alt as $imageId => $text) {
+            if ($text !== null) {
+                $proposedAlt[$imageId] = $text;
+                unset($alt[$imageId]);
+            }
+        }
+    }
+
     $pdo = db();
     $pdo->beginTransaction();
 
     try {
+        if ($proposedAlt !== []) {
+            $approved = report_approved_values($id, true);
+            $pending = pending_revision($id);
+            $proposal = $pending === null ? [] : (json_decode((string) $pending['proposed_changes'], true) ?: []);
+            $proposal['photo_alt'] = array_replace((array) ($proposal['photo_alt'] ?? []), $proposedAlt);
+            revision_save($id, $user, $approved, $pending, $proposal);
+        }
+
+        // On a report not yet published, any change to its photographs makes an
+        // earlier review stale. (A published report's changes go through
+        // revisions, whose own base version this must not disturb.)
+        if (!$published) {
+            report_bump_version($id);
+        }
+
         $delete = $pdo->prepare('DELETE FROM report_images WHERE report_id = :report AND image_id = :image');
         foreach ($remove as $imageId) {
             $delete->execute([':report' => $id, ':image' => $imageId]);
@@ -1240,18 +1344,11 @@ function report_edit_photos(int $id): never
     }
 
     // The files go only after the rows are gone for good, and only files this
-    // server named: 32 hex characters and one of the three extensions. A
-    // seeded photograph ships with the frontend and is not in uploads/ at all,
-    // so its row is removed and nothing on disk is touched. Nothing a caller
-    // sends is ever used as a path.
+    // server named (photo_path() refuses any other name). A seeded photograph
+    // ships with the frontend and is in neither folder, so its row is removed
+    // and nothing on disk is touched. Nothing a caller sends is used as a path.
     foreach ($remove as $imageId) {
-        $name = $owned[$imageId];
-        if (preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/', $name) === 1) {
-            $file = __DIR__ . '/uploads/' . $name;
-            if (is_file($file) && !@unlink($file)) {
-                error_log('[pawsandfound] could not remove uploads/' . $name . ' for report ' . $id);
-            }
-        }
+        photo_delete((string) $owned[$imageId]);
     }
 
     activity_log((int) $user['user_id'], 'report_photos_changed', 'report', $id);
@@ -1941,18 +2038,18 @@ function reports_list(): never
                    b.breed_name AS breed,
                    l.label AS location_label, l.city, l.province, l.latitude, l.longitude,
                    l.city_code, pc.area_code,
-                   (SELECT i.image_path FROM report_images i
-                     WHERE i.report_id = r.report_id
-                     ORDER BY i.is_primary_photo DESC, i.image_id ASC
-                     LIMIT 1) AS primary_image,
-                   -- Its description travels with it. Without this the cards
-                   -- on Explore and the dashboards carry an empty alt, and a
-                   -- screen reader is told nothing about the photograph.
-                   (SELECT i.alt_text FROM report_images i
-                     WHERE i.report_id = r.report_id
-                     ORDER BY i.is_primary_photo DESC, i.image_id ASC
-                     LIMIT 1) AS primary_image_alt
-            {$from_sql}{$clause}
+                   -- The main photograph, its description (without it the
+                   -- cards carry an empty alt, and a screen reader is told
+                   -- nothing), and whether it is public (Phase 1).
+                   pi.image_id AS primary_image_id, pi.image_path AS primary_image,
+                   pi.alt_text AS primary_image_alt, pi.is_public AS primary_image_public
+            {$from_sql}
+            LEFT JOIN report_images pi ON pi.image_id = (
+                SELECT i.image_id FROM report_images i
+                 WHERE i.report_id = r.report_id
+                 ORDER BY i.is_primary_photo DESC, i.image_id ASC
+                 LIMIT 1)
+            {$clause}
             ORDER BY {$orderBy}
             LIMIT :limit OFFSET :offset";
 
@@ -2028,19 +2125,7 @@ function report_detail(int $id): never
     $report = shape_report_row($row);
 
     // Photographs.
-    $photos = db()->prepare(
-        'SELECT image_id, image_path, alt_text, is_primary_photo
-           FROM report_images
-          WHERE report_id = :id
-          ORDER BY is_primary_photo DESC, image_id ASC'
-    );
-    $photos->execute([':id' => $id]);
-    $report['photos'] = array_map(fn ($p) => [
-        'image_id' => (int) $p['image_id'],
-        'path' => $p['image_path'],
-        'alt' => $p['alt_text'],
-        'is_primary' => (bool) $p['is_primary_photo'],
-    ], $photos->fetchAll());
+    $report['photos'] = report_photo_list($id);
 
     // Case history, oldest first, with the name of whoever made each change.
     $history = db()->prepare(
@@ -2147,6 +2232,10 @@ function report_detail(int $id): never
     }
 
     if ($mayEdit) {
+        // Changes waiting for a Pet Coordinator, and the record of earlier
+        // ones (V2 Phase 1). Nobody else learns a revision exists.
+        $report += revision_detail($id, report_approved_values($id), $mayReview);
+
         $report['contact_preferences'] = [
             'allow_platform_contact' => (bool) $row['allow_platform_contact'],
             // Retired: always false, so no form can offer it back.
@@ -2162,8 +2251,12 @@ function report_detail(int $id): never
     } else {
         // Which account filed it is the reporter's and staff's business. The
         // name is still shown — the profile says it will be — and contact
-        // details still follow the per-report choices above.
-        unset($report['reporter_id'], $report['reporter']['user_id']);
+        // details still follow the per-report choices above. Cut to an
+        // explicit list (Phase 1): a field added to the report later is not
+        // shown to other people until somebody adds it here on purpose.
+        $report = array_intersect_key($report, array_flip(REPORT_DETAIL_PUBLIC_FIELDS));
+        $report['location'] = array_intersect_key($report['location'], array_flip([...REPORT_PUBLIC_LOCATION_FIELDS, 'label']));
+        $report['reporter'] = array_intersect_key($report['reporter'], array_flip(['full_name', 'accepts_messages', 'phone', 'email']));
     }
 
     json_response(['data' => $report]);
@@ -2180,24 +2273,53 @@ function report_detail(int $id): never
  */
 function shape_for_viewer(array $report, int $reporterId, ?array $viewer): array
 {
+    // Explicit lists, not removals (Phase 1): a field added to the row later is
+    // given to nobody but staff until somebody adds it to a list on purpose.
     if ($viewer === null) {
-        unset(
-            $report['description'], $report['distinct_features'], $report['has_collar'],
-            $report['condition'], $report['incident_time'], $report['updated_at'], $report['created_at'],
-            $report['reporter_id'], $report['location']['label'],
-            // A guest only ever sees published reports, so saying so is noise.
-            $report['publication_status']
-        );
+        $report = array_intersect_key($report, array_flip(REPORT_GUEST_FIELDS));
+        $report['location'] = array_intersect_key($report['location'], array_flip(REPORT_PUBLIC_LOCATION_FIELDS));
         return $report;
     }
 
     $isStaff = in_array($viewer['role'], ['staff', 'admin'], true);
-    if (!$isStaff && $reporterId !== (int) $viewer['user_id']) {
-        unset($report['reporter_id']);
+    if ($isStaff) {
+        return $report;
     }
+    $fields = REPORT_SIGNED_IN_FIELDS;
+    if ($reporterId === (int) $viewer['user_id']) {
+        $fields[] = 'reporter_id';
+        $fields[] = 'primary_image_url';
+    }
+    $report = array_intersect_key($report, array_flip($fields));
+    $report['location'] = array_intersect_key($report['location'], array_flip([...REPORT_PUBLIC_LOCATION_FIELDS, 'label']));
 
     return $report;
 }
+
+/**
+ * Who may see which fields of a report (Phase 1: explicit allowlists).
+ *
+ *   guest      what identifies a pet at a glance, and roughly where
+ *   signed in  that, plus the description, markings, condition, time, place
+ *              name, dates and publication state; the account id only on
+ *              their own reports
+ *   staff      everything shape_report_row() builds
+ */
+const REPORT_GUEST_FIELDS = [
+    'report_id', 'report_type', 'status', 'pet_name', 'species', 'species_label', 'breed', 'size', 'sex',
+    'primary_color', 'secondary_color', 'incident_date', 'location', 'primary_image', 'primary_image_alt',
+];
+const REPORT_SIGNED_IN_FIELDS = [
+    ...REPORT_GUEST_FIELDS,
+    'publication_status', 'description', 'distinct_features', 'has_collar', 'condition', 'incident_time',
+    'updated_at', 'created_at',
+];
+/** The approximate place: never the exact pin (public_coordinate() snaps it). */
+const REPORT_PUBLIC_LOCATION_FIELDS = ['city', 'province', 'city_code', 'area_code', 'lat', 'lng'];
+/** A report's detail as somebody other than its reporter or staff receives it. */
+const REPORT_DETAIL_PUBLIC_FIELDS = [
+    ...REPORT_SIGNED_IN_FIELDS, 'photos', 'history', 'reporter',
+];
 
 /** A stored coordinate, snapped to PUBLIC_COORDINATE_GRID. */
 function public_coordinate(mixed $value): ?float
@@ -2220,6 +2342,9 @@ function shape_report_row(array $row): array
         'report_type' => $row['report_type'],
         'status' => $row['status'],
         'publication_status' => $row['publication_status'] ?? 'published',
+        // Which version of the content this is (V2 Phase 1): a coordinator's
+        // approval names it. Staff and the reporter only (allowlists).
+        'content_version' => isset($row['content_version']) ? (int) $row['content_version'] : null,
         'pet_name' => $row['pet_name'],
         'species' => $row['species'],
         'species_label' => $row['species_label'],
@@ -2250,8 +2375,13 @@ function shape_report_row(array $row): array
             'lat' => public_coordinate($row['latitude']),
             'lng' => public_coordinate($row['longitude']),
         ],
-        'primary_image' => $row['primary_image'] ?? null,
+        // A private main photograph (an unpublished report's) has no public
+        // path, only the authorised address; only its reporter and staff
+        // ever receive the row.
+        'primary_image' => ($row['primary_image_public'] ?? 1) ? ($row['primary_image'] ?? null) : null,
         'primary_image_alt' => $row['primary_image_alt'] ?? null,
+        'primary_image_url' => isset($row['primary_image_public']) && !$row['primary_image_public']
+            ? 'reports/' . (int) $row['report_id'] . '/photo-file?image=' . (int) $row['primary_image_id'] : null,
         // Who filed it, as an id only. The administrator's record list needs it
         // to show a name; contact details still come only from the detail view.
         'reporter_id' => isset($row['reporter_id']) ? (int) $row['reporter_id'] : null,

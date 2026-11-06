@@ -131,7 +131,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
           rather than pushing it down. It used to sit after the sticky bar in
           the page itself, so tapping the button far down a long list opened it
           at the top of the page, out of sight. */}
-      <div className="sticky top-0 z-30 lg:hidden">
+      <div className="sticky top-0 z-30 lg:hidden print:hidden">
       <header className="flex items-center justify-between gap-3 border-b border-border bg-panel px-4 py-2.5">
         <Link to={homePath} className="flex items-center">
           <img src={logoLockup} alt="Paws&Found" className="h-8 w-auto" />
@@ -166,7 +166,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
 
       {/* Desktop: a fixed rail. `sticky` with its own scroll, so a long queue
           scrolls under navigation that stays put. */}
-      <div className="hidden w-60 shrink-0 border-r border-border bg-panel lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+      <div className="hidden w-60 shrink-0 border-r border-border bg-panel lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col print:hidden!">
         <Link to={homePath} className="flex items-center border-b border-border px-4 py-4">
           <img src={logoLockup} alt="Paws&Found" className="h-9 w-auto" />
         </Link>

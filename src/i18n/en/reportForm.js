@@ -224,4 +224,13 @@ export default {
     city: 'Choose the city or municipality.',
     contact: 'Choose at least one way people or Pet Coordinators can reach you.',
   },
+  // Map -> form (V2 Phase 2C): offered, never applied by itself.
+  placeSuggest: {
+    pinIn: 'This pin is in {city}, {area}.',
+    use: 'Use {city}',
+    mismatch: 'You chose {chosen}, but the pin is in {city}.',
+    keep: 'Keep {city}',
+    movePin: 'Move the pin',
+    theChosenCity: 'the chosen city',
+  },
 }

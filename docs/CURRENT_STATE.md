@@ -1,5 +1,13 @@
 # Current state — read this first
 
+**On a `v2/` branch, read `docs/v2/DECISIONS.md`, `docs/v2/PHASE0.md` and `docs/v2/PHASE1.md`
+first.** This file describes V1, which stays frozen. V2 develops on Docker:
+`docker compose up -d devdb api`, then `python scripts/docker_db.py devdb` to load it and
+`npm run dev`. `python scripts/gate.py` runs every suite against Docker with one exit code
+(`PAWS_RUNTIME=xampp` for the legacy V1 setup). V2 Phase 1 changed editing: a published
+report's edit is a revision a Pet Coordinator approves (`api/revisions.php`), and every
+upload is re-encoded and kept private until published (`api/photos.php`).
+
 **Written 1 October 2026** for a new Claude session (or person) with no access
 to the conversations that produced the last week of work. It says what is
 live, what is sitting on the laptop uncommitted, the rules Kyle has set for
@@ -329,7 +337,9 @@ and `docs/PRODUCTION_RUNBOOK.md` §2 has the full inventory). New code reads `ph
 `publication_status`, `publication_logs`, `report_drafts`, `user_sessions`,
 `user_activity_logs` and `users.admin_level`, none of which exist before
 009–012; and each migration assumes the one before. Use the official MySQL client with
-`--default-character-set=utf8mb4`:
+`--default-character-set=utf8mb4`, naming the database on the command line —
+the migrations have no `USE` line (release hardening), so the committed files
+run unchanged against `railway` (exact command: `PRODUCTION_RUNBOOK.md` §2):
 
 1. back up the Railway database (`docs/PRODUCTION_RUNBOOK.md`)
 2. preview 008 (query at the top of `008_split_user_names.sql`), run 008

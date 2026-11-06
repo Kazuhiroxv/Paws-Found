@@ -21,7 +21,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from audit import check, file_report, reseed, results, session, sql  # noqa: E402
+from audit import revision_ref, check, file_report, reseed, results, session, sql  # noqa: E402
 
 NCR, MAKATI, PASAY = '1300000000', '1380300000', '1381100000'
 CEBU, CEBU_CITY = '0702200000', '0730600000'
@@ -186,10 +186,13 @@ def sizes():
     check(C, 'RS-3', 'Explore can filter by XL', 'only xl', len(rows or []),
           bool(rows) and all(r['size'] == 'xl' for r in rows))
     other, _ = file_report('customer', size='large')
+    # V2 Phase 1: an edit to a published report is a revision, applied when a
+    # Pet Coordinator approves it.
     code, _ = session('customer').call('PUT', f'/reports/{other}', {'size': 'xl'})
-    check(C, 'RS-4', 'An edit can change a size to XL', '200 xl',
-          f'{code} {sql(f"SELECT pet_size FROM pet_reports WHERE report_id = {other};")}',
-          code == 200 and sql(f'SELECT pet_size FROM pet_reports WHERE report_id = {other};') == 'xl')
+    approved, _ = session('staff').call('PATCH', f'/reports/{other}/revision', {**revision_ref(other), 'action': 'approve'})
+    check(C, 'RS-4', 'An edit can change a size to XL (once a Pet Coordinator approves it)', '200 200 xl',
+          f'{code} {approved} {sql(f"SELECT pet_size FROM pet_reports WHERE report_id = {other};")}',
+          code == 200 and approved == 200 and sql(f'SELECT pet_size FROM pet_reports WHERE report_id = {other};') == 'xl')
     _, detail = data('finder', f'/reports/{rid}')
     check(C, 'RS-5', 'The detail returns "xl"', 'xl', (detail or {}).get('size'), (detail or {}).get('size') == 'xl')
     code, _ = session('guest').call('GET', '/reports?size=huge')

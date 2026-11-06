@@ -42,6 +42,8 @@ const BASE = process.env.PAWS_BASE ?? 'http://localhost:5173'
 const API = BASE + '/api'
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const MYSQL = process.env.PAWS_MYSQL ?? 'C:/xampp/mysql/bin/mysql.exe'
+// '-u root -h 127.0.0.1 -P 3380' for the Docker devdb (scripts/gate.py sets it); XAMPP is the legacy default.
+const MYSQL_ARGS = (process.env.PAWS_MYSQL_ARGS ?? '-uroot -h127.0.0.1 -P3307').split(/\s+/)
 const PASSWORD = process.env.PAWS_PW
 if (!PASSWORD) {
   console.error('Set PAWS_PW to the password of the seeded accounts (see README, "Signing in").')
@@ -66,7 +68,7 @@ const check = (id, description, ok, detail = '') => {
 }
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const mysql = (args, input) =>
-  execFileSync(MYSQL, ['-uroot', '-h127.0.0.1', '-P3307', '--default-character-set=utf8mb4', ...args], input ? { input } : {})
+  execFileSync(MYSQL, [...MYSQL_ARGS, '--default-character-set=utf8mb4', ...args], input ? { input } : {})
 const sql = (query) => mysql(['-N', '-B', 'pawsandfound', '-e', query]).toString().trim()
 const reseed = () => mysql(['pawsandfound'], fs.readFileSync(path.join(ROOT, 'database', 'seed.sql')))
 

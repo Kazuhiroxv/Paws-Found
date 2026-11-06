@@ -12,7 +12,7 @@
  * forgotten, so the next ask tries again.
  */
 
-import { apiFetch } from './api'
+import { apiFetch, queryString } from './api'
 
 const remembered = new Map()
 
@@ -59,5 +59,17 @@ export function getCities(areaCode) {
     code: row.code,
     name: row.name,
     isCity: row.is_city,
+    // Where to point the map once this place is chosen (V2 Phase 2C). Never
+    // shown or stored as where anything happened.
+    center: row.center ?? null,
   }))
+}
+
+/** The city a map point falls in, from the PSGC boundaries, or null. A suggestion only. */
+export async function locate(lat, lng) {
+  const payload = await apiFetch(`/reference/locate${queryString({ lat, lng })}`)
+  const row = payload.data
+  return row
+    ? { cityCode: row.city_code, cityName: row.city_name, areaCode: row.area_code, areaName: row.area_name }
+    : null
 }

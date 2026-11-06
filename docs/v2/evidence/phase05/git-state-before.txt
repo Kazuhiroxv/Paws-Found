@@ -1,0 +1,61 @@
+Recorded 2026-11-06T15:16:12+08:00
+branch: v2/phase-0-baseline
+HEAD: 2b9f17c docs: record the 7 and 16 October production deployments
+== staged
+M	database/migrations/008_split_user_names.sql
+M	database/migrations/009_report_reference_data.sql
+M	database/migrations/010_report_publication_workflow.sql
+M	database/migrations/011_session_activity_logging.sql
+M	database/migrations/012_admin_privilege_levels.sql
+M	database/migrations/013_remove_unused_staff_assignment.sql
+M	database/migrations/README.md
+M	docs/CURRENT_STATE.md
+M	docs/PRODUCTION_RUNBOOK.md
+M	scripts/migration_parity.py
+== unstaged
+M	.claude/rules/database.md
+M	CLAUDE.md
+M	docs/CURRENT_STATE.md
+M	package.json
+M	scripts/a11y.mjs
+M	scripts/audit.py
+M	scripts/migration_parity.py
+== untracked
+docker-compose.yml
+docs/dbeaver-defense-queries.pdf
+docs/v2/DECISIONS.md
+docs/v2/PHASE0.md
+docs/v2/evidence/app_smoke.json
+docs/v2/evidence/data_stats.json
+docs/v2/evidence/db_portability.json
+docs/v2/evidence/johnny-capabilities.json
+docs/v2/evidence/phase05/git-state-before.txt
+docs/v2/evidence/results/mariadb-10-11-embed-1cpu.json
+docs/v2/evidence/results/mariadb-10-11-embed-quarter-cpu.json
+docs/v2/evidence/results/mariadb-10-11-geo-1cpu.json
+docs/v2/evidence/results/mariadb-10-11-geo-quarter-cpu.json
+docs/v2/evidence/results/mariadb-10-5-geo-1cpu.json
+docs/v2/evidence/results/mariadb-11-4-geo-1cpu.json
+docs/v2/evidence/results/mysql-8-4-embed-1cpu.json
+docs/v2/evidence/results/mysql-8-4-geo-1cpu.json
+docs/v2/evidence/results/mysql-9-4-geo-1cpu.json
+scripts/docker_db.py
+scripts/gate.py
+scripts/harness_guard.py
+scripts/spikes/Dockerfile
+scripts/spikes/analyze_miss.py
+scripts/spikes/app_smoke.py
+scripts/spikes/bench_embed.php
+scripts/spikes/bench_geo.php
+scripts/spikes/build_reference.py
+scripts/spikes/build_reference2.py
+scripts/spikes/build_reference3.py
+scripts/spikes/db_portability.py
+scripts/spikes/host_probe.php
+scripts/spikes/prepare_geo.py
+scripts/spikes/reference_pins.csv
+scripts/spikes/repro_1207_all.py
+scripts/spikes/run_spike.py
+scripts/spikes/show_embed.py
+scripts/spikes/show_geo.py
+scripts/spikes/summary.py

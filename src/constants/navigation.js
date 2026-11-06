@@ -8,6 +8,7 @@ import {
   Heart,
   LayoutDashboard,
   ListChecks,
+  ChartColumn,
   ScrollText,
   ShieldCheck,
   User,
@@ -64,6 +65,8 @@ export const STAFF_NAV = [
   { to: '/staff/reports', get label() { return t('nav.reportQueue') }, icon: FileText, get countLabel() { return t('nav.countOpen') } },
   { to: '/staff/matches', get label() { return t('nav.matchQueue') }, icon: Heart },
   { to: '/staff/verification', get label() { return t('nav.verification') }, icon: ShieldCheck },
+  // V2 Phase 2: the Reporting & Analytics Center.
+  { to: '/staff/analytics', get label() { return t('nav.analytics') }, icon: ChartColumn },
   { to: '/staff/notifications', get label() { return t('nav.notifications') }, icon: Bell },
 ]
 
@@ -79,6 +82,8 @@ export const ADMIN_NAV = [
   // Correction 5: sessions, IP addresses, activity and security events —
   // Super Administrators only (Correction 6).
   { to: '/admin/logs', get label() { return t('nav.logs') }, icon: ScrollText, capability: CAPABILITIES.VIEW_SECURITY_LOGS },
+  // V2 Phase 2: every level; its Security section needs view_security_logs.
+  { to: '/admin/analytics', get label() { return t('nav.analytics') }, icon: ChartColumn },
 ]
 
 /**

@@ -284,7 +284,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
         // shows here. Then the photos, whose failure is carried to the report
         // page rather than hidden: the details did save, and the owner should
         // know exactly which part did not.
-        await petService.updateReport(report.id, toReportInput(values, report.reporterId))
+        const saved = await petService.updateReport(report.id, toReportInput(values, report.reporterId))
 
         let photoWarning = null
         try {
@@ -295,7 +295,9 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
 
         // Straight back to the report — an "edited!" screen would just be an
         // extra click between them and the thing they were fixing.
-        navigate(`/pet/${report.id}`, photoWarning ? { state: { photoWarning } } : undefined)
+        // A published report's changes wait for review: the report page says so.
+        const revisionSaved = Boolean(saved.pendingRevision)
+        navigate(`/pet/${report.id}`, photoWarning || revisionSaved ? { state: { photoWarning, revisionSaved } } : undefined)
         return
       }
 

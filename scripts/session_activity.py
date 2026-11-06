@@ -32,7 +32,9 @@ from audit import reseed, sql
 
 PW = audit.PW
 LOCAL_CONFIG = os.path.join(audit.PROJECT, 'api', 'config.local.php')
-CAPTURE_DIR = os.path.join(os.environ.get('TEMP', '/tmp'), 'pawsandfound-mail-sessions')
+# Inside the repository (gitignored .tmp/), so PHP sees the same folder whether it
+# runs in Docker (repository mounted at /app) or under XAMPP.
+CAPTURE_DIR = os.path.join(audit.PROJECT, '.tmp', 'mail-sessions')
 
 CUSTOMER = 'maria.santos@example.com'          # user 1
 CUSTOMER2 = 'liza.ocampo@example.com'          # user 3
@@ -83,7 +85,7 @@ def write_config(**defines):
     with open(LOCAL_CONFIG, 'w', encoding='utf-8') as handle:
         print('<?php', file=handle)
         print("define('MAIL_TRANSPORT', 'capture');", file=handle)
-        print("define('MAIL_CAPTURE_DIR', '" + CAPTURE_DIR.replace('\\', '/') + "');", file=handle)
+        print("define('MAIL_CAPTURE_DIR', dirname(realpath(__DIR__)) . '/.tmp/mail-sessions');", file=handle)
         print("define('TURNSTILE_ENABLED', false);", file=handle)
         for name, value in defines.items():
             print(f"define('{name}', {value});", file=handle)
@@ -196,7 +198,7 @@ try:
     check('SES-02', 'It belongs to the account that signed in', str(uid(CUSTOMER)),
           sql(f'SELECT user_id FROM user_sessions WHERE session_record_id = {rid}'))
     ip = sql(f'SELECT ip_address FROM user_sessions WHERE session_record_id = {rid}')
-    check('SES-03', 'The IP address is recorded', True, ip in ('::1', '127.0.0.1'))
+    check('SES-03', 'The IP address is recorded', True, ip in audit.connecting_addresses())
     check('SES-04', "The browser's user agent is recorded", True,
           (sql(f'SELECT user_agent FROM user_sessions WHERE session_record_id = {rid}') or '').startswith('Python-urllib'))
     check('SES-05', 'The start time is recorded, just now', '1',
@@ -408,8 +410,14 @@ try:
     audit.session('staff').call('PATCH', f'/reports/{rejected}/publication', {'action': 'reject', 'note': 'Photo needed.'})
     check('ACT-11', 'A rejection: report_rejected', ('report', str(rejected)),
           latest_activity(audit.ACCOUNTS['staff'], 'report_rejected'))
+    # V2 Phase 1: editing a published report submits a revision; editing one
+    # not yet published (here, the rejected one) changes it directly.
     customer.call('PUT', f'/reports/{rid_report}', {'description': 'Edited by the session suite, long enough to count.'})
-    check('ACT-12', 'An edit: report_edited', ('report', str(rid_report)), latest_activity(CUSTOMER, 'report_edited'))
+    check('ACT-12', 'An edit to a published report: revision_submitted', ('report', str(rid_report)),
+          latest_activity(CUSTOMER, 'revision_submitted'))
+    customer.call('PUT', f'/reports/{rejected}', {'description': 'Edited by the session suite after it was not approved.'})
+    check('ACT-12b', 'An edit to a report not yet published: report_edited', ('report', str(rejected)),
+          latest_activity(CUSTOMER, 'report_edited'))
     match_id = sql("SELECT match_id FROM match_claims WHERE match_status = 'suggested' ORDER BY match_id LIMIT 1")
     audit.session('staff').call('PATCH', f'/matches/{match_id}', {'action': 'request_information',
                                                                    'note': 'A photo of the collar, please.'})
@@ -513,7 +521,7 @@ try:
            sql("SELECT COUNT(*) FROM audit_logs WHERE ip_address = '203.0.113.9'")))
     check('IP-02', 'Local: a spoofed X-Forwarded-For is not recorded either (same requests)', True,
           spoof_ip not in ('203.0.113.9', None, ''))
-    check('IP-03', 'Local: the connecting address is what is recorded', True, spoof_ip in ('::1', '127.0.0.1'))
+    check('IP-03', 'Local: the connecting address is what is recorded', True, spoof_ip in audit.connecting_addresses())
 
     # Behind Railway's edge, simulated: the edge sets X-Real-IP on every request.
     write_config(BEHIND_RAILWAY_EDGE='true')
@@ -540,7 +548,7 @@ try:
     raw_call(malformed, 'POST', '/auth/login', {'email': CUSTOMER, 'password': PW}, {'X-Real-IP': 'not-an-ip'})
     check('IP-07', 'Railway: a malformed X-Real-IP falls back to the connecting address', True,
           sql(f'SELECT ip_address FROM user_sessions WHERE session_record_id = {newest_record(CUSTOMER)[0]}')
-          in ('::1', '127.0.0.1'))
+          in audit.connecting_addresses())
 
     # The reset-link limit is 3 an hour per address: two visitors, two buckets.
     sql('DELETE FROM auth_rate_limits')

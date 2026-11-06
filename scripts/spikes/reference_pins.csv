@@ -1,0 +1,124 @@
+osm,name,lat,lon,region,osm_city,osm_barangay,expected_city_code,expected_barangay_code,status
+node/12965814979,Barangay Baras,11.1638177,125.0043145,Leyte,Palo,San Miguel,803739000,803739004,hall name only (Nominatim: 'San Miguel')
+node/10770202173,Barangay 92 Hall,11.2179915,124.9912513,Eastern Visayas,Tacloban,Apitong,831600000,831600125,hall name only (Nominatim: 'Apitong')
+node/3517026435,Barangay 29 Hall,11.2416522,125.0043833,Eastern Visayas,Tacloban,Pampango,831600000,831600051,hall name only (Nominatim: 'Pampango')
+way/299453044,Lapu Lapu City Hall,10.3164608,123.9652281,Central Visayas,Lapu-Lapu,Pajo,731100000,,town hall name and Nominatim city agree
+way/247892451,Leganes Municipal Hall,10.7850665,122.5901209,Iloilo,Leganes,Poblacion,603026000,,town hall name and Nominatim city agree
+way/116548296,Cabanatuan City Hall,15.4708175,120.951951,Nueva Ecija,Cabanatuan,,304903000,,town hall name and Nominatim city agree
+way/245623267,Barangay 62-B Hall,11.2205818,124.9997463,Eastern Visayas,Tacloban,Barangay 62-B,831600000,831600149,hall name and Nominatim barangay agree
+way/1444664580,Barangay Hall of Maestrang Kikay,15.5814284,120.9159408,Nueva Ecija,Talavera,Barangay Maestrang Kikay,304930000,304930035,hall name and Nominatim barangay agree
+way/104951146,Palo Municipal Hall,11.160118,124.9901283,Leyte,Palo,Buri,803739000,,town hall name and Nominatim city agree
+way/221188786,Arayat Municipal Hall,15.1541611,120.7716707,Pampanga,Arayat,Plazang Luma,305403000,,town hall name and Nominatim city agree
+way/452609044,Barangay San Nicolas Hall,18.2279198,120.6476371,Ilocos Norte,Vintar,San Maria,102823000,102823050,hall name only (Nominatim: 'San Maria')
+way/1444664587,Barangay Hall of Pulong San Miguel,15.592853,120.9189641,Nueva Ecija,Talavera,Pulong San Miguel,304930000,304930048,hall name and Nominatim barangay agree
+way/239068874,Aliaga Municipal Hall,15.5003156,120.8443051,Nueva Ecija,Aliaga,San Emiliano,304901000,,town hall name and Nominatim city agree
+node/13276839101,Brgy. Hall Malabon-Kaingin,15.4386825,120.8473287,Nueva Ecija,Jaen,Rajal Centro,304912000,304912010,hall name only (Nominatim: 'Rajal Centro')
+way/245225607,Brgy. San Jose Barangay Hall,11.1716416,124.9761878,Leyte,Palo,Libertad,803739000,803739030,hall name only (Nominatim: 'Libertad')
+way/1003315795,Barangay 90 Hall,11.2047532,125.0263484,Eastern Visayas,Tacloban,Barangay 89,831600000,831600123,hall name only (Nominatim: 'Barangay 89')
+way/1065697933,Gapan City Hall,15.2937123,120.9485389,Nueva Ecija,Gapan,Bayanihan,304908000,,town hall name and Nominatim city agree
+way/207747684,Cabiao Municipal Hall Bldg.,15.2524794,120.8601752,Nueva Ecija,Cabiao,San Juan South,304904000,,town hall name and Nominatim city agree
+way/1137976838,Minglanilla Municipal Hall,10.2460294,123.7955152,Cebu,Minglanilla,Poblacion Ward Ⅲ,702232000,,town hall name and Nominatim city agree
+node/4389223603,Cabiao Municipal Hall,15.252518,120.8599146,Nueva Ecija,Cabiao,San Juan South,304904000,,town hall name and Nominatim city agree
+way/118185530,San Leonardo Municipal Hall,15.3618861,120.9407839,Nueva Ecija,San Leonardo,Diversion,304927000,,town hall name and Nominatim city agree
+way/1004177825,Barangay 103 Hall,11.253944,124.9465494,Eastern Visayas,Tacloban,94-A Basper,831600000,831600021,hall name only (Nominatim: '94-A Basper')
+way/267411093,General Santos City Hall,6.1130896,125.1717268,Soccsksargen,General Santos,Silway,1230800000,,town hall name and Nominatim city agree
+way/452601865,Dingras Municipal Hall,18.1032771,120.697328,Ilocos Norte,Dingras,,102809000,,town hall name and Nominatim city agree
+way/662378087,Cordova Municipal Hall,10.2522308,123.9498635,Cebu,Cordova,Poblacion,702220000,,town hall name and Nominatim city agree
+way/1107035883,Barangay 69 Hall,11.2564623,124.9887353,Eastern Visayas,Tacloban,Barangay 68,831600000,831600100,hall name only (Nominatim: 'Barangay 68')
+way/1535486659,Barangay 6 Hall,11.2457216,125.0061931,Eastern Visayas,Tacloban,Barangay 6,831600000,831600012,hall name and Nominatim barangay agree
+way/1535491531,Barangay 8 Hall,11.2468756,125.0026775,Eastern Visayas,Tacloban,Barangay 5,831600000,831600015,hall name only (Nominatim: 'Barangay 5')
+way/308681990,Jordan Municipal Hall,10.6613427,122.5912647,Guimaras,Jordan,Poblacion,607902000,,town hall name and Nominatim city agree
+way/245305649,Barangay 85 Hall,11.2075421,125.0213995,Eastern Visayas,Tacloban,Barangay 85,831600000,831600118,hall name and Nominatim barangay agree
+way/155556607,Zaragoza Town Hall,15.4492671,120.7932292,Nueva Ecija,Zaragoza,Del Pilar,304932000,,town hall name and Nominatim city agree
+way/1535486658,Barangay 5 Hall,11.2481244,125.0036224,Eastern Visayas,Tacloban,Libertad,831600000,831600011,hall name only (Nominatim: 'Libertad')
+way/1192609008,Candahug Barangay Hall,11.1802394,125.0144072,Leyte,Palo,Candahug,803739000,803739009,hall name and Nominatim barangay agree
+way/828660334,San Nicolas Barangay Hall,15.1283276,120.7757001,Pampanga,Arayat,San Nicolas,305403000,305403028,hall name and Nominatim barangay agree
+way/791635660,Pampang Barangay Hall,15.1464593,120.575891,Central Luzon,Angeles,Pampang,330100000,330100017,hall name and Nominatim barangay agree
+way/828017922,Buensuceso Barangay Hall,15.1939041,120.6728263,Pampanga,Arayat,Buensuceso,305403000,305403005,hall name and Nominatim barangay agree
+way/792924198,Tangle Barangay Hall,15.1701592,120.6477414,Pampanga,Mexico,Tangle,305413000,305413046,hall name and Nominatim barangay agree
+way/665056356,Tabunan Barangay Hall,10.4411632,123.8208699,Central Visayas,Cebu City,Tabunan,730600000,730600079,hall name and Nominatim barangay agree
+node/4589620290,Budla-an Barangay Hall,10.3786435,123.8860209,Central Visayas,Cebu City,Budla-an,730600000,730600013,hall name and Nominatim barangay agree
+way/471479690,Katangawan Barangay Hall,6.1730924,125.2195504,Soccsksargen,General Santos,Katangawan,1230800000,1230800009,hall name and Nominatim barangay agree
+node/1338195292,General Luna Barangay Hall,15.4867798,120.9661365,Nueva Ecija,Cabanatuan,General Luna,304903000,304903036,hall name and Nominatim barangay agree
+way/1442155079,Diversion Barangay Hall,15.3656328,120.9393101,Nueva Ecija,San Leonardo,Diversion,304927000,304927005,hall name and Nominatim barangay agree
+way/785378023,Santa Cruz Barangay Hall,15.2060358,120.6648703,Pampanga,Magalang,Santa Cruz,305411000,305411020,hall name and Nominatim barangay agree
+way/275358012,Labangal Barangay Hall,6.0944009,125.1520862,Soccsksargen,General Santos,Labangal,1230800000,1230800012,hall name and Nominatim barangay agree
+way/1139526763,Camp 8 Barangay Hall,10.3108913,123.7549501,Cebu,Minglanilla,Camp 8,702232000,702232004,hall name and Nominatim barangay agree
+way/76411107,Santa Trinidad Barangay Hall,15.1419165,120.5819454,Central Luzon,Angeles,Santa Trinidad,330100000,330100026,hall name and Nominatim barangay agree
+way/687354210,Sinawal Barangay Hall,6.1328968,125.1074995,Soccsksargen,General Santos,Sinawal,1230800000,1230800026,hall name and Nominatim barangay agree
+node/7713208614,Banilad Barangay Hall,10.3394727,123.9224891,Central Visayas,Mandaue,Banilad,731300000,731300003,hall name and Nominatim barangay agree
+node/5811357395,Guba Barangay Hall,10.4289446,123.8887978,Central Visayas,Cebu City,Guba,730600000,730600030,hall name and Nominatim barangay agree
+way/804461184,Gandus Barangay Hall,15.1278879,120.6311985,Pampanga,Mexico,Gandus,305413000,305413012,hall name and Nominatim barangay agree
+way/898267872,Nueva Victoria Barangay Hall,15.1013477,120.6784129,Pampanga,Mexico,Nueva Victoria,305413000,305413020,hall name and Nominatim barangay agree
+way/773914732,San Agustin Barangay Hall,15.223133,120.6891891,Pampanga,Magalang,San Agustin,305411000,305411006,hall name and Nominatim barangay agree
+way/787332642,Mapaniqui Barangay Hall,15.105839,120.9220237,Pampanga,Candaba,Mapaniqui,305405000,305405018,hall name and Nominatim barangay agree
+way/808683285,Sapang Maisac Barangay Hall,15.1810773,120.6278442,Pampanga,Mexico,Sapang Maisac,305413000,305413044,hall name and Nominatim barangay agree
+node/12096918686,Mamatitang Barangay Hall,15.2300115,120.5725083,Pampanga,Mabalacat,Mamatitang,305409000,305409015,hall name and Nominatim barangay agree
+way/837845173,Santo Rosario Barangay Hall,15.135506,120.5907294,Central Luzon,Angeles,Santo Rosario,330100000,330100029,hall name and Nominatim barangay agree
+way/1158066495,Ibo Barangay Hall,10.3300925,123.9892698,Central Visayas,Lapu-Lapu,Ibo,731100000,731100013,hall name and Nominatim barangay agree
+way/1171880848,San Antonio Barangay Hall,10.3028491,123.899404,Central Visayas,Cebu City,San Antonio,730600000,730600066,hall name and Nominatim barangay agree
+way/813053435,San Pablo Barangay Hall,15.2181348,120.6776198,Pampanga,Magalang,San Pablo,305411000,305411015,hall name and Nominatim barangay agree
+way/1085450024,Dungon A Barangay Hall,10.7271621,122.5481224,Western Visayas,Iloilo City,Dungon A,631000000,631000050,hall name and Nominatim barangay agree
+way/470944536,Pusok Barangay Hall,10.3244336,123.9742868,Central Visayas,Lapu-Lapu,Pusok,731100000,731100024,hall name and Nominatim barangay agree
+way/276918646,Dadiangas East Barangay Hall,6.1162203,125.1761086,Soccsksargen,General Santos,Dadiangas East,1230800000,1230800007,hall name and Nominatim barangay agree
+way/118133006,Kapitan Pepe Barangay Hall,15.4823705,120.9565453,Nueva Ecija,Cabanatuan,Kapitan Pepe,304903000,304903023,hall name and Nominatim barangay agree
+way/1065685491,Santo Cristo Sur Barangay Hall,15.2648995,120.9510874,Nueva Ecija,Gapan,Santo Cristo Sur,304908000,304908016,hall name and Nominatim barangay agree
+way/995604042,Sudlon II Barangay Hall,10.3753734,123.787469,Central Visayas,Cebu City,Sudlon II,730600000,730600088,hall name and Nominatim barangay agree
+way/1160998758,Tolotolo Barangay Hall,10.3923171,123.9424337,Cebu,Consolacion,Tolotolo,702219000,702219020,hall name and Nominatim barangay agree
+way/783087459,Barangca Barangay Hall,15.1164896,120.9163231,Pampanga,Candaba,Barangca,305405000,305405003,hall name and Nominatim barangay agree
+way/828302542,San Mateo Barangay Hall,15.2022945,120.7947071,Pampanga,Arayat,San Mateo,305403000,305403027,hall name and Nominatim barangay agree
+way/632980955,Quiot Pardo Barangay Hall,10.2887555,123.8596717,Central Visayas,Cebu City,Quiot Pardo,730600000,730600063,hall name and Nominatim barangay agree
+way/1158069630,Pajo Barangay Hall,10.3124415,123.9591409,Central Visayas,Lapu-Lapu,Pajo,731100000,731100019,hall name and Nominatim barangay agree
+way/611979164,Bonbon Barangay Hall,10.3679526,123.8320676,Central Visayas,Cebu City,Bonbon,730600000,730600011,hall name and Nominatim barangay agree
+node/13444914486,San Nicolas Barangay Hall,15.4925314,120.5952555,Tarlac,Tarlac City,San Nicolas,306916000,306916069,hall name and Nominatim barangay agree
+relation/164194,Forbes Park Barangay Hall,14.5518216,121.0343572,Metro Manila,Makati,Forbes Park,1380300000,1380300008,hall name and Nominatim barangay agree (targeted search)
+way/262581714,Bel-air Barangay Hall,14.5611979,121.0348689,Metro Manila,Makati,Bel-Air,1380300000,1380300002,hall name and Nominatim barangay agree (targeted search)
+way/107394194,Urdaneta Barangay Hall,14.5552375,121.0299621,Metro Manila,Makati,Urdaneta,1380300000,1380300030,hall name and Nominatim barangay agree (targeted search)
+way/788950484,Kapitolyo Barangay Hall,14.5714336,121.0593126,Metro Manila,Pasig,Kapitolyo,1381200000,1381200009,hall name and Nominatim barangay agree (targeted search)
+way/141449776,Oranbo Barangay Hall,14.5734435,121.0642971,Metro Manila,Pasig,Oranbo,1381200000,1381200013,hall name and Nominatim barangay agree (targeted search)
+way/26470009,Maybunga Barangay Hall,14.5785111,121.0814140,Metro Manila,Pasig,Maybunga,1381200000,1381200012,hall name and Nominatim barangay agree (targeted search)
+way/116061794,Tañong Barangay Hall,14.6346095,121.0857519,Metro Manila,Marikina,Tañong,1380700000,1380700011,hall name and Nominatim barangay agree (targeted search)
+way/114802045,Fortune Barangay Hall,14.6633774,121.1274711,Metro Manila,Marikina,Fortune,1380700000,1380700015,hall name and Nominatim barangay agree (targeted search)
+way/102524399,Concepcion Dos Barangay Hall,14.6384033,121.1117723,Metro Manila,Marikina,Concepcion Dos,1380700000,1380700012,hall name and Nominatim barangay agree (targeted search)
+way/487280041,Barangay 22 Barangay Hall,14.6452197,120.9727622,Metro Manila,Caloocan,Barangay 22,1380100000,1380100022,hall name and Nominatim barangay agree (targeted search)
+node/9880961716,Barangay 80 Hall,14.6580506,120.9753237,Metro Manila,Caloocan,Barangay 80,1380100000,1380100080,hall name and Nominatim barangay agree (targeted search)
+node/5316957621,Barangay 14 Hall,14.6485406,120.9647006,Metro Manila,Caloocan,Barangay 14,1380100000,1380100014,hall name and Nominatim barangay agree (targeted search)
+way/308990379,Don Galo Barangay Hall,14.5052564,120.9911319,Metro Manila,Parañaque,Don Galo,1381000000,1381000002,hall name and Nominatim barangay agree (targeted search)
+way/203842078,Tambo Barangay Hall,14.5152064,120.9932580,Metro Manila,Parañaque,Tambo,1381000000,1381000006,hall name and Nominatim barangay agree (targeted search)
+way/311395596,San Isidro Barangay Hall,14.4692450,121.0111837,Metro Manila,Parañaque,San Isidro,1381000000,1381000013,hall name and Nominatim barangay agree (targeted search)
+way/687796560,Namayan Barangay Hall,14.5797397,121.0206889,Metro Manila,Mandaluyong,Namayan,1380500000,1380500018,hall name and Nominatim barangay agree (targeted search)
+relation/17261080,Addition Hills Barangay Hall,14.5850589,121.0348396,Metro Manila,Mandaluyong,Addition Hills,1380500000,1380500001,hall name and Nominatim barangay agree (targeted search)
+way/331031355,New Zaniga Barangay Hall,14.5862210,121.0295783,Metro Manila,Mandaluyong,New Zañiga,1380500000,1380500019,hall name and Nominatim barangay agree (targeted search)
+way/243476215,Zapote Barangay Hall,14.4653402,120.9682588,Metro Manila,Las Piñas,Zapote,1380200000,1380200009,hall name and Nominatim barangay agree (targeted search)
+way/416837209,Talon Dos Barangay Hall,14.4327653,120.9853780,Metro Manila,Las Piñas,Talon Dos,1380200000,1380200017,hall name and Nominatim barangay agree (targeted search)
+way/243471880,Pamplona Dos Barangay Hall,14.4494317,120.9750797,Metro Manila,Las Piñas,Pamplona Dos,1380200000,1380200013,hall name and Nominatim barangay agree (targeted search)
+way/218550753,Bayanan Barangay Hall,14.4114116,121.0513011,Metro Manila,Muntinlupa,Bayanan,1380800000,1380800002,hall name and Nominatim barangay agree (targeted search)
+way/288399987,Sucat Barangay Hall,14.4568002,121.0535771,Metro Manila,Muntinlupa,Sucat,1380800000,1380800007,hall name and Nominatim barangay agree (targeted search)
+way/77321851,Alabang Barangay Hall,14.4190392,121.0446729,Metro Manila,Muntinlupa,Alabang,1380800000,1380800001,hall name and Nominatim barangay agree (targeted search)
+way/54719504,Marulas Barangay Hall,14.6742692,120.9884980,Metro Manila,Valenzuela,Marulas,1381600000,1381600019,hall name and Nominatim barangay agree (targeted search)
+way/292038479,Maysan Barangay Hall,14.6977439,120.9792343,Metro Manila,Valenzuela,Maysan,1381600000,1381600020,hall name and Nominatim barangay agree (targeted search)
+way/151811351,Paso de Blas Barangay Hall,14.7077487,120.9924608,Metro Manila,Valenzuela,Paso de Blas,1381600000,1381600023,hall name and Nominatim barangay agree (targeted search)
+way/1333093386,Cadalian Barangay Hall,7.1469020,125.3743092,Davao Region,Davao City,Cadalian,1130700000,1130700024,hall name and Nominatim barangay agree (targeted search)
+way/1063081134,Datu Salumay Barangay Hall,7.4822309,125.2502481,Davao Region,Davao City,Datu Salumay,1130700000,1130700180,hall name and Nominatim barangay agree (targeted search)
+way/504502054,Gumalang Barangay Hall,7.2082678,125.4050580,Davao Region,Davao City,Gumalang,1130700000,1130700048,hall name and Nominatim barangay agree (targeted search)
+way/993643602,Tawan-Tawan Barangay Hall,7.1705660,125.3734284,Davao Region,Davao City,Tawan-Tawan,1130700000,1130700122,hall name and Nominatim barangay agree (targeted search)
+way/519896991,Carmen Barangay Hall,7.1151942,125.3461511,Davao Region,Davao City,Carmen,1130700000,1130700029,hall name and Nominatim barangay agree (targeted search)
+way/993622154,Wines Barangay Hall,7.1928707,125.3897200,Davao Region,Davao City,Wines,1130700000,1130700133,hall name and Nominatim barangay agree (targeted search)
+way/935127525,Agusan Barangay Hall,8.4893567,124.7376392,Northern Mindanao,Cagayan de Oro,Agusan,1030500000,1030500001,hall name and Nominatim barangay agree (targeted search)
+way/451718122,Gusa Barangay Hall,8.4755153,124.6825528,Northern Mindanao,Cagayan de Oro,Gusa,1030500000,1030500049,hall name and Nominatim barangay agree (targeted search)
+way/460048638,Barangay 24 Hall,8.4844471,124.6523468,Northern Mindanao,Cagayan de Oro,Barangay 24,1030500000,1030500020,hall name and Nominatim barangay agree (targeted search)
+way/274497092,Cabaluay Barangay Hall,6.9950822,122.1772844,Zamboanga Peninsula,Zamboanga City,Cabaluay,931700000,931700015,hall name and Nominatim barangay agree (targeted search)
+way/267003416,Sangali Barangay Hall,7.0786557,122.2137581,Zamboanga Peninsula,Zamboanga City,Sangali,931700000,931700073,hall name and Nominatim barangay agree (targeted search)
+way/275644250,Putik Barangay Hall,6.9411804,122.0957136,Zamboanga Peninsula,Zamboanga City,Putik,931700000,931700065,hall name and Nominatim barangay agree (targeted search)
+way/991174344,San Manuel Barangay Hall,9.7791576,118.7575565,Mimaropa,Puerto Princesa,San Manuel,1731500000,1731500066,hall name and Nominatim barangay agree (targeted search)
+way/827019918,Mangingisda Barangay Hall,9.6816943,118.7539456,Mimaropa,Puerto Princesa,Mangingisda,1731500000,1731500062,hall name and Nominatim barangay agree (targeted search)
+way/737564703,Napsan Barangay Hall,9.7235151,118.4556381,Mimaropa,Puerto Princesa,Napsan,1731500000,1731500041,hall name and Nominatim barangay agree (targeted search)
+way/510437429,Calumpang Barangay Hall,6.0732021,125.1401850,Soccsksargen,General Santos,Calumpang,1230800000,1230800033,hall name and Nominatim barangay agree (targeted search)
+way/1501386263,Upper Labay Barangay Hall,6.2598019,125.2275261,Soccsksargen,General Santos,Upper Labay,1230800000,1230800031,hall name and Nominatim barangay agree (targeted search)
+way/471412382,Buayan Barangay Hall,6.1108386,125.2302671,Soccsksargen,General Santos,Buayan,1230800000,1230800004,hall name and Nominatim barangay agree (targeted search)
+way/456951556,Talaibon Barangay Hall,13.8376904,121.1397869,Calabarzon,Ibaan,Talaibon,401010000,401010025,hall name and Nominatim barangay agree (targeted search)
+way/458254029,Bagong Pook Barangay Hall,13.9421375,121.1101554,Calabarzon,Lipa,Bagong Pook,401014000,401014007,hall name and Nominatim barangay agree (targeted search)
+way/1135368387,Talisay Barangay Hall,13.9714416,121.2069803,Calabarzon,Lipa,Talisay,401014000,401014070,hall name and Nominatim barangay agree (targeted search)
+way/407651495,Salawag Barangay Multi-Purpose Hall,14.3450902,120.9816057,Calabarzon,Dasmariñas,Salawag,402106000,402106011,hall name and Nominatim barangay agree (targeted search)
+way/425068719,Sabang Barangay Hall,14.3476728,120.9245086,Calabarzon,Dasmariñas,Sabang,402106000,402106010,hall name and Nominatim barangay agree (targeted search)
+way/1016060238,Poblacion Barangay Hall,15.8883239,120.2382277,Ilocos Region,Aguilar,Poblacion,105502000,105502011,hall name and Nominatim barangay agree (targeted search)

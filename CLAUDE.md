@@ -1,17 +1,19 @@
-# Paws&Found — project context
+# Paws&Found 2.0 — project context
 
-Web-based community system for lost and found pets. Built, deployed, and past its
-defense; work now arrives as numbered **Corrections** from the instructor's feedback.
+AI-integrated continuation of Paws&Found for ITS120P, Application Development and Emerging
+Technologies. V1 (ITS122P) is built, deployed and frozen as the baseline; V2 evolves from it
+on `v2/` branches. **Read [docs/v2/DECISIONS.md](docs/v2/DECISIONS.md) first:** where it
+differs from anything below or from the older docs, it wins for V2.
 
-**Before any change, read [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md)** (what is live,
-what is committed but not deployed, the local setup, the test gate), then run `git status`
-yourself. A document is a snapshot; the repository is the truth.
+**Then read [docs/v2/PHASE0.md](docs/v2/PHASE0.md) and [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md)**
+(V1's live state, local setup, test gate), and run `git status` yourself. A document is a
+snapshot; the repository is the truth.
 
 ## 1. Production safety (always)
 
 - Commit or push only when Kyle asks. Never force-push, amend, rebase, or squash.
-- Work on `post-defense/revisions`. Production deploys from remote `portfolio`, branch
-  `team/current`. Keep `origin`'s push URL disabled.
+- Work on the current `v2/` branch. V1 production deploys from remote `portfolio`, branch
+  `team/current`, and must not receive V2 work. Keep `origin`'s push URL disabled.
 - The production database is read-only: `SELECT`, `SHOW`, `DESCRIBE` only. No `UPDATE`,
   `DELETE`, reseeding, or destructive upload checks (`verify:deploy --upload` only locally).
 - **Never run `npm run audit` (or `scripts/audit*.py`) against production.** It reseeds
@@ -26,7 +28,8 @@ yourself. A document is a snapshot; the repository is the truth.
 
 ## 2. Project
 
-- **Course:** Web Systems and Technologies 2 (ITS122P – AM5), Group 3.
+- **Course:** Application Development and Emerging Technologies (ITS120P). V1 was Web Systems
+  and Technologies 2 (ITS122P – AM5), Group 3. The ITS120P rubric is not in the repository.
 - **Roles in the team:** Kyle Michael V. Austria (Project Manager / System Analyst),
   Calvin Kristian C. Velasco (Frontend), Heinz Myjie P. Zaulda (Backend),
   Dominic S. Citra (Database / API), Francezka Avery Espiritu (QA / Security).
@@ -51,8 +54,9 @@ yourself. A document is a snapshot; the repository is the truth.
 ## 4. Domain invariants
 
 - Matching is explainable scoring (species, breed, colour, size, location, date,
-  distinguishing marks). No generative AI or image recognition unless the instructor
-  requires it and the group approves.
+  distinguishing marks). AI is encouraged in V2 under the rules in `docs/v2/DECISIONS.md`:
+  it suggests, and a person confirms. It never publishes, rejects, closes, verifies ownership
+  or confirms identity, and every AI feature keeps a non-AI fallback.
 - Wording: "Possible Match" / "Potential Match" / "Match Suggestion". Never say or imply
   "this is definitely your pet".
 - Never publicly expose exact home locations, private email or phone numbers, or
@@ -67,12 +71,13 @@ yourself. A document is a snapshot; the repository is the truth.
 | --- | --- |
 | Frontend | React + Vite + JavaScript, Tailwind CSS, React Router, Lucide icons |
 | Maps | Leaflet + OpenStreetMap |
-| Backend | PHP REST API in `api/` (instructor-specified), real PHP sessions |
-| Database | MySQL (MariaDB 10.4 via XAMPP locally, **port 3307**); schema in `database/schema.sql` |
+| Backend | PHP REST API in `api/`, real PHP sessions (provisional baseline for V2) |
+| Database | MySQL family. V2: Docker MySQL 8.4 (`docker compose up -d devdb api`, port 3380; API on 8080). XAMPP MariaDB 10.4 (port 3307) is legacy V1 only; schema in `database/schema.sql` |
 | Images | Local filesystem via PHP upload; path stored in MySQL |
-| Production | Railway (Docker); local development on XAMPP |
+| Production | V1: Railway (Docker). V2: Railway planned, verified at the Pre-Release Gate (`docs/v2/DECISIONS.md` D5) |
 
-Not used: Supabase, PostgreSQL, or any hosted backend-as-a-service.
+The V2 stack is open, but a change must pass the test in `docs/v2/DECISIONS.md`. Nothing moves
+to PostgreSQL or another service without Phase 0 evidence.
 
 Components get data only through `src/services/`, which call the PHP API via
 `src/services/api.js`. Components never call `fetch` directly. Shipped code never imports
@@ -90,9 +95,9 @@ duplication beats an abstraction the team can't explain.
   `factories/`, `domain/`, `infrastructure/`, `usecases/`, `entities/`, `dtos/`,
   `mappers/`, `middleware/`, `state-machine/`, `event-bus/`.
 - No new npm package unless an approved feature being built now clearly needs it.
-- No Kubernetes, Kafka, microservices, Redis, blockchain, AI agents, or piles of
-  third-party services.
-- Testing stays proportionate: the test gate in CURRENT_STATE §7, not new harnesses.
+- No Kubernetes, Kafka, microservices, Redis, blockchain, or piles of third-party services.
+  Hosted AI services are allowed; each must pass the test in `docs/v2/DECISIONS.md`.
+- Testing stays proportionate: `python scripts/gate.py` runs the gate in CURRENT_STATE §7.
 
 ## 7. Working in Corrections
 

@@ -67,13 +67,16 @@ _sessions = {}
 #     (`mysql --print-defaults`, which reads my.ini as well as PAWS_MYSQL_ARGS
 #     and does not connect) must name a loopback host or a local socket/pipe.
 #   * MySQL, once connected and before any statement but a SELECT: the server
-#     must report this machine's hostname. That catches a local port that is
-#     really a tunnel to another server.
+#     must report this machine's hostname, or be a Docker container running on
+#     this machine that publishes the very loopback port the client uses (its
+#     hostname is its container ID; `docker ps` here must confirm both). That
+#     catches a local port that is really a tunnel to another server.
 #   * The API (audit_cases.py only): the URL's host must resolve to loopback
 #     addresses only.
 #
-# Anything else is refused, including LAN addresses and local containers,
-# because nobody has decided yet that those count as local.
+# Anything else is refused, including LAN addresses. Local Docker containers
+# count as local since 6 November 2026: Kyle made Docker the V2 development
+# environment (docs/v2/DECISIONS.md, D7) and approved this check.
 
 LOCAL_IPC = {'socket', 'pipe', 'memory'}
 # Options that load other option files or credentials; the check cannot see
@@ -128,7 +131,7 @@ def mysql_destination():
         raise UnsafeTarget('could not ask the MySQL client where it would connect.')
     args = ' '.join(lines[1:]).split()
 
-    host = protocol = None
+    host = protocol = port = None
     i = 0
     while i < len(args):
         arg = args[i]
@@ -145,10 +148,69 @@ def mysql_destination():
             protocol = arg.split('=', 1)[1].lower()
         elif arg in ('-W', '--pipe'):
             protocol = 'pipe'
+        elif arg in ('-P', '--port'):
+            port, i = value, i + 1
+        elif arg.startswith('--port='):
+            port = arg.split('=', 1)[1]
+        elif arg.startswith('-P') and len(arg) > 2:
+            port = arg[2:]
         i += 1
     if host is None:
         host = os.environ.get('MYSQL_HOST') or 'localhost'   # the client's own fallback
+    global _db_port
+    _db_port = port or os.environ.get('MYSQL_TCP_PORT') or '3306'
     return host, protocol
+
+
+_db_port = None   # the TCP port mysql_destination() last resolved
+
+
+def local_docker_engine():
+    """True only if the docker CLI talks to an engine on this machine."""
+    host = os.environ.get('DOCKER_HOST', '')
+    if host:
+        return host.startswith(('npipe://', 'unix://'))
+    try:
+        out = subprocess.run(['docker', 'context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'],
+                             capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return out.returncode == 0 and out.stdout.strip().startswith(('npipe://', 'unix://'))
+
+
+def local_container_owns(server_hostname, port):
+    """True if `server_hostname` is a container running under this machine's
+    Docker that publishes `port` on a loopback address to MySQL's 3306.
+
+    A container's hostname is the first 12 characters of its ID. A tunnel to
+    another server cannot pass: its hostname is not a container here, and the
+    port it occupies is not published by one."""
+    if not server_hostname or len(server_hostname) < 12 or not port:
+        return False
+    # The Docker being asked must itself be this machine's: a named pipe or a
+    # Unix socket, never a remote engine reached over tcp:// or ssh:// (a
+    # remote context plus a tunnel on the same port would otherwise pass).
+    if not local_docker_engine():
+        return False
+    try:
+        out = subprocess.run(['docker', 'ps', '--no-trunc', '--format', '{{.ID}}	{{.Ports}}'],
+                             capture_output=True, text=True, encoding='utf-8',
+                             errors='replace', timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if out.returncode != 0:
+        return False
+    for line in out.stdout.splitlines():
+        container_id, _, ports = line.partition('	')
+        if not container_id.lower().startswith(server_hostname.lower()):
+            continue
+        for mapping in ports.split(','):
+            published, _, target = mapping.strip().partition('->')
+            address, _, published_port = published.rpartition(':')
+            if (target == '3306/tcp' and published_port == str(port)
+                    and is_loopback(address.strip('[]'))):
+                return True
+    return False
 
 
 def require_local_database():
@@ -192,11 +254,19 @@ def db_reachable():
             DB_REACHABLE = False
         if DB_REACHABLE:
             server = fields[1].strip() if len(fields) > 1 else ''
-            if server.lower() != socket.gethostname().lower():
+            if (server.lower() != socket.gethostname().lower()
+                    and not local_container_owns(server, _db_port)):
                 DB_REACHABLE = None
                 raise UnsafeTarget(f'the MySQL server reports hostname {server!r}, but '
-                                   f'this machine is {socket.gethostname()!r}.')
+                                   f'this machine is {socket.gethostname()!r} and no local '
+                                   f'Docker container with that ID publishes port {_db_port}.')
     return DB_REACHABLE
+
+
+class SqlFailure(RuntimeError):
+    """A SQL statement a suite depended on did not run. Never caught by a suite:
+    it ends the run with a non-zero exit, because a check that read nothing, or
+    a reseed that stopped halfway, can otherwise look exactly like a pass."""
 
 
 def sql(query):
@@ -206,17 +276,68 @@ def sql(query):
         [MYSQL, *MYSQL_ARGS,
          '--default-character-set=utf8mb4', '-B', '-N', 'pawsandfound', '-e', query],
         capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if out.returncode != 0:
+        raise SqlFailure(f'exit {out.returncode}: {out.stderr.strip()}\n  query: {query}')
     return out.stdout.strip()
 
 
-def reseed():
+def sql_refused(query):
+    """For a check that wants a statement refused (a CHECK constraint, say):
+    the database's error text, or '' if the statement ran."""
+    if not db_reachable():
+        return None
+    out = subprocess.run(
+        [MYSQL, *MYSQL_ARGS,
+         '--default-character-set=utf8mb4', '-B', '-N', 'pawsandfound', '-e', query],
+        capture_output=True, text=True, encoding='utf-8', errors='replace')
+    return out.stderr.strip() if out.returncode != 0 else ''
+
+
+def reseed(path=None):
     if not db_reachable():
         return False
-    with open(os.path.join(PROJECT, 'database', 'seed.sql'), 'rb') as f:
-        subprocess.run([MYSQL, *MYSQL_ARGS,
-                        '--default-character-set=utf8mb4', 'pawsandfound'],
-                       stdin=f, capture_output=True)
+    with open(path or os.path.join(PROJECT, 'database', 'seed.sql'), 'rb') as f:
+        out = subprocess.run([MYSQL, *MYSQL_ARGS,
+                              '--default-character-set=utf8mb4', 'pawsandfound'],
+                             stdin=f, capture_output=True)
+    if out.returncode != 0:
+        raise SqlFailure(f'reseed exit {out.returncode}: '
+                         f'{out.stderr.decode("utf-8", "replace").strip()}')
     return True
+
+
+def publication_ref(report_id):
+    """The version of a report a coordinator approves (content_version): the
+    API refuses an approval that does not name what was reviewed."""
+    version = sql(f'SELECT content_version FROM pet_reports WHERE report_id = {int(report_id)};')
+    return {'content_version': int(version)} if version else {}
+
+
+def revision_ref(report_id):
+    """The pending revision a coordinator is looking at, as the API needs it
+    to approve or reject (revision_id and edit_count): {} when there is none.
+    The API refuses a decision that does not name what was reviewed."""
+    row = sql(f"SELECT CONCAT(revision_id, ' ', edit_count) FROM report_revisions "
+              f"WHERE report_id = {int(report_id)} AND status = 'pending';")
+    if not row:
+        return {}
+    revision_id, edit_count = row.split()
+    return {'revision_id': int(revision_id), 'edit_count': int(edit_count)}
+
+
+def connecting_addresses():
+    """The addresses the API sees this machine's requests come from: loopback,
+    and, when the API runs in Docker (docs/v2/DECISIONS.md, D7), the gateway of
+    the compose network, which is what PHP's REMOTE_ADDR holds there."""
+    found = {'::1', '127.0.0.1'}
+    try:
+        out = subprocess.run(['docker', 'network', 'inspect', 'paws-and-found_default', '--format',
+                              '{{range .IPAM.Config}}{{.Gateway}} {{end}}'],
+                             capture_output=True, text=True, timeout=20)
+        found.update(out.stdout.split())
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return found
 
 
 class Session:
@@ -353,7 +474,7 @@ def place_codes(city, province=None):
     return pick[1], pick[0]
 
 
-def file_report(role, publish=True, **overrides):
+def file_report(role, publish=True, clear_limits=True, **overrides):
     """File a report as `role`, and — unless publish=False — have it published.
 
     Since Correction 4 a filed report waits for a Pet Coordinator. Nearly every
@@ -385,6 +506,12 @@ def file_report(role, publish=True, **overrides):
                                                overrides.pop('province', None))
         body['area_code'], body['city_code'] = area_code, city_code
     body.update(overrides)
+    # Phase 1 limits how many reports one account may file an hour. Suites
+    # that file dozens to test something else start each filing with that
+    # account's allowance cleared; scripts/phase1_hardening.py tests the limit
+    # itself (clear_limits=False).
+    if clear_limits:
+        sql("DELETE FROM auth_rate_limits WHERE action IN ('report_create', 'report_edit', 'report_photos');")
     code, payload = session(role).call('POST', '/reports', body)
     # A suite that suspended or locked this account in between has, rightly,
     # ended the cached session (Correction 6A): sign in again, once.
@@ -394,10 +521,10 @@ def file_report(role, publish=True, **overrides):
     rid = payload.get('data', {}).get('report_id')
     if publish and rid:
         reviewer = 'staff2' if role == 'staff' else 'staff'
-        approved, _ = session(reviewer).call('PATCH', f'/reports/{rid}/publication', {'action': 'approve'})
+        approved, _ = session(reviewer).call('PATCH', f'/reports/{rid}/publication', {**publication_ref(rid), 'action': 'approve'})
         # A suite that ends sessions (sign-out everywhere, a password change)
         # leaves the cached one dead: sign in again, once.
         if approved == 401:
             _sessions.pop(reviewer, None)
-            session(reviewer).call('PATCH', f'/reports/{rid}/publication', {'action': 'approve'})
+            session(reviewer).call('PATCH', f'/reports/{rid}/publication', {**publication_ref(rid), 'action': 'approve'})
     return rid, code

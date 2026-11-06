@@ -20,7 +20,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from audit import check, file_report, reseed, results, session, sql  # noqa: E402
+from audit import publication_ref, revision_ref, check, file_report, reseed, results, session, sql  # noqa: E402
 
 DOG = dict(species='dog', breed='Beagle', size='medium', sex='male', primary_color='Brown',
            distinct_features='Notched left ear, white tail tip')
@@ -35,7 +35,8 @@ def publication(rid):
 
 
 def decide(role, rid, action, note=None):
-    return call(role, 'PATCH', f'/reports/{rid}/publication', {'action': action, 'note': note})
+    ref = publication_ref(rid) if action == 'approve' else {}
+    return call(role, 'PATCH', f'/reports/{rid}/publication', {**ref, 'action': action, 'note': note})
 
 
 def pairings(rid):
@@ -77,7 +78,7 @@ def state_machine():
 
     staff = sql("SELECT user_id FROM users WHERE email = 'patricia.lim@example.com';")
     code, _ = call('staff', 'PATCH', f'/reports/{rid}/publication',
-                   {'action': 'approve', 'actor_user_id': 1, 'reviewer_id': 1})
+                   {**publication_ref(rid), 'action': 'approve', 'actor_user_id': 1, 'reviewer_id': 1})
     actor = sql(f"SELECT actor_user_id FROM publication_logs WHERE report_id = {rid} AND new_state = 'published';")
     check(C, 'PUB-7', 'A coordinator approves; the reviewer is the session, never the request', f'200, actor {staff}',
           f'{code}, actor {actor}', code == 200 and actor == staff and publication(rid) == 'published')
@@ -206,12 +207,20 @@ def matching():
     alone, _ = file_report('customer', city='Audit Publication Rematch City', species='cat', breed='Persian',
                            size='medium', sex='female', primary_color='White', distinct_features='Blue eyes')
     partner, _ = file_report('finder', report_type='found', pet_name=None, city='Audit Publication Rematch City', **DOG)
+    # V2 Phase 1: an edit to a published report is a revision. Matching sees
+    # it only once a Pet Coordinator approves it.
+    pair_sql = f'SELECT match_score FROM match_claims WHERE lost_report_id = {alone} AND found_report_id = {partner};'
     code, _ = call('customer', 'PUT', f'/reports/{alone}', DOG)
-    check(C, 'MATCH-PUB-7', 'A published report, edited to match, is compared again at once', 'a pairing',
-          sql(f'SELECT match_score FROM match_claims WHERE lost_report_id = {alone} AND found_report_id = {partner};') or 'NONE',
-          code == 200 and bool(sql(f'SELECT match_score FROM match_claims WHERE lost_report_id = {alone} AND found_report_id = {partner};')))
-    code, _ = call('customer', 'PUT', f'/reports/{alone}', {'sex': 'female'})
-    check(C, 'MATCH-PUB-8', 'With that pairing open, the report is frozen (existing protection)', 409, code, code == 409)
+    check(C, 'MATCH-PUB-7a', 'A published report edited to match is NOT compared while the change awaits review',
+          '200, none', f"{code}, {sql(pair_sql) or 'none'}", code == 200 and not sql(pair_sql))
+    approved, _ = call('staff', 'PATCH', f'/reports/{alone}/revision', {**revision_ref(alone), 'action': 'approve'})
+    check(C, 'MATCH-PUB-7', 'Once a Pet Coordinator approves the change, it is compared again at once', 'a pairing',
+          sql(pair_sql) or 'NONE', approved == 200 and bool(sql(pair_sql)))
+    code, body = call('customer', 'PUT', f'/reports/{alone}', {'sex': 'female'})
+    approve, refusal = call('staff', 'PATCH', f'/reports/{alone}/revision', {**revision_ref(alone), 'action': 'approve'})
+    check(C, 'MATCH-PUB-8', 'With that pairing open, a further change waits and cannot be approved',
+          '200, then 409 match_open', f"{code}, then {approve} {refusal.get('code')}",
+          code == 200 and approve == 409 and refusal.get('code') == 'match_open')
 
     m = sql(f'SELECT match_id FROM match_claims WHERE lost_report_id = {alone} AND found_report_id = {partner};')
     flag_code, flag = call('finder', 'POST', '/moderation', {'report_id': alone, 'reason': 'false_report',

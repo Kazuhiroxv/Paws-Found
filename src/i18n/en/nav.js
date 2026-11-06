@@ -20,6 +20,7 @@ export default {
   categories: 'Pet Categories',
   moderation: 'Moderation',
   logs: 'Logs',
+  analytics: 'Reports & Analytics',
   countWaiting: 'Waiting',
   countOpen: 'Open',
   myDashboard: 'My Dashboard',

@@ -77,10 +77,10 @@ function moderation_queue(): never
                 c.case_status, c.resolved_by_admin_id, c.resolution_note,
                 c.created_at, c.resolved_at,
                 r.pet_name, r.report_type, r.status AS report_status, r.publication_status, r.description,
-                (SELECT i.image_path FROM report_images i
+                (SELECT i.image_id FROM report_images i
                   WHERE i.report_id = r.report_id
                   ORDER BY i.is_primary_photo DESC, i.image_id ASC
-                  LIMIT 1) AS photo_path,
+                  LIMIT 1) AS photo_id,
                 owner.user_id   AS owner_id,
                 owner.full_name AS owner_name,
                 owner.account_status AS owner_account_status,
@@ -122,7 +122,9 @@ function moderation_row(array $row): array
             'status' => $row['report_status'],
             'publication_status' => $row['publication_status'],
             'description' => $row['description'],
-            'photo_path' => $row['photo_path'],
+            // A removed report's photographs are private (Phase 1), so the
+            // moderation queue gets the public path or the authorised address.
+            ...moderation_photo((int) $row['report_id'], $row['photo_id'] === null ? null : (int) $row['photo_id']),
         ],
         'owner' => [
             'user_id' => (int) $row['owner_id'],
@@ -274,7 +276,7 @@ function moderation_decide(int $id): never
         // published any more has nothing left to remove.
         if (($action === 'remove' || $action === 'suspend') && $case['publication_status'] === 'published') {
             require_once __DIR__ . '/reports.php';
-            report_remove_publication(
+            $moved = report_remove_publication(
                 ['report_id' => $case['report_id'], 'user_id' => $case['owner_id']],
                 $admin,
                 $note
@@ -316,6 +318,10 @@ function moderation_decide(int $id): never
 
         $pdo->commit();
     } catch (Throwable $exception) {
+        // Photographs moved to private storage go back if the decision is undone.
+        if (isset($moved) && function_exists('report_photos_undo_move')) {
+            report_photos_undo_move($moved);
+        }
         $pdo->rollBack();
         throw $exception;
     }
@@ -346,4 +352,20 @@ function moderation_notify_owner(array $case, string $title, string $body): void
         ':body' => $body,
         ':report_id' => (int) $case['report_id'],
     ]);
+}
+
+
+/** The flagged report's main photograph: a public path, or the authorised address of a private one. */
+function moderation_photo(int $reportId, ?int $imageId): array
+{
+    if ($imageId === null) {
+        return ['photo_path' => null, 'photo_url' => null];
+    }
+    $row = db()->prepare('SELECT image_path, is_public FROM report_images WHERE image_id = :id');
+    $row->execute([':id' => $imageId]);
+    $image = $row->fetch();
+
+    return $image && $image['is_public']
+        ? ['photo_path' => $image['image_path'], 'photo_url' => null]
+        : ['photo_path' => null, 'photo_url' => "reports/{$reportId}/photo-file?image={$imageId}"];
 }

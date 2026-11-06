@@ -81,31 +81,10 @@ export function EditReportPage() {
     )
   }
 
-  // Paused, not finished: while a possible match is open the report is frozen,
-  // so the pairing's score and reasons keep describing what is being verified.
-  // The API answers 409 as well; this says why and where to go instead.
-  if (report.status === REPORT_STATUSES.POSSIBLE_MATCH) {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title={t('editReport.paused')} />
-        <EmptyState
-          icon={Lock}
-          title={t('editReport.openMatch')}
-          description={t('editReport.openMatchBody')}
-          action={
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Button as={Link} to="/dashboard/matches">
-                {t('editReport.reviewMatch')}
-              </Button>
-              <Button as={Link} to={`/pet/${report.id}`} variant="secondary">
-                {t('editReport.view')}
-              </Button>
-            </div>
-          }
-        />
-      </div>
-    )
-  }
+  // V1 froze a report while a possible match was open. V2 (Phase 1) edits a
+  // published report as a revision instead: the approved version, which the
+  // pairing describes, does not change until a Pet Coordinator approves, and
+  // they cannot approve while the pairing is open. So editing stays open.
 
   // A returned or closed case no longer accepts edits, and the API answers 409
   // if one is attempted. Reaching this page by typing the address is the only
@@ -150,6 +129,11 @@ export function EditReportPage() {
           { label: t('common.edit') },
         ]}
       />
+      {report.publicationStatus === 'published' && (
+        <p role="note" className="rounded-control border border-border bg-surface-alt px-4 py-3 text-sm text-fg">
+          {t('revision.editNote')}
+        </p>
+      )}
       <ReportForm report={report} />
     </Container>
   )

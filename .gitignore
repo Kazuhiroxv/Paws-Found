@@ -46,3 +46,9 @@ database/railway/
 
 # Snapshots, screenshots and console logs written by the Playwright MCP server (.mcp.json)
 .playwright-mcp/
+
+# Local scratch: test mail capture and similar. Never committed.
+/.tmp/
+
+# Private photographs (V2 Phase 1): unpublished and pending-revision uploads.
+/storage/

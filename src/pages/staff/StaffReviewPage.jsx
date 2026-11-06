@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, ClipboardCheck, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, ClipboardCheck, ImagePlus, Link2, MapPin, PencilLine } from 'lucide-react'
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
 import { Button, EmptyState, LoadingSkeleton } from '@/components/ui'
 import { PageHeader } from '@/components/PageHeader'
@@ -11,7 +11,12 @@ import { formatDate, formatRelativeTime, formatTime12Hour } from '@/utils/date'
 import { t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
 
-const loadQueue = () => petService.getReportsForReview()
+// New reports waiting to be published, and changes to published reports
+// waiting for approval (V2 Phase 1): both are a Pet Coordinator's review.
+const loadQueue = async () => {
+  const [reports, revisions] = await Promise.all([petService.getReportsForReview(), petService.getRevisionQueue()])
+  return { reports, revisions }
+}
 
 /**
  * Report review (Correction 4): every report waiting for a Pet Coordinator
@@ -24,7 +29,7 @@ const loadQueue = () => petService.getReportsForReview()
  * on this summary.
  */
 export function StaffReviewPage() {
-  const { data: reports, error, isLoading } = useAsync(loadQueue)
+  const { data, error, isLoading } = useAsync(loadQueue)
 
   const header = (
     <PageHeader
@@ -56,6 +61,8 @@ export function StaffReviewPage() {
     )
   }
 
+  const { reports, revisions } = data
+
   return (
     <div className="flex flex-col gap-6">
       {header}
@@ -77,7 +84,67 @@ export function StaffReviewPage() {
           ))}
         </ul>
       )}
+
+      <section aria-labelledby="revision-queue-title" className="flex flex-col gap-3">
+        <h2 id="revision-queue-title" className="text-lg font-semibold text-fg">
+          {t('staff.review.revisionsTitle')}
+        </h2>
+        <p className="text-sm text-fg-muted">
+          {revisions.length === 0
+            ? t('staff.review.revisionsNone')
+            : t('staff.review.revisionsWaiting', { count: revisions.length })}
+        </p>
+        {revisions.length > 0 && (
+          <ul className="flex flex-col gap-3" data-revision-queue>
+            {revisions.map((revision) => (
+              <RevisionItem key={revision.revisionId} revision={revision} />
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
+  )
+}
+
+/** One published report's pending changes: what changed, and why it may have to wait. */
+function RevisionItem({ revision }) {
+  const name = revision.petName ?? t('common.nameUnknown', { species: speciesLabel(revision.species) })
+  return (
+    <li>
+      <article className="flex flex-col gap-3 rounded-card border border-border bg-panel p-4 shadow-card sm:flex-row sm:items-center sm:gap-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <ReportTypeBadge reportType={revision.reportType} size="sm" />
+            <span className="text-xs text-fg-muted">
+              {t('staff.review.since', { time: formatRelativeTime(revision.updatedAt) })}
+            </span>
+          </div>
+          <h3 className="text-base font-semibold text-fg">{name}</h3>
+          <p className="flex items-center gap-1.5 text-sm text-fg-muted">
+            <PencilLine size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+            {revision.changedFields.length > 0
+              ? revision.changedFields.map((field) => t(`revision.fields.${field}`)).join(', ')
+              : t('staff.review.photosOnly')}
+          </p>
+          {revision.newPhotos > 0 && (
+            <p className="flex items-center gap-1.5 text-sm text-fg-muted">
+              <ImagePlus size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+              {t('revision.newPhotos', { count: revision.newPhotos })}
+            </p>
+          )}
+          {revision.openPairings > 0 && (
+            <p className="flex items-center gap-1.5 text-sm text-fg">
+              <Link2 size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+              {t('staff.review.pairingOpen')}
+            </p>
+          )}
+        </div>
+        <Button as={Link} to={`/pet/${revision.reportId}`} size="sm" className="sm:shrink-0">
+          {t('staff.review.reviewChanges')}
+          <ArrowRight size={14} aria-hidden="true" />
+        </Button>
+      </article>
+    </li>
   )
 }
 

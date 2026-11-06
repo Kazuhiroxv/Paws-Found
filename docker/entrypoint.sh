@@ -18,8 +18,11 @@ PORT="${PORT:-80}"
 # — without that, move_uploaded_file() fails while the request still returns
 # 201 and the database row is still written, which is the worst shape a bug
 # can take.
-mkdir -p "$UPLOADS" "$SESSIONS"
-chown www-data:www-data "$PERSIST_ROOT" "$UPLOADS" "$SESSIONS"
+PRIVATE="${PRIVATE_UPLOAD_DIR:-$PERSIST_ROOT/private-uploads}"
+mkdir -p "$UPLOADS" "$SESSIONS" "$PRIVATE"
+chown www-data:www-data "$PERSIST_ROOT" "$UPLOADS" "$SESSIONS" "$PRIVATE"
+# Private photographs (V2 Phase 1): never under the document root, never listed.
+chmod 770 "$PRIVATE"
 chmod 755 "$UPLOADS"
 # Session files are bearer tokens sitting in a directory.
 chmod 700 "$SESSIONS"

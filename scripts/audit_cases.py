@@ -7,7 +7,7 @@ import urllib.parse
 import zlib
 
 import audit
-from audit import (PROJECT, check, file_report, multipart, place_codes, reseed,
+from audit import (revision_ref, PROJECT, check, file_report, multipart, place_codes, reseed,
                    results, session, sql, status)
 
 
@@ -118,9 +118,11 @@ def sql_injection():
     # plus schema_migrations and
     # auth_rate_limits, which are infrastructure rather than domain tables
     # (database/migrations/README.md).
-    check(C, 'SQL-12', 'Schema intact afterwards', '24 tables',
+    # 26 since migration 014 (report_revisions, revision_images); 27 since 015
+    # (ph_city_boundaries, V2 Phase 2).
+    check(C, 'SQL-12', 'Schema intact afterwards', '27 tables',
           sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pawsandfound';") + ' tables',
-          sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pawsandfound';") == '24')
+          sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pawsandfound';") == '27')
     # 26 after migration 009 (ph_cities -> ph_areas, locations -> ph_cities);
     # 32 after 010 (publication_logs -> pet_reports, users; report_drafts ->
     # users, pet_categories, ph_areas, ph_cities); 35 after 011 (user_sessions
@@ -131,7 +133,10 @@ def sql_injection():
     # the same thing the diagram is drawing.
     fks = sql("SELECT COUNT(*) FROM information_schema.table_constraints "
               "WHERE table_schema='pawsandfound' AND constraint_type='FOREIGN KEY';")
-    check(C, 'SQL-14', 'Foreign keys match the ERD', '34 keys', fks + ' keys', fks == '34')
+    # 38 since 014: report_revisions -> pet_reports, users (submitter,
+    # reviewer); revision_images -> report_revisions.
+    # 39 since 015: ph_city_boundaries -> ph_cities.
+    check(C, 'SQL-14', 'Foreign keys match the ERD', '39 keys', fks + ' keys', fks == '39')
     roles = sql('SELECT GROUP_CONCAT(role ORDER BY user_id) FROM users WHERE user_id<=3;')
     check(C, 'SQL-13', 'No account was promoted', 'user,user,user', roles, roles == 'user,user,user')
 
@@ -524,7 +529,9 @@ def uploads(report_id):
     code, payload = session('customer').call('POST', f'/reports/{report_id}/photos',
                                              raw=body, content_type=ctype)
     check(C, 'UP-01', 'A real PNG is accepted', 201, code, code == 201)
-    stored = sql(f'SELECT image_path FROM report_images WHERE report_id={report_id} LIMIT 1;')
+    # A published report's new photograph waits in its revision (V2 Phase 1).
+    stored = sql(f'SELECT image_path FROM report_images WHERE report_id={report_id} LIMIT 1;') or         sql(f'SELECT ri.file_name FROM revision_images ri JOIN report_revisions rr ON rr.revision_id = ri.revision_id '
+            f'WHERE rr.report_id={report_id} LIMIT 1;')
     check(C, 'UP-02', 'Stored under a generated name, not the one sent',
           'not "audit.png"', stored or '(none)', bool(stored) and stored != 'audit.png')
 
@@ -1049,7 +1056,12 @@ def report_editing():
         'lat': 20.4487, 'lng': 121.9702,
         'allow_platform_contact': False, 'show_phone': True, 'show_email': True,
     })
-    check(C, 'ED-01', 'The owner saves an edit to every field group', 200, code, code == 200)
+    # V2 Phase 1: a published report's edit is a revision; a Pet Coordinator
+    # approves it before it persists on the report. Every check below is
+    # about what persists, so it runs after that approval.
+    approved, _ = session('staff').call('PATCH', f'{path}/revision', {**revision_ref(rid), 'action': 'approve'})
+    check(C, 'ED-01', 'The owner saves an edit to every field group; a coordinator approves it', '200 200',
+          f'{code} {approved}', code == 200 and approved == 200)
 
     def col(expr):
         return sql(f'SELECT {expr} FROM pet_reports r JOIN pet_categories c ON c.category_id = r.category_id '
@@ -1088,15 +1100,19 @@ def report_editing():
                                 [('photos[]', f'p{i}.png', png(40 + i, 30)) for i in range(n)])
         return session(role).call('POST', f'/reports/{rid_}/photos', raw=body, content_type=ctype)
 
+    # New photographs on a published report wait in the revision until approved.
     code, payload = upload('customer', rid, 3)
-    ids = sorted(p['image_id'] for p in (payload.get('data') or []))
-    check(C, 'ED-16', 'Photos can be added to an existing report', '201, 3 photos',
-          f'{code}, {len(ids)} photos', code == 201 and len(ids) == 3)
+    pending = len(payload.get('pending_photos') or [])
+    approved, _ = session('staff').call('PATCH', f'{path}/revision', {**revision_ref(rid), 'action': 'approve'})
+    ids = sorted(int(i) for i in (sql(f'SELECT GROUP_CONCAT(image_id) FROM report_images WHERE report_id = {rid};') or '').split(',') if i)
+    check(C, 'ED-16', 'Photos can be added to an existing report (published once approved)', '201, 3 pending, 3 photos',
+          f'{code}, {pending} pending, {len(ids)} photos', code == 201 and pending == 3 and approved == 200 and len(ids) == 3)
     first, second, third = ids
     files = {i: sql(f'SELECT image_path FROM report_images WHERE image_id = {i};') for i in ids}
 
     photos = f'{path}/photos'
     code, _ = session('customer').call('PATCH', photos, {'alt': {str(second): 'Sitting on the steps'}})
+    session('staff').call('PATCH', f'{path}/revision', {**revision_ref(rid), 'action': 'approve'})   # a new description is reviewed too
     alt = sql(f'SELECT alt_text FROM report_images WHERE image_id = {second};')
     check(C, 'ED-17', 'Alt text persists', 'Sitting on the steps', alt, code == 200 and alt == 'Sitting on the steps')
 
@@ -1111,7 +1127,7 @@ def report_editing():
     check(C, 'ED-19', 'Removing a photo persists', f'{first},{third}', left, code == 200 and left == f'{first},{third}')
     check(C, 'ED-20', 'Removing the main photo hands it to the earliest left', str(first), primaries,
           primaries == str(first))
-    gone = not os.path.exists(os.path.join(PROJECT, 'api', 'uploads', files[second]))
+    gone = not os.path.exists(os.path.join(PROJECT, 'api', 'uploads', files[second]))         and not os.path.exists(os.path.join(PROJECT, 'storage', 'private-uploads', files[second]))
     check(C, 'ED-21', "The removed photo's file is deleted too", 'deleted', 'deleted' if gone else 'still there', gone)
 
     code, _ = upload('customer', rid, 3)
@@ -1533,8 +1549,13 @@ def edit_while_matched():
     check(C, 'EM-02', '(a dog/Shih Tzu pair is suggested; the found report is Possible Match)', 'possible_match/dog/Shih Tzu',
           before, bool(m) and before == 'possible_match/dog/Shih Tzu')
 
+    # V2 Phase 1: the edit is accepted as a revision, and cannot be approved
+    # while the pairing is open; the report keeps saying what the pairing says.
     code, body = session('finder').call('PUT', f'/reports/{found}', {'species': 'other', 'breed': 'turtle'})
-    check(C, 'EM-03', 'Editing it while the match is open is refused (409)', 409, code, code == 409)
+    approve, refusal = session('staff').call('PATCH', f'/reports/{found}/revision', {**revision_ref(found), 'action': 'approve'})
+    check(C, 'EM-03', 'Editing it while the match is open waits as a revision that cannot be approved',
+          '200, then 409 match_open', f"{code}, then {approve} {refusal.get('code')}",
+          code == 200 and approve == 409 and refusal.get('code') == 'match_open')
     after = sql(f"SELECT CONCAT(c.category_code,'/',b.breed_name) FROM pet_reports r "
                 f"JOIN pet_categories c ON c.category_id=r.category_id LEFT JOIN pet_breeds b ON b.breed_id=r.breed_id "
                 f"WHERE r.report_id={found};")
@@ -1542,12 +1563,17 @@ def edit_while_matched():
           after == 'dog/Shih Tzu')
 
     body_, ctype = multipart([('alt[]', 'A photo')], [('photos[]', 'p.png', png(40, 30))])
+    public_before = sql(f'SELECT COUNT(*) FROM report_images WHERE report_id = {found};')
     code, _ = session('finder').call('POST', f'/reports/{found}/photos', raw=body_, content_type=ctype)
-    check(C, 'EM-05', 'Adding a photograph while the match is open is refused too', 409, code, code == 409)
+    check(C, 'EM-05', 'A photograph added while the match is open waits in the revision, not on the report',
+          f'201, still {public_before} on the report', f"{code}, {sql(f'SELECT COUNT(*) FROM report_images WHERE report_id = {found};')}",
+          code == 201 and sql(f'SELECT COUNT(*) FROM report_images WHERE report_id = {found};') == public_before)
     photo = sql(f'SELECT image_id FROM report_images WHERE report_id = {found} LIMIT 1;')
     if photo:
-        status(C, 'EM-05b', '...and so is changing one', 'finder', 'PATCH', f'/reports/{found}/photos',
-               {'primary': int(photo)}, 409)
+        # Choosing which approved photograph is the main one changes no fact a
+        # pairing compares (matching never reads photographs).
+        status(C, 'EM-05b', '...while choosing the main photograph applies at once', 'finder', 'PATCH',
+               f'/reports/{found}/photos', {'primary': int(photo)}, 200)
 
     signals = sql(f"SELECT detail FROM match_signals WHERE match_id = {m} AND signal_key = 'species';")
     check(C, 'EM-06', "The pairing's reasons are untouched", 'Both reports describe a dog.', signals,
@@ -1575,8 +1601,11 @@ def edit_while_matched():
     status(C, 'EM-12', 'The finder corrects it: it was a small brown Shih Tzu', 'finder', 'PUT', f'/reports/{stray}',
            {'species': 'dog', 'breed': 'Shih Tzu', 'size': 'small', 'sex': 'male', 'primary_color': 'Brown',
             'distinct_features': 'White chest patch, one floppy ear'}, 200)
+    # V2 Phase 1: compared once a Pet Coordinator approves the revision.
+    session('staff').call('PATCH', f'/reports/{stray}/revision', {**revision_ref(stray), 'action': 'approve'})
     fresh = pairing(target, stray)
-    check(C, 'EM-13', '...and the edit is compared at once: a pairing appears', 'a pairing', fresh or 'NONE', bool(fresh))
+    check(C, 'EM-13', '...and once approved, the edit is compared at once: a pairing appears', 'a pairing',
+          fresh or 'NONE', bool(fresh))
     if fresh:
         n = sql(f'SELECT COUNT(*) FROM match_signals WHERE match_id = {fresh};')
         species = sql(f"SELECT detail FROM match_signals WHERE match_id = {fresh} AND signal_key = 'species';")
@@ -1654,7 +1683,11 @@ def reopen_decisions():
     check(C, 'RO-11', 'The stored comparison is untouched', (signals_before, score_before), same,
           same == (signals_before, score_before))
     code, _ = session('finder').call('PUT', f'/reports/{found}', {'description': 'Edited while reopened, with enough words to count.'})
-    check(C, 'RO-12', 'The reports are frozen again while it is open', 409, code, code == 409)
+    approve, refusal = session('staff').call('PATCH', f'/reports/{found}/revision', {**revision_ref(found), 'action': 'approve'})
+    check(C, 'RO-12', 'While it is open again, an edit waits as a revision that cannot be approved',
+          '200, then 409 match_open', f"{code}, then {approve} {refusal.get('code')}",
+          code == 200 and approve == 409 and refusal.get('code') == 'match_open')
+    session('finder').call('PATCH', f'/reports/{found}/revision', {'action': 'withdraw'})
 
     status(C, 'RO-13', 'It can then be confirmed as usual', 'staff', 'PATCH', f'/matches/{m}', {'action': 'confirm'}, 200)
     status(C, 'RO-14', 'A confirmation can be reopened too', 'staff', 'PATCH', f'/matches/{m}', reason, 200)
@@ -1690,7 +1723,9 @@ def reopen_decisions():
     lost3, found3, m3 = pair('Audit Reopen Turtle City')
     session('staff').call('PATCH', f'/matches/{m3}', {'action': 'reject', 'note': 'Not the same dog.'})
     code, _ = session('finder').call('PUT', f'/reports/{found3}', {'species': 'other', 'breed': 'turtle'})
-    check(C, 'RO-23', '(after the rejection, the found report is edited into a turtle)', 200, code, code == 200)
+    approved, _ = session('staff').call('PATCH', f'/reports/{found3}/revision', {**revision_ref(found3), 'action': 'approve'})
+    check(C, 'RO-23', '(after the rejection, the found report is edited into a turtle, and that is approved)',
+          '200 200', f'{code} {approved}', code == 200 and approved == 200)
     code, payload = session('staff').call('PATCH', f'/matches/{m3}', reason)
     check(C, 'RO-24', 'Reopening it is refused: the comparison no longer describes the reports',
           (409, 'comparison_changed'), (code, payload.get('code')), (code, payload.get('code')) == (409, 'comparison_changed'))

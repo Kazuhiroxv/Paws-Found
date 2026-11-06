@@ -11,7 +11,10 @@ their first request. This suite proves:
 
   * refused targets stop before any MySQL statement except the read-only
     identity probe, and before any HTTP request at all;
-  * the local XAMPP targets still pass, against the real local database.
+  * the local targets still pass, against the real local database: XAMPP, or
+    a Docker container on this machine that publishes the port the client uses
+    (and only that: a container ID with the wrong port, or a hostname that is
+    no container here, is refused).
 
 It never contacts production. MySQL and HTTP are instrumented: the only MySQL
 call allowed through is the client's own `--print-defaults`, which does not
@@ -20,7 +23,8 @@ The refused hosts are documentation addresses (203.0.113.0/24), an unresolvable
 `.invalid` name, the LAN address from docs/lan-testing.md and the production
 URL's hostname, which is only ever resolved, never requested.
 
-Needs XAMPP's MariaDB running (port 3307) for the allowed-target checks.
+Needs the configured local database running for the allowed-target checks
+(scripts/gate.py points PAWS_MYSQL_ARGS at the Docker devdb).
 """
 import contextlib
 import io
@@ -64,6 +68,8 @@ class Instrumented:
     def run(self, cmd, *args, **kwargs):
         cmd = [str(c) for c in cmd]
         if len(cmd) > 1 and cmd[1] == '--print-defaults':
+            return REAL_RUN(cmd, *args, **kwargs)
+        if cmd[:2] in (['docker', 'ps'], ['docker', 'context']):   # read-only: which engine, which containers
             return REAL_RUN(cmd, *args, **kwargs)
         self.mysql.append(cmd)
         if self.server_hostname is not None and cmd[-1] == 'SELECT 1, @@hostname':
@@ -165,6 +171,27 @@ expect_refusal('reseed(): option file the guard cannot see through', audit.resee
                mysql_args=['--defaults-extra-file=C:/elsewhere/prod.cnf', '-u', 'root'])
 expect_refusal('reseed(): local port, but the server is another machine (tunnel)',
                audit.reseed, server_hostname='railway-mysql-7f3a')
+expect_refusal('reseed(): server hostname looks like a container ID but no local container has it',
+               audit.reseed, server_hostname='0123456789ab')
+DEVDB_ID = REAL_RUN(['docker', 'ps', '-q', '--no-trunc', '--filter', 'publish=3380'],
+                    capture_output=True, text=True).stdout.strip()[:12]
+if DEVDB_ID:
+    expect_refusal('reseed(): a local container ID, but on a port that container does not publish',
+                   audit.reseed, mysql_args=['-u', 'root', '-h', '127.0.0.1', '-P', '3311'],
+                   server_hostname=DEVDB_ID)
+    expect_refusal('reseed(): a 4-character prefix of a local container ID',
+                   audit.reseed, mysql_args=['-u', 'root', '-h', '127.0.0.1', '-P', '3380'],
+                   server_hostname=DEVDB_ID[:4])
+    # The docker CLI pointed at a remote engine: its containers are not local.
+    os.environ['DOCKER_HOST'] = 'tcp://203.0.113.5:2375'
+    try:
+        expect_refusal('reseed(): the container is listed by a REMOTE Docker engine (DOCKER_HOST=tcp://...)',
+                       audit.reseed, mysql_args=['-u', 'root', '-h', '127.0.0.1', '-P', '3380'],
+                       server_hostname=DEVDB_ID)
+    finally:
+        del os.environ['DOCKER_HOST']
+else:
+    check('Docker devdb on 3380 is running (needed for the container-ID refusals)', False)
 expect_refusal('npm run audit: PAWS_API = production', run_audit_main, api=PRODUCTION_API)
 expect_refusal('npm run audit: PAWS_API = LAN address', run_audit_main, api=LAN_API)
 expect_refusal('npm run audit: local API, remote database', run_audit_main,
@@ -231,7 +258,8 @@ try:
 except audit.UnsafeTarget as e:
     reachable, detail = False, str(e.code).strip()
 check('real local database: reachable, and reports this machine '
-      f'({socket.gethostname()})', reachable is True, detail or 'is XAMPP MariaDB running on 3307?')
+      f'({socket.gethostname()}) or is a container here publishing its port', reachable is True,
+      detail or 'is the configured local database running?')
 
 print(f'\n{sum(results)}/{len(results)} passed')
 sys.exit(0 if all(results) else 1)

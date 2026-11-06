@@ -28,18 +28,22 @@ RUN npm run build:deploy
 # ------------------------------------------------------------- runtime stage
 FROM php:8.3-apache
 
-# pdo_mysql is the only extension the application needs.
+# pdo_mysql, plus gd and exif for V2's upload pipeline (api/photos.php): every
+# photograph is decoded, turned upright from its EXIF orientation, and written
+# out again as a new WebP, which is what removes GPS and camera metadata.
 #
-# gd was here, and it was a mistake twice over. Nothing in api/ calls a single
-# gd function — the upload check uses getimagesize(), which lives in PHP's
-# core `standard` extension, not in gd. And installing it with --auto-remove
-# stripped libpng16 and libjpeg62-turbo back out again, so the extension was
-# built, shipped, and then failed to load on every single request with a
-# startup warning. It validated nothing and warned constantly.
-#
-# Found by running the container and reading php -i, not by reading the
-# Dockerfile, which looked entirely reasonable.
-RUN docker-php-ext-install -j"$(nproc)" pdo_mysql
+# gd was here once in V1 and was removed, for two reasons that no longer both
+# hold. Nothing called it then; api/photos.php does now. And installing it with
+# --auto-remove stripped libpng16 and libjpeg62-turbo back out, so the
+# extension failed to load on every request. The libraries are therefore
+# installed as packages and KEPT (no --auto-remove), and the build fails below
+# unless gd loads with JPEG, PNG and WebP support.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libjpeg62-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd exif \
+    && rm -rf /var/lib/apt/lists/* \
+    && php -r 'foreach (["JPEG Support", "PNG Support", "WebP Support"] as $k) { if (!gd_info()[$k]) { fwrite(STDERR, "gd lacks $k"); exit(1); } } if (!function_exists("exif_read_data")) { exit(1); }'
 
 # mod_rewrite serves the SPA fallback and the API's front controller.
 # mod_headers sets the cache policy in public/.htaccess.
@@ -101,8 +105,11 @@ RUN sed -i 's#RewriteBase /pawsandfound/#RewriteBase /#' .htaccess \
 # ONE persistent volume, mounted at /var/lib/pawsandfound, holding both:
 #
 #     /var/lib/pawsandfound/
-#     |-- uploads/    served through a symlink at api/uploads
-#     `-- sessions/   outside the document root, 0700
+#     |-- uploads/           served through a symlink at api/uploads
+#     |-- private-uploads/   NOT served: unpublished and pending-revision
+#     |                      photographs (V2 Phase 1), handed out only by
+#     |                      api/reports/{id}/photo-file after an access check
+#     `-- sessions/          outside the document root, 0700
 #
 # api/uploads becomes a SYMLINK rather than a mount point. The application
 # still writes to __DIR__ . '/uploads' and knows nothing about any of this,

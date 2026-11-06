@@ -56,6 +56,24 @@ pre-009 backup, run 009 — because the new file cannot be laid over the old.
                             changes nothing, if any report has it set.
                             AFTER 012; the code does not depend on it.
 
+**No migration names a database.** 008 to 013 have no `USE` line: name the
+database on the command line (`mysql ... pawsandfound < file` here,
+`mysql ... railway < file` on Railway), and the same committed file serves
+both. Every `information_schema` lookup inside them uses `DATABASE()`.
+
+    014_report_revisions.sql  V2 Phase 1: report_revisions, revision_images,
+                            pet_reports.content_version, report_images.is_public;
+                            + revision notification types and audit action.
+                            Existing photographs stay public (is_public = 1):
+                            scripts/privatize_legacy_photos.php re-encodes them and
+                            makes unpublished reports' private, as a separate step.
+                            AFTER 013, WITH the code — see the file.
+
+    015_city_boundaries.sql  V2 Phase 2: ph_city_boundaries (centre, bounding box,
+                            simplified boundary per city) for the report form's
+                            place suggestions. Table only: load the 2 MB rows from
+                            database/reference/ph_city_boundaries.sql separately.
+
 **013 is the one migration that removes something.** Every other file here is
 additive. 013 drops a column only after evidence that it held nothing, and it
 checks again itself before dropping it: a populated column stops it with an
@@ -63,8 +81,8 @@ error that names the refusal. It is schema reconciliation before the final
 freeze, so the ERD shows the system that was built.
 
 `npm run test:migrations` builds the production path (2947a43 schema and seed
-→ 008 → 009 → 010 → 011 → 012 → 013 → 013) and a fresh install on MySQL 9.4
-and MariaDB, and requires them to be identical, and proves 013's refusal on a
+→ 008 → 009 → 010 → 011 → 012 → 013 → 014 → 014) and a fresh install on MySQL 8.4, 9.4
+and MariaDB 10.11 (V2), and requires them to be identical, and proves 013's refusal on a
 populated column on both engines. After 013: 24 tables, 34 foreign keys, 3
 CHECK constraints (35 foreign keys after 012).
 

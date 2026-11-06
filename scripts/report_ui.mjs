@@ -166,6 +166,28 @@ for (const { tag, width, device } of [
   await pause(900)
 
   // ---- step 2: place
+  // The map first, while no city is chosen: since V2 Phase 2C choosing a
+  // city moves the map to it, so the whole-country view is only seen before.
+  // Not lower than 85%: on a touch screen Chrome snaps a tap near the bottom
+  // edge onto the map's "© OpenStreetMap" link, which leaves the page.
+  // From the top down, the first point that takes a pin: on a phone the
+  // whole country fits with room to spare, and the top rows are north of
+  // Batanes (outside the Philippines, so refused, as they should be).
+  let north = null
+  for (const fy of [0.1, 0.15, 0.2, 0.25, 0.3]) {
+    north = await pinAt(page, 0.5, fy, touch)
+    if (Array.isArray(north)) break
+  }
+  const south = await pinAt(page, 0.5, 0.85, touch)
+  check(`MAP-1-${tag}`, `${tag}px: the map opens on the whole country, Batanes to Tawi-Tawi`,
+    north && south && north[0] >= 18.5 && south[0] <= 7.5, `north ${north}, south ${south}`)
+  const inside = await pinAt(page, 0.5, 0.5, touch)
+  const far = await pinAt(page, 0.02, 0.5, touch)
+  check(`MAP-4-${tag}`, `${tag}px: a point outside the Philippines places nothing and says why`,
+    (far === null || (far[0] === inside?.[0] && far[1] === inside?.[1])) && (await outsideShown(page)))
+  await clickButton(page, 'Remove pin')
+  await pause(300)
+
   const cityLocked = await fieldInfo(page, 'City or municipality')
   await setField(page, 'Province', '1300000000')
   await pause(900)
@@ -187,31 +209,18 @@ for (const { tag, width, device } of [
   await pause(900)
   await setField(page, 'City or municipality', '1380300000')
 
-  // ---- the map
-  // Not lower than 85%: on a touch screen Chrome snaps a tap near the bottom
-  // edge onto the map's "© OpenStreetMap" link, which leaves the page.
-  // From the top down, the first point that takes a pin: on a phone the
-  // whole country fits with room to spare, and the top rows are north of
-  // Batanes (outside the Philippines, so refused, as they should be).
-  let north = null
-  for (const fy of [0.1, 0.15, 0.2, 0.25, 0.3]) {
-    north = await pinAt(page, 0.5, fy, touch)
-    if (Array.isArray(north)) break
-  }
-  const south = await pinAt(page, 0.5, 0.85, touch)
-  check(`MAP-1-${tag}`, `${tag}px: the map opens on the whole country, Batanes to Tawi-Tawi`,
-    north && south && north[0] >= 18.5 && south[0] <= 7.5, `north ${north}, south ${south}`)
-  await clickButton(page, 'Remove pin')
-  await pause(300)
+  // ---- the map, with Makati chosen
+  await pause(600)
   const before = [(await fieldInfo(page, 'Province')).value, (await fieldInfo(page, 'City or municipality')).value]
   const centre = await pinAt(page, 0.5, 0.5, touch)
   check(`MAP-2-${tag}`, `${tag}px: a ${touch ? 'tap' : 'click'} in the Philippines places a pin`, Boolean(centre), String(centre))
+  // V2 Phase 2C: the chosen city moved the map; the middle of it is in Makati
+  // (bounding box of the city, roughly 14.52-14.58 N, 121.00-121.07 E).
+  check(`MAP-7-${tag}`, `${tag}px: choosing a city moves the map to it`,
+    Array.isArray(centre) && centre[0] > 14.52 && centre[0] < 14.58 && centre[1] > 121.0 && centre[1] < 121.07, String(centre))
   const after = [(await fieldInfo(page, 'Province')).value, (await fieldInfo(page, 'City or municipality')).value]
   check(`MAP-3-${tag}`, `${tag}px: placing the pin changes neither the province nor the city`,
     JSON.stringify(before) === JSON.stringify(after), `${before} -> ${after}`)
-  const far = await pinAt(page, 0.02, 0.5, touch)
-  check(`MAP-4-${tag}`, `${tag}px: a point outside the Philippines places nothing and says why`,
-    (far === null || (far[0] === centre?.[0] && far[1] === centre?.[1])) && (await outsideShown(page)))
   const words = await page.evaluate(() => document.querySelector('[data-location-picker]').innerText)
   check(`MAP-5-${tag}`, `${tag}px: the map says the pin does not change the place, and is optional`,
     words.includes('does not change the') && words.includes('Optional'))

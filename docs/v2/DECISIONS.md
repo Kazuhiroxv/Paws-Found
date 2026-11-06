@@ -1,0 +1,77 @@
+# Paws&Found 2.0: decisions and rules
+
+**ITS120P, Application Development and Emerging Technologies.** Recorded 4 November
+2026, from decisions Kyle relayed from Ma'am Maylyn and the group on 3 November. They
+have not been seen in writing from the instructor.
+
+This file overrides older documents for V2. V1's rules remain in git at `2b9f17c`.
+Full analysis: *Paws&Found 2.0 Requirements Analysis* (private doc, linked from
+`docs/v2/PHASE0.md`).
+
+## Direction
+
+| # | Decision | Status |
+| --- | --- | --- |
+| D1 | AI integration is encouraged for ITS120P. V1's bar on generative AI and image recognition does not govern V2 | Confirmed by Kyle |
+| D2 | The technology stack is not restricted to PHP and MySQL | Confirmed by Kyle |
+| D3 | Architecture A (React, PHP API, MySQL) is the baseline because it already works and has been defended. Phase 0 evidence can overturn it | Accepted 6 Nov 2026 with Phase 0's CONDITIONAL PASS (`docs/v2/PHASE0.md`) |
+| D4 | PWA is the mobile strategy, unless the ITS120P rubric explicitly requires a native APK | Planned; rubric not available |
+| D5 | **Railway is the planned production target. HelioHost Johnny is an optional free alternative, not a blocker.** Public deployment is deferred to the Pre-Release Gate, 2–3 weeks before the confirmed ITS120P presentation (expected late December 2026 or January 2027), so Railway's trial covers the presentation. Do not create or activate a Railway project, and do not spend time proving HelioHost, before then. Only V1's historical Railway deployment is proven; V2 on Railway is not | Decided 6 Nov 2026 by Kyle and Elara. Phase 0.5's HelioHost kit (`scripts/spikes/heliohost/`) stays available if HelioHost is ever reconsidered |
+| D6 | V1 stays intact; V2 evolves from it rather than being rewritten without evidence | Confirmed by Kyle |
+| D7 | Docker databases (`docker-compose.yml`, `scripts/docker_db.py`) are V2's authoritative local development environment, with the MySQL engine matching the production target (Railway MySQL). XAMPP is legacy V1 compatibility only: do not reintroduce XAMPP assumptions into V2 | Accepted 6 Nov 2026 by Kyle and Elara |
+| D8 | Embeddings are stored as `VARBINARY` and compared in PHP only after V1's gates; no PostgreSQL, PostGIS or pgvector | Accepted 6 Nov 2026 with Phase 0 |
+
+## Phase decisions
+
+| Phase | Decision |
+| --- | --- |
+| Phase 0 (architecture) | **PASS FOR DEVELOPMENT** (6 Nov 2026), replacing the earlier CONDITIONAL PASS. Architecture A accepted: React/Vite, PHP REST API, MySQL family, Docker databases. PostgreSQL, PostGIS and pgvector are not justified by current measurements. Hosted AI APIs remain the future AI strategy. Public hosting and production verification move to the Pre-Release Gate |
+| Phase 0.5 (hosting) | Closed without a host proof. HelioHost is no longer required |
+| Phase 1 (hardening) | Authorized 6 Nov 2026: baseline hardening, workflow integrity, upload privacy and security controls. Local code changes only; no push, deploy, Railway or production change; no commit without Kyle's separate approval. **PASS** 7 Nov 2026 (`PHASE1.md` K) |
+| Phase 2 (reporting, analytics, location) | **PASS** 7 Nov 2026 (`PHASE2.md` H). Kyle authorized one commit of the verified baseline through Phase 2 and the start of Phase 3; still no push, merge, deploy or Railway |
+| Pre-Release Gate | Activate Railway, deploy V2, verify public hosting (HTTPS, methods, sessions, uploads, private images, outbound HTTPS) roughly 2–3 weeks before the presentation |
+
+## Rules every AI feature must keep
+
+1. AI suggestions require human confirmation.
+2. AI cannot automatically publish, reject, close, verify ownership, or confirm pet identity.
+3. Matching language stays "possible match" and "visual similarity". Never a guaranteed identity.
+4. Every AI feature keeps a non-AI fallback. An outage removes convenience, not function.
+5. Numbers come from calculated values. A model never writes a figure.
+
+## Rules for location
+
+6. PSGC remains authoritative for Philippine administrative geography. A geocoder only suggests.
+7. Public location uses privacy-safe, coarsened data, never the reporter's exact pin. Every
+   public output derives from the snapped cell.
+
+## Report-revision model
+
+Implemented in Phase 1 (`api/revisions.php`, migration 014; rules in `docs/v2/PHASE1.md` C).
+
+- The approved version stays public while a material revision is under review.
+- Privacy-reducing edits apply immediately.
+- Matching uses approved values only.
+- New images remain private until the revision is approved.
+- An approved revision reruns matching.
+- A revision cannot be approved while an open pairing would be made inconsistent.
+
+## New technology test
+
+A technology change must answer: what problem it solves, which V2 feature benefits, what V1
+work is reused, what it costs to migrate, whether the team can defend it, whether it deploys
+publicly, and whether the complexity is justified.
+
+## Not started
+
+Phase 2 (reporting and analytics), Phase 3 (AI features) and PWA functionality wait for the
+Phase 1 stop gate.
+
+## ITS120P rubric
+
+**Not available.** Searched on 4 November 2026: file names under `C:\Projects`, Downloads,
+Documents and Desktop, and text in this repository and `kyle-ai`, for "ITS120" and
+"Application Development and Emerging". No match. No rubric requirement is recorded here,
+because none is known. Technologies, AI, deployment, mobile, reporting, demo, documentation
+and grading requirements are all unknown until Kyle obtains it. When it arrives it is
+authoritative and this file must be checked against it.

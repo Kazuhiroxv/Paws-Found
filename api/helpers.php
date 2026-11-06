@@ -545,6 +545,8 @@ const ACTIVITY_ACTIONS = [
     'report_status_changed',
     // Publication review (Correction 4)
     'report_approved', 'report_rejected', 'report_resubmitted', 'report_removed',
+    // Revisions of published reports (V2 Phase 1)
+    'revision_submitted', 'revision_updated', 'revision_withdrawn', 'revision_approved', 'revision_rejected',
     // Matching
     'match_request_verification', 'match_dismiss', 'match_reject', 'match_request_information',
     'match_provide_information', 'match_confirm', 'match_reopen',

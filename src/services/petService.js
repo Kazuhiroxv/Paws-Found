@@ -8,7 +8,8 @@
 
 import { REPORT_STATUSES, REPORT_TYPES } from '@/constants'
 import { NotFoundError } from './errors'
-import { apiFetch, assetUrl, queryString } from './api'
+import { apiFetch, apiUrl, assetUrl, queryString } from './api'
+import { photosFromApi, revisionPhotosFromApi } from './reportPhotos'
 import { t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
 
@@ -28,6 +29,7 @@ function fromApi(row) {
     // Whether the public may see it (Correction 4). Absent from a guest's
     // list rows, which are only ever published ones.
     publicationStatus: row.publication_status ?? 'published',
+    contentVersion: row.content_version ?? null,
     // Who decided what, and why — sent only to the reporter and coordinators.
     publicationHistory: (row.publication_history ?? []).map((entry) => ({
       id: `pub-${entry.log_id}`,
@@ -84,26 +86,38 @@ function fromApi(row) {
         true,
       showEmail: row.contact_preferences?.show_email ?? Boolean(row.reporter?.email),
     },
-    photos: row.photos
-      ? row.photos.map((photo) => ({
-          id: `photo-${photo.image_id}`,
-          // The server's id, so an edit can say which stored photo it means.
-          imageId: photo.image_id,
-          url: assetUrl(photo.path),
-          alt: photo.alt,
-          isPrimary: photo.is_primary,
-        }))
-      : // The list endpoint sends only the primary photo's filename.
-        row.primary_image
-        ? [
-            {
-              id: `photo-${row.report_id}`,
-              url: assetUrl(row.primary_image),
-              alt: row.primary_image_alt ?? '',
-              isPrimary: true,
-            },
-          ]
-        : [],
+    // Normalised in reportPhotos.js: never a null description (P1-01), and a
+    // private photograph addressed through the API.
+    photos: photosFromApi(row, { assetUrl, apiUrl }),
+    // Changes to a published report waiting for review (V2 Phase 1). Sent only
+    // to the reporter, coordinators and administrators.
+    pendingRevision: row.pending_revision
+      ? {
+          revisionId: row.pending_revision.revision_id,
+          revisionNumber: row.pending_revision.revision_number,
+          editCount: row.pending_revision.edit_count,
+          submittedAt: row.pending_revision.submitted_at,
+          updatedAt: row.pending_revision.updated_at,
+          proposedChanges: row.pending_revision.proposed_changes ?? {},
+          changes: (row.pending_revision.changes ?? []).map((change) => ({
+            field: change.field,
+            imageId: change.image_id ?? null,
+            approved: change.approved,
+            proposed: change.proposed,
+          })),
+          newPhotos: revisionPhotosFromApi(row.pending_revision.new_photos, { apiUrl }),
+          blockedBy: row.pending_revision.blocked_by ?? null,
+        }
+      : null,
+    revisions: (row.revisions ?? []).map((entry) => ({
+      id: `rev-${entry.revision_id}`,
+      number: entry.revision_number,
+      status: entry.status,
+      submittedAt: entry.submitted_at,
+      reviewedAt: entry.reviewed_at,
+      note: entry.note ?? '',
+      reviewer: entry.reviewer,
+    })),
     statusHistory: (row.history ?? []).map((entry) => ({
       id: `log-${entry.log_id}`,
       status: entry.new_status,
@@ -217,10 +231,13 @@ export async function getReportsForReview() {
  * administrator). A rejection and a removal need a note; the server refuses
  * any move that is not allowed from where the report is.
  */
-export async function updatePublication(id, action, note = null) {
+export async function updatePublication(id, action, note = null, contentVersion = null) {
   const payload = await apiFetch(`/reports/${id}/publication`, {
     method: 'PATCH',
-    body: JSON.stringify({ action, note }),
+    // The version on screen: if the reporter changed the report since, the
+    // server refuses to approve it (409 stale_review) rather than approve
+    // something the coordinator never saw.
+    body: JSON.stringify({ action, note, content_version: contentVersion }),
   })
   return fromApi(payload.data)
 }
@@ -338,10 +355,44 @@ export async function updateReport(id, input) {
       lng: input.location?.lng,
       allow_platform_contact: input.contactPreferences?.allowPlatformContact,
       show_email: input.contactPreferences?.showEmail,
+      // Which pending revision the form was opened on (null: none), so a save
+      // from a stale tab is refused instead of overwriting (V2 Phase 1).
+      ...(input.revisionEditCount !== undefined
+        ? { revision_id: input.revisionId ?? null, revision_edit_count: input.revisionEditCount }
+        : {}),
     }),
   })
 
   return fromApi(payload.data)
+}
+
+/** Approve, reject (with a reason) or withdraw a published report's pending changes. */
+export async function decideRevision(id, action, revision, note = null) {
+  const payload = await apiFetch(`/reports/${id}/revision`, {
+    method: 'PATCH',
+    // The exact revision and edit that was on screen: if the owner changed it
+    // since, the server refuses rather than deciding something unread.
+    body: JSON.stringify({ action, revision_id: revision.revisionId, edit_count: revision.editCount, note }),
+  })
+  return fromApi(payload.data)
+}
+
+/** Pending changes to published reports, oldest first (coordinators, administrators). */
+export async function getRevisionQueue() {
+  const payload = await apiFetch('/reports/revisions')
+  return payload.data.map((row) => ({
+    revisionId: row.revision_id,
+    revisionNumber: row.revision_number,
+    reportId: row.report_id,
+    reportType: row.report_type,
+    petName: row.pet_name,
+    species: row.species,
+    submittedAt: row.submitted_at,
+    updatedAt: row.updated_at,
+    changedFields: row.changed_fields ?? [],
+    newPhotos: row.new_photos,
+    openPairings: row.open_pairings,
+  }))
 }
 
 /** Remove stored photos, choose the main one, rewrite descriptions. */

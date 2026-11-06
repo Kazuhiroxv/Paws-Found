@@ -6,7 +6,7 @@
  * takedowns, bulk suspensions, or scoring of users.
  */
 
-import { apiFetch, assetUrl, queryString } from './api'
+import { apiFetch, apiUrl, assetUrl, queryString } from './api'
 
 /**
  * Turn one API queue row into the shape the moderation page already reads.
@@ -32,8 +32,12 @@ function fromApi(row) {
       reportType: row.report.report_type,
       status: row.report.status,
       description: row.report.description ?? '',
-      photos: row.report.photo_path
-        ? [{ id: `photo-${row.report.report_id}`, url: assetUrl(row.report.photo_path), alt: '', isPrimary: true }]
+      // A removed report's photographs are private: the API sends their
+      // authorised address instead of a public path (V2 Phase 1).
+      photos: row.report.photo_path || row.report.photo_url
+        ? [{ id: `photo-${row.report.report_id}`,
+            url: row.report.photo_url ? apiUrl(row.report.photo_url) : assetUrl(row.report.photo_path),
+            alt: '', isPrimary: true }]
         : [],
     },
     reporter: {

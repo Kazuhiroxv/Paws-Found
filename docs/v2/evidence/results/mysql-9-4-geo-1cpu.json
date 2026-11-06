@@ -1,0 +1,817 @@
+{
+ "image": "mysql:9.4",
+ "limits": {
+  "db_cpus": "1",
+  "php_cpus": "1",
+  "db_memory": "1g",
+  "php_memory": "256m"
+ },
+ "version": "9.4.0",
+ "load_seconds": {
+  "bgy_medres": 13.2,
+  "city_medres": 1.2,
+  "bgy_hires": 17.4,
+  "city_hires": 3.0,
+  "bgy_medres_geo": 25.8,
+  "city_medres_geo": 1.6,
+  "bgy_hires_geo": 31.7,
+  "city_hires_geo": 4.3
+ },
+ "rows": {
+  "bgy_medres": 42008,
+  "bgy_hires": 42008,
+  "city_medres": 1642,
+  "city_hires": 1642
+ },
+ "invalid_geometry": {
+  "bgy_medres": 1,
+  "bgy_hires": 1,
+  "city_medres": 0,
+  "city_hires": 0
+ },
+ "invalid_shapes": "0806416014\tsource",
+ "size_mb": {
+  "bgy_hires": {
+   "data": 44.6,
+   "index": 1.5
+  },
+  "bgy_hires_geo": {
+   "data": 44.6,
+   "index": 1.5
+  },
+  "bgy_medres": {
+   "data": 11.5,
+   "index": 1.5
+  },
+  "bgy_medres_geo": {
+   "data": 11.5,
+   "index": 1.5
+  },
+  "city_hires": {
+   "data": 33.5,
+   "index": 0.0
+  },
+  "city_hires_geo": {
+   "data": 33.5,
+   "index": 0.0
+  },
+  "city_medres": {
+   "data": 4.5,
+   "index": 0.0
+  },
+  "city_medres_geo": {
+   "data": 4.5,
+   "index": 0.0
+  },
+  "spike_report": {
+   "data": 0.4,
+   "index": 0.2
+  }
+ },
+ "geo": {
+  "php": "8.3.36",
+  "version": "9.4.0",
+  "variants": {
+   "barangay medres, Cartesian": {
+    "table": "bgy_medres",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.65,
+     "p95_ms": 2.189,
+     "p99_ms": 3.011,
+     "max_ms": 6.687,
+     "barangay_correct": 912,
+     "city_correct": 973,
+     "no_match": 22,
+     "multiple": 5,
+     "sample_wrong": [
+      [
+       "123.4044049",
+       "9.8266940",
+       "0702207005",
+       [
+        "0702207029"
+       ]
+      ],
+      [
+       "121.3527064",
+       "16.6564429",
+       "0205006008",
+       [
+        "0205006010"
+       ]
+      ],
+      [
+       "120.9667356",
+       "13.9129663",
+       "0401025002",
+       [
+        "0401025009"
+       ]
+      ],
+      [
+       "122.9426708",
+       "11.2996714",
+       "0603027019",
+       [
+        "0603027027"
+       ]
+      ],
+      [
+       "121.0370933",
+       "13.8781686",
+       "0401002006",
+       [
+        "0401009013"
+       ]
+      ],
+      [
+       "123.6216803",
+       "8.2354004",
+       "1004217011",
+       [
+        "1004217004"
+       ]
+      ],
+      [
+       "125.6902700",
+       "8.6227689",
+       "1600303007",
+       [
+        "1600303023"
+       ]
+      ],
+      [
+       "121.7690511",
+       "16.7749687",
+       "0203102047",
+       [
+        "0203102054"
+       ]
+      ]
+     ]
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.337,
+     "p95_ms": 1.062,
+     "p99_ms": 1.632,
+     "max_ms": 1.841,
+     "no_match": 257
+    },
+    "reference": {
+     "city_correct": 122,
+     "city_total": 123,
+     "barangay_correct": 104,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 94,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ],
+      [
+       "Tañong Barangay Hall",
+       "1380700011",
+       [
+        "1380700001"
+       ]
+      ],
+      [
+       "Zapote Barangay Hall",
+       "1380200009",
+       []
+      ]
+     ]
+    }
+   },
+   "barangay hires, Cartesian": {
+    "table": "bgy_hires",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.464,
+     "p95_ms": 1.406,
+     "p99_ms": 1.866,
+     "max_ms": 2.215,
+     "barangay_correct": 1000,
+     "city_correct": 1000,
+     "no_match": 0,
+     "multiple": 1,
+     "sample_wrong": []
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.317,
+     "p95_ms": 0.6,
+     "p99_ms": 0.82,
+     "max_ms": 1.129,
+     "no_match": 255
+    },
+    "reference": {
+     "city_correct": 123,
+     "city_total": 123,
+     "barangay_correct": 106,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 96,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ]
+     ]
+    }
+   },
+   "barangay medres, SRID 4326": {
+    "table": "bgy_medres_geo",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.762,
+     "p95_ms": 2.511,
+     "p99_ms": 3.45,
+     "max_ms": 14.6,
+     "barangay_correct": 912,
+     "city_correct": 973,
+     "no_match": 22,
+     "multiple": 5,
+     "sample_wrong": [
+      [
+       "123.4044049",
+       "9.8266940",
+       "0702207005",
+       [
+        "0702207029"
+       ]
+      ],
+      [
+       "121.3527064",
+       "16.6564429",
+       "0205006008",
+       [
+        "0205006010"
+       ]
+      ],
+      [
+       "120.9667356",
+       "13.9129663",
+       "0401025002",
+       [
+        "0401025009"
+       ]
+      ],
+      [
+       "122.9426708",
+       "11.2996714",
+       "0603027019",
+       [
+        "0603027027"
+       ]
+      ],
+      [
+       "121.0370933",
+       "13.8781686",
+       "0401002006",
+       [
+        "0401009013"
+       ]
+      ],
+      [
+       "123.6216803",
+       "8.2354004",
+       "1004217011",
+       [
+        "1004217004"
+       ]
+      ],
+      [
+       "125.6902700",
+       "8.6227689",
+       "1600303007",
+       [
+        "1600303023"
+       ]
+      ],
+      [
+       "121.7690511",
+       "16.7749687",
+       "0203102047",
+       [
+        "0203102054"
+       ]
+      ]
+     ]
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.297,
+     "p95_ms": 0.738,
+     "p99_ms": 1.011,
+     "max_ms": 1.768,
+     "no_match": 257
+    },
+    "reference": {
+     "city_correct": 122,
+     "city_total": 123,
+     "barangay_correct": 104,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 94,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ],
+      [
+       "Tañong Barangay Hall",
+       "1380700011",
+       [
+        "1380700001"
+       ]
+      ],
+      [
+       "Zapote Barangay Hall",
+       "1380200009",
+       []
+      ]
+     ]
+    }
+   },
+   "barangay hires, SRID 4326": {
+    "table": "bgy_hires_geo",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.59,
+     "p95_ms": 1.815,
+     "p99_ms": 2.487,
+     "max_ms": 6.271,
+     "barangay_correct": 1000,
+     "city_correct": 1000,
+     "no_match": 0,
+     "multiple": 1,
+     "sample_wrong": []
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.332,
+     "p95_ms": 1.166,
+     "p99_ms": 3.437,
+     "max_ms": 7.132,
+     "no_match": 255
+    },
+    "reference": {
+     "city_correct": 123,
+     "city_total": 123,
+     "barangay_correct": 106,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 96,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "no_index_medres": {
+   "n": 15,
+   "p50_ms": 102.967,
+   "p95_ms": 119.695,
+   "p99_ms": 119.695,
+   "max_ms": 131.9
+  },
+  "city_medres": {
+   "n": 1000,
+   "p50_ms": 0.551,
+   "p95_ms": 1.307,
+   "p99_ms": 2.051,
+   "max_ms": 5.911,
+   "correct": 977
+  },
+  "distance_15km": {
+   "n": 500,
+   "p50_ms": 0.622,
+   "p95_ms": 6.998,
+   "p99_ms": 17.133,
+   "max_ms": 48.223,
+   "median_found": 9,
+   "max_found": 2017,
+   "plan_key": "pt",
+   "plan_type": "range"
+  },
+  "distance_check_m": 571024.0893738631,
+  "tx": false,
+  "read_errors": []
+ },
+ "geo_tx": {
+  "php": "8.3.36",
+  "version": "9.4.0",
+  "variants": {
+   "barangay medres, Cartesian": {
+    "table": "bgy_medres",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.698,
+     "p95_ms": 1.899,
+     "p99_ms": 2.501,
+     "max_ms": 6.652,
+     "barangay_correct": 912,
+     "city_correct": 973,
+     "no_match": 22,
+     "multiple": 5,
+     "sample_wrong": [
+      [
+       "123.4044049",
+       "9.8266940",
+       "0702207005",
+       [
+        "0702207029"
+       ]
+      ],
+      [
+       "121.3527064",
+       "16.6564429",
+       "0205006008",
+       [
+        "0205006010"
+       ]
+      ],
+      [
+       "120.9667356",
+       "13.9129663",
+       "0401025002",
+       [
+        "0401025009"
+       ]
+      ],
+      [
+       "122.9426708",
+       "11.2996714",
+       "0603027019",
+       [
+        "0603027027"
+       ]
+      ],
+      [
+       "121.0370933",
+       "13.8781686",
+       "0401002006",
+       [
+        "0401009013"
+       ]
+      ],
+      [
+       "123.6216803",
+       "8.2354004",
+       "1004217011",
+       [
+        "1004217004"
+       ]
+      ],
+      [
+       "125.6902700",
+       "8.6227689",
+       "1600303007",
+       [
+        "1600303023"
+       ]
+      ],
+      [
+       "121.7690511",
+       "16.7749687",
+       "0203102047",
+       [
+        "0203102054"
+       ]
+      ]
+     ]
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.533,
+     "p95_ms": 1.399,
+     "p99_ms": 1.851,
+     "max_ms": 2.436,
+     "no_match": 257
+    },
+    "reference": {
+     "city_correct": 122,
+     "city_total": 123,
+     "barangay_correct": 104,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 94,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ],
+      [
+       "Tañong Barangay Hall",
+       "1380700011",
+       [
+        "1380700001"
+       ]
+      ],
+      [
+       "Zapote Barangay Hall",
+       "1380200009",
+       []
+      ]
+     ]
+    }
+   },
+   "barangay hires, Cartesian": {
+    "table": "bgy_hires",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.641,
+     "p95_ms": 1.551,
+     "p99_ms": 2.225,
+     "max_ms": 2.679,
+     "barangay_correct": 1000,
+     "city_correct": 1000,
+     "no_match": 0,
+     "multiple": 1,
+     "sample_wrong": []
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.323,
+     "p95_ms": 0.684,
+     "p99_ms": 0.982,
+     "max_ms": 7.424,
+     "no_match": 255
+    },
+    "reference": {
+     "city_correct": 123,
+     "city_total": 123,
+     "barangay_correct": 106,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 96,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ]
+     ]
+    }
+   },
+   "barangay medres, SRID 4326": {
+    "table": "bgy_medres_geo",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.617,
+     "p95_ms": 1.708,
+     "p99_ms": 2.369,
+     "max_ms": 6.985,
+     "barangay_correct": 912,
+     "city_correct": 973,
+     "no_match": 22,
+     "multiple": 5,
+     "sample_wrong": [
+      [
+       "123.4044049",
+       "9.8266940",
+       "0702207005",
+       [
+        "0702207029"
+       ]
+      ],
+      [
+       "121.3527064",
+       "16.6564429",
+       "0205006008",
+       [
+        "0205006010"
+       ]
+      ],
+      [
+       "120.9667356",
+       "13.9129663",
+       "0401025002",
+       [
+        "0401025009"
+       ]
+      ],
+      [
+       "122.9426708",
+       "11.2996714",
+       "0603027019",
+       [
+        "0603027027"
+       ]
+      ],
+      [
+       "121.0370933",
+       "13.8781686",
+       "0401002006",
+       [
+        "0401009013"
+       ]
+      ],
+      [
+       "123.6216803",
+       "8.2354004",
+       "1004217011",
+       [
+        "1004217004"
+       ]
+      ],
+      [
+       "125.6902700",
+       "8.6227689",
+       "1600303007",
+       [
+        "1600303023"
+       ]
+      ],
+      [
+       "121.7690511",
+       "16.7749687",
+       "0203102047",
+       [
+        "0203102054"
+       ]
+      ]
+     ]
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 1.062,
+     "p95_ms": 2.505,
+     "p99_ms": 3.278,
+     "max_ms": 9.501,
+     "no_match": 257
+    },
+    "reference": {
+     "city_correct": 122,
+     "city_total": 123,
+     "barangay_correct": 104,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 94,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ],
+      [
+       "Tañong Barangay Hall",
+       "1380700011",
+       [
+        "1380700001"
+       ]
+      ],
+      [
+       "Zapote Barangay Hall",
+       "1380200009",
+       []
+      ]
+     ]
+    }
+   },
+   "barangay hires, SRID 4326": {
+    "table": "bgy_hires_geo",
+    "plan": {
+     "type": "range",
+     "key": "g",
+     "rows": 1,
+     "extra": "Using where"
+    },
+    "random": {
+     "n": 1000,
+     "p50_ms": 0.727,
+     "p95_ms": 2.04,
+     "p99_ms": 3.32,
+     "max_ms": 6.759,
+     "barangay_correct": 1000,
+     "city_correct": 1000,
+     "no_match": 0,
+     "multiple": 1,
+     "sample_wrong": []
+    },
+    "box": {
+     "n": 300,
+     "p50_ms": 0.573,
+     "p95_ms": 1.806,
+     "p99_ms": 3.514,
+     "max_ms": 5.106,
+     "no_match": 255
+    },
+    "reference": {
+     "city_correct": 123,
+     "city_total": 123,
+     "barangay_correct": 106,
+     "barangay_total": 107,
+     "barangay_two_source_correct": 96,
+     "barangay_two_source_total": 96,
+     "misses": [
+      [
+       "Barangay 90 Hall",
+       "0831600123",
+       [
+        "0831600121"
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "no_index_medres": {
+   "n": 15,
+   "p50_ms": 77.14,
+   "p95_ms": 97.864,
+   "p99_ms": 97.864,
+   "max_ms": 103.308
+  },
+  "city_medres": {
+   "n": 1000,
+   "p50_ms": 0.519,
+   "p95_ms": 1.286,
+   "p99_ms": 1.624,
+   "max_ms": 2.296,
+   "correct": 977
+  },
+  "distance_15km": {
+   "n": 500,
+   "p50_ms": 0.884,
+   "p95_ms": 6.874,
+   "p99_ms": 20.956,
+   "max_ms": 32.272,
+   "median_found": 9,
+   "max_found": 2017,
+   "plan_key": "pt",
+   "plan_type": "range"
+  },
+  "distance_check_m": 571024.0893738631,
+  "tx": true,
+  "read_errors": []
+ }
+}
