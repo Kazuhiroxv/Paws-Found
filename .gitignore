@@ -52,3 +52,6 @@ database/railway/
 
 # Private photographs (V2 Phase 1): unpublished and pending-revision uploads.
 /storage/
+
+# V2 Phase 3.5: AI evaluation photos and held-out sentences stay out of Git
+/eval-data/

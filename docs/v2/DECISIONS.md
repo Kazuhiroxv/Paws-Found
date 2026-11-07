@@ -20,6 +20,7 @@ Full analysis: *Paws&Found 2.0 Requirements Analysis* (private doc, linked from
 | D6 | V1 stays intact; V2 evolves from it rather than being rewritten without evidence | Confirmed by Kyle |
 | D7 | Docker databases (`docker-compose.yml`, `scripts/docker_db.py`) are V2's authoritative local development environment, with the MySQL engine matching the production target (Railway MySQL). XAMPP is legacy V1 compatibility only: do not reintroduce XAMPP assumptions into V2 | Accepted 6 Nov 2026 by Kyle and Elara |
 | D8 | Embeddings are stored as `VARBINARY` and compared in PHP only after V1's gates; no PostgreSQL, PostGIS or pgvector | Accepted 6 Nov 2026 with Phase 0 |
+| D9 | AI providers: Claude Haiku 5.5 (Anthropic Messages API, JSON-schema output) for photo and text suggestions and Ask Paws Data; Voyage `voyage-multimodal-3.5` (default 1,024 dimensions) for image embeddings; the browser's speech recognition for voice. Called with plain HTTPS from `api/ai.php` (no Composer SDK, which the PHP build does not have); revisit if Composer is adopted | Chosen by Kyle 7 Nov 2026; no keys yet, so live mode is built but unverified against the real APIs |
 
 ## Phase decisions
 
@@ -29,6 +30,7 @@ Full analysis: *Paws&Found 2.0 Requirements Analysis* (private doc, linked from
 | Phase 0.5 (hosting) | Closed without a host proof. HelioHost is no longer required |
 | Phase 1 (hardening) | Authorized 6 Nov 2026: baseline hardening, workflow integrity, upload privacy and security controls. Local code changes only; no push, deploy, Railway or production change; no commit without Kyle's separate approval. **PASS** 7 Nov 2026 (`PHASE1.md` K) |
 | Phase 2 (reporting, analytics, location) | **PASS** 7 Nov 2026 (`PHASE2.md` H). Kyle authorized one commit of the verified baseline through Phase 2 and the start of Phase 3; still no push, merge, deploy or Railway |
+| Phase 3 (AI assistance, visual matching, Ask Paws Data) | **PASS** 8 Nov 2026 (`PHASE3.md` L): independent review had no High; its one Medium and the Lows were fixed. Kyle authorized the Phase 3 commit and a narrow Phase 3.5 live-provider pass; stop before Phase 4 |
 | Pre-Release Gate | Activate Railway, deploy V2, verify public hosting (HTTPS, methods, sessions, uploads, private images, outbound HTTPS) roughly 2–3 weeks before the presentation |
 
 ## Rules every AI feature must keep

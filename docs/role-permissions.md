@@ -53,6 +53,10 @@ the administrators and the security record.
 | Logs: sessions, IPs, activity, security events | — | — | — | — | — | **yes** |
 | Reports & Analytics: overview, recovery, operations, data quality; CSV and print (V2 Phase 2) | — | — | **yes** | **yes** | **yes** | **yes** |
 | Reports & Analytics: security section and its CSV (`view_security_logs`) | — | — | — | — | — | **yes** |
+| AI suggestions on the report form (photo, words, voice; V2 Phase 3) | — | yes | yes | yes | yes | yes |
+| Possible visual matches of a published report | — | own reports | **yes** | **yes** | **yes** | **yes** |
+| Review hints (triage) on a report | — | — | **yes** | **yes** | **yes** | **yes** |
+| Ask Paws Data (questions answered from the analytics) | — | — | **yes** | **yes** | **yes** | **yes** |
 | Change their own role, level or status | — | — | — | — | — | — |
 
 ¹ The administrator stays in Administration: the community pages send them to

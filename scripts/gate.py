@@ -93,6 +93,8 @@ STEPS = [
     # V2 Phase 1: revisions, uploads, private photographs, rate limits, allowlists.
     ('phase1', py('phase1_hardening.py'), False),
     ('phase2', py('phase2_analytics.py'), False),
+    # V2 Phase 3: AI foundation and features, in test mode (no network).
+    ('phase3', py('phase3_ai.py'), False),
     ('ui', npm('test:ui'), True),
     ('signout', npm('test:signout'), True),
     ('feedback', npm('test:feedback'), True),

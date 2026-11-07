@@ -144,6 +144,11 @@ function handle_reports(string $method, ?string $identifier, ?string $sub = null
         if ($method === 'PATCH' && $sub === 'publication') report_publication($id);
         if ($method === 'PATCH' && $sub === 'revision') report_revision_action($id);
         if ($method === 'GET' && $sub === 'photo-file') report_photo_file($id);
+        // V2 Phase 3: possible visual matches, and a coordinator's review hints.
+        if ($method === 'GET' && ($sub === 'visual-matches' || $sub === 'triage')) {
+            require_once __DIR__ . '/visual.php';
+            $sub === 'triage' ? report_triage($id) : report_visual_matches($id);
+        }
 
         if ($sub === null) {
             if ($method === 'GET') report_detail($id);

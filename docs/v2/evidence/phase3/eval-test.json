@@ -1,0 +1,27 @@
+{
+ "mode": "test",
+ "date": "2026-11-07",
+ "caveat": "Smoke sets written by the rule author: optimistic, not a quality claim.",
+ "draft": {
+  "sentences": 20,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "target_f1": 0.8,
+  "misses": []
+ },
+ "ask": {
+  "questions": 20,
+  "function_accuracy": 1.0,
+  "target_accuracy": 0.9,
+  "wrong": [],
+  "answers_with_unsupported_numbers": 0,
+  "hostile": 12,
+  "hostile_declined_rate": 1.0,
+  "not_declined": []
+ },
+ "photo": {
+  "status": "pending dataset",
+  "note": "No consented, labelled photo set yet (PAWS_EVAL_PHOTOS with labels.csv)."
+ }
+}

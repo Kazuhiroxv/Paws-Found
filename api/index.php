@@ -102,6 +102,8 @@ try {
             json_response(['data' => [
                 'turnstile_enabled' => TURNSTILE_ENABLED,
                 'turnstile_site_key' => TURNSTILE_ENABLED ? TURNSTILE_SITE_KEY : null,
+                // live, test or off (V2 Phase 3): whether to offer AI help. Never a key.
+                'ai_mode' => AI_MODE,
             ]]);
 
             // no break — json_response() exits.
@@ -150,6 +152,11 @@ try {
         case 'activity':
             require __DIR__ . '/logs.php';
             handle_activity($method, $identifier);
+
+        // AI assistance (V2 Phase 3): suggestions, Ask Paws Data, feedback.
+        case 'ai':
+            require __DIR__ . '/ai_assist.php';
+            handle_ai($method, $identifier);
 
         // Reporting & Analytics Center (V2 Phase 2).
         case 'analytics':

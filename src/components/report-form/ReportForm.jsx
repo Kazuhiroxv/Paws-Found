@@ -9,6 +9,8 @@ import { useAsync } from '@/hooks/useAsync'
 import { cn } from '@/utils/cn'
 import { revealFirstInvalid, useRevealWhen } from '@/utils/reveal'
 import { PetDetailsStep } from './PetDetailsStep'
+import { AiAssistPanel } from './AiAssistPanel'
+import { useAiMode } from '@/hooks/useAiMode'
 import { LocationDateStep } from './LocationDateStep'
 import { PhotosStep } from './PhotosStep'
 import { ReviewStep } from './ReviewStep'
@@ -72,6 +74,8 @@ const ERROR_KEY_OF = {
  */
 export function ReportForm({ reportType, report, draft = null, guidance }) {
   const isEditing = Boolean(report)
+  // V2 Phase 3: offered on a new report only, and never when AI is off.
+  const aiMode = useAiMode()
   const [isAskingAboutPhoto, setIsAskingAboutPhoto] = useState(false)
   const navigate = useNavigate()
 
@@ -364,6 +368,9 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
 
         <CardBody className="flex flex-col gap-6 px-6 py-6">
 
+          {step.id === 'details' && !isEditing && aiMode !== 'off' && (
+            <AiAssistPanel values={values} onChange={handleChange} mode={aiMode} />
+          )}
           {step.id === 'details' && (
             <PetDetailsStep
               values={values}

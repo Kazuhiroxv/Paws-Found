@@ -48,6 +48,9 @@ import { ReportTypeBadge } from '@/components/ReportTypeBadge'
 import { PublicationBadge, StatusBadge } from '@/components/StatusBadge'
 import { PublicationPanel } from '@/components/PublicationPanel'
 import { RevisionPanel } from '@/components/RevisionPanel'
+import { TriagePanel } from '@/components/TriagePanel'
+import { VisualMatchesPanel } from '@/components/VisualMatchesPanel'
+import { useAiMode } from '@/hooks/useAiMode'
 import { Timeline } from '@/components/Timeline'
 import { FlagReportDialog } from '@/components/FlagReportDialog'
 import { PhotoLightbox } from '@/components/PhotoLightbox'
@@ -87,6 +90,8 @@ const DEFAULT_CLOSE_REASON = 'Closed by the reporter.'
  * @param {string|null} props.role  Current demo role, or null when signed out.
  */
 export function PetDetailPage({ role }) {
+  // V2 Phase 3: whether to offer the AI panels at all.
+  const aiMode = useAiMode()
   const { id } = useParams()
   const location = useLocation()
   const [isFlagOpen, setIsFlagOpen] = useState(false)
@@ -584,6 +589,17 @@ export function PetDetailPage({ role }) {
 
           {isPublished && !isOwner && report.status !== REPORT_STATUSES.CLOSED && (
             <NextStepCard report={report} />
+          )}
+
+          {/* V2 Phase 3. Review hints for a coordinator deciding on a new
+              report; possible visual matches for the reporter, coordinators
+              and administrators once it is published. The server checks
+              who may see them; these conditions only avoid empty cards. */}
+          {aiMode !== 'off' && currentUser?.role === 'staff' && report.publicationStatus === 'pending_review' && (
+            <TriagePanel report={report} />
+          )}
+          {aiMode !== 'off' && isPublished && (isOwner || ['staff', 'admin'].includes(currentUser?.role)) && (
+            <VisualMatchesPanel report={report} />
           )}
 
           {/* The summary is the quieter surface beside the report: tinted, so

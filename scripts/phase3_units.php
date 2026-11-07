@@ -1,0 +1,226 @@
+<?php
+/**
+ * Paws&Found 2.0 Phase 3: unit checks that need PHP itself (run inside the
+ * API container; called by scripts/phase3_ai.py, which reseeds afterwards).
+ *
+ *   docker compose exec -T api php /app/scripts/phase3_units.php
+ *
+ *   MODE   AI_MODE defaults (development test, production off) and the URL
+ *          test seams ignored in production
+ *   LIVE   the live adapters against a local stub, without a real key: the
+ *          request shape, one retry on 529, no retry on 400, timeout,
+ *          refusal, malformed output, markup stripped, cache, daily budget
+ *   VAL    validators: unknown species/colours dropped, markup removed,
+ *          breed list capped, the numbers check for Ask Paws Data
+ *   VIS    dHash, Hamming distance and the local descriptor
+ *
+ * Prints one line per check and exits non-zero on a failure.
+ */
+
+declare(strict_types=1);
+
+$results = [];
+function check(string $id, string $what, bool $ok, string $detail = ''): void
+{
+    global $results;
+    $results[] = $ok;
+    echo ($ok ? 'PASS' : 'FAIL') . "  {$id}  {$what}" . ($ok || $detail === '' ? '' : "  ({$detail})") . "\n";
+}
+
+// ---- MODE: separate processes, so each reads its own environment.
+$mode = function (array $env): string {
+    $cmd = '';
+    foreach ($env as $k => $v) {
+        $cmd .= $k . '=' . escapeshellarg($v) . ' ';
+    }
+    return trim((string) shell_exec($cmd . 'php -r ' . escapeshellarg(
+        "require '/app/api/config.php'; echo AI_MODE, '|', AI_CLAUDE_URL_OVERRIDE === '' ? 'no-seam' : 'seam';")));
+};
+check('MODE-1', 'Development defaults to test mode', str_starts_with($mode(['APP_ENV' => 'development']), 'test|'));
+check('MODE-2', 'Production defaults to off', str_starts_with($mode(['APP_ENV' => 'production']), 'off|'));
+check('MODE-3', 'AI_MODE=live is respected', str_starts_with($mode(['APP_ENV' => 'development', 'AI_MODE' => 'live']), 'live|'));
+check('MODE-4', 'An unknown AI_MODE falls back to the default', str_starts_with($mode(['APP_ENV' => 'development', 'AI_MODE' => 'yolo']), 'test|'));
+check('MODE-5', 'The stub URL seam is ignored in production',
+    str_ends_with($mode(['APP_ENV' => 'production', 'AI_CLAUDE_URL_OVERRIDE' => 'http://127.0.0.1:1/']), 'no-seam'));
+
+// ---- LIVE: this process plays a live deployment pointed at the stub.
+define('AI_MODE', 'live');
+define('ANTHROPIC_API_KEY', 'stub-key-not-real-0123456789');
+define('VOYAGE_API_KEY', 'stub-voyage-key-not-real');
+define('AI_TIMEOUT_SECONDS', 2);
+define('AI_DAILY_LIVE_CALLS', 1000);
+define('AI_CLAUDE_URL_OVERRIDE', 'http://127.0.0.1:9911/claude');
+define('AI_VOYAGE_URL_OVERRIDE', 'http://127.0.0.1:9911/voyage');
+require '/app/api/ai.php';
+require '/app/api/ask.php';
+require '/app/api/ai_assist.php';
+
+$stubDir = sys_get_temp_dir() . '/paws-ai-stub';
+@mkdir($stubDir);
+$server = proc_open(['php', '-S', '127.0.0.1:9911', '/app/scripts/phase3_stub.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+usleep(400_000);
+$scenario = function (string $name) use ($stubDir): void {
+    file_put_contents("{$stubDir}/scenario", $name);
+    file_put_contents("{$stubDir}/hits", '0');
+    file_put_contents("{$stubDir}/requests.log", '');
+};
+$hits = fn () => (int) file_get_contents("{$stubDir}/hits");
+$lastRequest = function () use ($stubDir): array {
+    $lines = array_filter(explode("\n", (string) file_get_contents("{$stubDir}/requests.log")));
+    return json_decode((string) end($lines), true) ?? [];
+};
+$schema = ['type' => 'object', 'properties' => ['answer' => ['type' => 'string']], 'required' => ['answer'], 'additionalProperties' => false];
+$validate = fn (array $raw) => ($a = ai_text($raw['answer'] ?? null, 200)) === null ? null : ['answer' => $a];
+$call = fn (string $q) => ai_claude_json('unit_test', 'unit-v1', 'System prompt for the unit test.',
+    [['type' => 'text', 'text' => $q . ' ' . bin2hex(random_bytes(4))]], $schema, $validate, null, 100);
+
+$scenario('claude_ok');
+$r = $call('q1');
+$req = $lastRequest();
+check('LIVE-1', 'A valid answer comes back validated', $r['ok'] && $r['data']['answer'] === 'There were 18 lost reports.', json_encode($r));
+check('LIVE-2', 'Request: key in x-api-key, anthropic-version 2026-10-21, model, json_schema output',
+    ($req['headers']['x-api-key'] ?? '') === ANTHROPIC_API_KEY && ($req['headers']['anthropic-version'] ?? '') === '2026-10-21'
+    && ($req['body']['model'] ?? '') === 'claude-haiku-5-5' && ($req['body']['output_config']['format']['type'] ?? '') === 'json_schema',
+    json_encode($req['headers'] ?? []));
+$row = db()->query('SELECT feature, mode, provider, model, prompt_version, outcome FROM ai_requests ORDER BY ai_request_id DESC LIMIT 1')->fetch();
+check('LIVE-3', 'The call is logged: feature, live, anthropic, model, version, ok', $row['feature'] === 'unit_test'
+    && $row['mode'] === 'live' && $row['provider'] === 'anthropic' && $row['model'] === 'claude-haiku-5-5' && $row['outcome'] === 'ok', json_encode($row));
+check('LIVE-15', 'Provider-reported usage is recorded (tokens in and out)',
+    db()->query('SELECT CONCAT(input_units, "/", output_units) FROM ai_requests ORDER BY ai_request_id DESC LIMIT 1')->fetchColumn() === '120/15');
+$cols = db()->query("SELECT GROUP_CONCAT(column_name) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'ai_requests'")->fetchColumn();
+check('LIVE-4', 'ai_requests has no column for prompts, answers, images or keys',
+    !preg_match('/prompt_text|answer|content|image|key|body/i', (string) $cols), (string) $cols);
+
+$fixed = [['type' => 'text', 'text' => 'the same question']];
+$scenario('claude_ok');
+$first = ai_claude_json('unit_test', 'unit-v1', 'S', $fixed, $schema, $validate, null, 100);
+$second = ai_claude_json('unit_test', 'unit-v1', 'S', $fixed, $schema, $validate, null, 100);
+check('LIVE-5', 'The same question twice reaches the provider once (cache)', $first['ok'] && $second['outcome'] === 'cached' && $hits() === 1,
+    "hits {$hits()}, second {$second['outcome']}");
+
+$scenario('claude_flaky');
+$r = $call('q2');
+check('LIVE-6', 'A 529 is retried once, then succeeds', $r['ok'] && $hits() === 2, "hits {$hits()}, {$r['outcome']}");
+$scenario('claude_400');
+$r = $call('q3');
+check('LIVE-7', 'A 400 is not retried and fails cleanly', !$r['ok'] && $r['outcome'] === 'error' && $hits() === 1, "hits {$hits()}");
+$scenario('claude_malformed');
+$r = $call('q4');
+check('LIVE-8', 'Prose instead of JSON is rejected, not guessed at', !$r['ok'] && $r['outcome'] === 'invalid_output');
+$scenario('claude_refusal');
+$r = $call('q5');
+check('LIVE-9', 'A refusal is recorded as refused', !$r['ok'] && $r['outcome'] === 'refused');
+$scenario('slow');
+$started = microtime(true);
+$r = $call('q6');
+$took = microtime(true) - $started;
+check('LIVE-10', 'A slow provider times out (2 s here) and fails cleanly', !$r['ok'] && $r['outcome'] === 'timeout' && $took < 7,
+    sprintf('%s in %.1fs', $r['outcome'], $took));
+$scenario('claude_markup');
+$r = $call('q7');
+check('LIVE-11', 'Markup in an answer is stripped (AI output is untrusted text)', $r['ok'] && !str_contains($r['data']['answer'], '<'), json_encode($r['data']));
+
+$scenario('voyage_ok');
+$vectors = ai_voyage_embed(['webp-bytes-1', 'webp-bytes-2', 'webp-bytes-3']);
+$req = $lastRequest();
+check('LIVE-12', 'Voyage: three images in one call, three 1024-d vectors, Bearer key, data URLs',
+    count($vectors) === 3 && count($vectors[0]) === 1024 && $hits() === 1
+    && ($req['headers']['authorization'] ?? '') === 'Bearer ' . VOYAGE_API_KEY
+    && str_starts_with($req['body']['inputs'][0]['content'][0]['image_base64'] ?? '', 'data:image/webp;base64,'),
+    count($vectors) . ' vectors');
+$scenario('voyage_short');
+check('LIVE-13', 'Voyage: a malformed vector is rejected', ai_voyage_embed(['webp-bytes-1']) === []);
+
+// Budget: pretend the day's allowance is used up.
+db()->exec("INSERT INTO ai_requests (feature, mode, provider, model, prompt_version, request_hash, outcome)
+            SELECT 'unit_budget', 'live', 'anthropic', 'm', 'v', REPEAT('0', 64), 'ok' FROM information_schema.columns LIMIT 1000");
+$scenario('claude_ok');
+$r = $call('q8');
+check('LIVE-14', 'Over the daily ceiling, no call is made', !$r['ok'] && $r['outcome'] === 'over_budget' && $hits() === 0, "hits {$hits()}");
+db()->exec("DELETE FROM ai_requests WHERE feature = 'unit_budget'");
+
+// Live Ask Paws Data with a model sentence that invents a number falls back to the template.
+$facts = [['label' => 'Lost reports filed', 'value' => 18, 'unit' => null]];
+$range = ['from' => '2026-11-01', 'to' => '2026-11-07'];
+check('VAL-1', 'Numbers check: "18 lost reports" is supported by a fact of 18', ask_numbers_supported('There were 18 lost reports.', $facts, $range));
+check('VAL-2', 'Numbers check: "19" is not', !ask_numbers_supported('There were 19 lost reports.', $facts, $range));
+check('VAL-3', 'Numbers check: a computed percentage is not', !ask_numbers_supported('That is 50% more than before.', $facts, $range));
+check('VAL-9', 'Numbers check: a date part on its own ("2026", "7") is not a fact (L-3)',
+    !ask_numbers_supported('There were 2026 lost reports.', $facts, $range) && !ask_numbers_supported('There were 7 lost reports.', $facts, $range));
+check('VAL-10', 'A draft answer that is a list, not an object, is rejected (Info-4)',
+    ai_draft_validate([]) === null && ai_draft_validate(['species' => 'dog']) !== null);
+check('VAL-4', 'Numbers check: the period\'s own dates are allowed', ask_numbers_supported('From 2026-11-01 to 2026-11-07: 18.', $facts, $range));
+
+// ---- REV: fixes from the independent Phase 3 review.
+require_once '/app/api/visual.php';
+check('REV-1', 'Per-day AI assist limit and a visual-match limit exist (M-1)',
+    (RATE_LIMITS['ai_assist_day'] ?? null) === [60, 86400] && isset(RATE_LIMITS['ai_visual']));
+$subject = 'user:unit-' . bin2hex(random_bytes(3));
+$firstRefused = null;
+for ($i = 1; $i <= 61; $i++) {
+    if (rate_limit_hit('ai_assist_day', $subject) !== null && $firstRefused === null) {
+        $firstRefused = $i;
+    }
+}
+check('REV-2', 'The 61st assist call in a day is refused, the first 60 are not (M-1)', $firstRefused === 61,
+    'first refused: ' . var_export($firstRefused, true));
+db()->exec("INSERT INTO ai_requests (feature, mode, provider, model, prompt_version, request_hash, outcome)
+            VALUES ('embed','live','voyage','m','v',REPEAT('1',64),'error'), ('embed','live','voyage','m','v',REPEAT('2',64),'error'),
+                   ('embed','live','voyage','m','v',REPEAT('3',64),'timeout')");
+$scenario('voyage_ok');
+check('REV-3', 'After 3 embedding failures in 15 minutes, no further embedding call is made (M-1)',
+    ai_voyage_embed(['webp-bytes-9']) === [] && $hits() === 0, "hits {$hits()}");
+db()->exec("DELETE FROM ai_requests WHERE feature = 'embed' AND model = 'm'");
+$image = (int) db()->query("SELECT image_id FROM report_images WHERE image_path LIKE 'pet-%' ORDER BY image_id LIMIT 1")->fetchColumn();
+db()->exec("DELETE FROM image_embeddings WHERE image_id = {$image}");
+db()->exec("UPDATE report_images SET is_public = 0, content_sha256 = NULL, phash = NULL WHERE image_id = {$image}");
+$scenario('voyage_ok');
+visual_index([$image], 1);
+$local = (int) db()->query("SELECT COUNT(*) FROM image_embeddings WHERE image_id = {$image} AND model = 'local-colour-layout-v1'")->fetchColumn();
+check('REV-4', 'A private photo is fingerprinted locally but never sent to Voyage (L-1)', $hits() === 0 && $local === 1, "hits {$hits()}, local {$local}");
+db()->exec("UPDATE report_images SET is_public = 1 WHERE image_id = {$image}");
+$scenario('voyage_ok');
+visual_index([$image], 1);
+$ai = (int) db()->query("SELECT COUNT(*) FROM image_embeddings WHERE image_id = {$image} AND model = " . db()->quote(AI_EMBED_MODEL))->fetchColumn();
+$traced = db()->query("SELECT user_id FROM ai_requests WHERE feature = 'embed' ORDER BY ai_request_id DESC LIMIT 1")->fetchColumn();
+check('REV-5', 'A public photo is embedded once, and the call is traced to the account (M-1)', $hits() === 1 && $ai === 1 && (int) $traced === 1,
+    "hits {$hits()}, vectors {$ai}, user {$traced}");
+
+proc_terminate($server);
+
+// ---- VAL: validators.
+$v = ai_photo_validate(['is_animal_photo' => true, 'species' => 'dragon', 'primary_color' => 'brown', 'secondary_color' => 'Plaid',
+    'size' => 'huge', 'coat' => '<b>short</b>', 'markings' => str_repeat('x', 500),
+    'breed_resemblance' => [['name' => 'Aspin', 'mixed_type' => true], ['name' => 'Beagle', 'mixed_type' => false],
+                            ['name' => 'Shih Tzu', 'mixed_type' => false], ['name' => 'Fourth', 'mixed_type' => false]]]);
+check('VAL-5', 'Photo: unknown species and colour dropped, case fixed, size checked',
+    $v['species'] === null && $v['primary_color'] === 'Brown' && $v['secondary_color'] === null && $v['size'] === null, json_encode($v));
+check('VAL-6', 'Photo: markup stripped, length capped, at most three breeds',
+    $v['coat'] === 'short' && mb_strlen($v['markings']) === 200 && count($v['breed_resemblance']) === 3);
+check('VAL-7', 'Photo: an answer without is_animal_photo is rejected', ai_photo_validate(['species' => 'dog']) === null);
+check('VAL-8', 'Ask route: a function and a decline together are cleaned, an empty route rejected',
+    ask_route_validate(['function' => null, 'range' => '30d', 'decline' => null, 'causal' => false]) === null
+    && ask_route_validate(['function' => 'drop_tables', 'range' => '30d', 'decline' => 'out_of_scope', 'causal' => false])['function'] === null);
+
+// ---- VIS: fingerprints.
+require_once '/app/api/visual.php';
+$a = imagecreatetruecolor(200, 150);
+for ($x = 0; $x < 200; $x++) {
+    imageline($a, $x, 0, $x, 149, imagecolorallocate($a, $x, 255 - $x, 120));
+}
+$b = imagescale($a, 400, 300);
+$c = imagecreatetruecolor(200, 150);
+imagefill($c, 0, 0, imagecolorallocate($c, 20, 20, 200));
+imagefilledellipse($c, 60, 75, 80, 80, imagecolorallocate($c, 250, 250, 20));
+check('VIS-1', 'dHash: a resized copy is within 6 bits; a different picture is not',
+    visual_hamming(visual_dhash($a), visual_dhash($b)) <= 6 && visual_hamming(visual_dhash($a), visual_dhash($c)) > 6,
+    visual_hamming(visual_dhash($a), visual_dhash($b)) . ' / ' . visual_hamming(visual_dhash($a), visual_dhash($c)));
+$va = visual_local_vector($a);
+check('VIS-2', 'Local descriptor: a resized copy scores higher than a different picture',
+    ai_cosine($va, visual_local_vector($b)) > 0.98 && ai_cosine($va, visual_local_vector($c)) < ai_cosine($va, visual_local_vector($b)),
+    sprintf('%.3f vs %.3f', ai_cosine($va, visual_local_vector($b)), ai_cosine($va, visual_local_vector($c))));
+check('VIS-3', 'Vectors survive packing to float32 and back', abs(ai_cosine($va, ai_unpack_vector(ai_pack_vector($va))) - 1) < 1e-5);
+
+$failed = count(array_filter($results, fn ($ok) => !$ok));
+echo "\n" . (count($results) - $failed) . '/' . count($results) . " passed\n";
+exit($failed === 0 ? 0 : 1);

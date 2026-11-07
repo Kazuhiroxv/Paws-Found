@@ -73,6 +73,11 @@ both. Every `information_schema` lookup inside them uses `DATABASE()`.
                             simplified boundary per city) for the report form's
                             place suggestions. Table only: load the 2 MB rows from
                             database/reference/ph_city_boundaries.sql separately.
+    016_ai_foundation.sql   V2 Phase 3: ai_requests (what was asked of which model,
+                            outcome, latency; no content), ai_cache (validated
+                            answers by request hash), image_embeddings (one
+                            vector per photo per model), and fingerprint columns
+                            on report_images for the duplicate-photo warning.
 
 **013 is the one migration that removes something.** Every other file here is
 additive. 013 drops a column only after evidence that it held nothing, and it

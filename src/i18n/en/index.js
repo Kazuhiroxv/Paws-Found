@@ -2,6 +2,7 @@
 import * as shared from './common.js'
 import * as misc from './misc.js'
 import * as account from './account.js'
+import * as ai from './ai.js'
 import about from './about.js'
 import analytics from './analytics.js'
 import admin from './admin.js'
@@ -22,4 +23,4 @@ import revision from './revision.js'
 import shell from './shell.js'
 import staff from './staff.js'
 
-export default { ...shared, ...misc, ...account, about, analytics, admin, auth, detail, disclaimer, explore, help, home, labels, matching, nav, print, privacy, publication, reportForm, revision, shell, staff }
+export default { ...shared, ...misc, ...account, ...ai, about, analytics, admin, auth, detail, disclaimer, explore, help, home, labels, matching, nav, print, privacy, publication, reportForm, revision, shell, staff }

@@ -43,6 +43,11 @@ services:
       - 127.0.0.1:8080:80
     volumes:
       - .:/app
+    # AI keys and mode (V2 Phase 3.5): a git-ignored file you create yourself;
+    # see docs/v2/PHASE3.md "Live AI setup". Optional: without it AI_MODE is test.
+    env_file:
+      - path: .env.ai.local
+        required: false
     environment:
       APP_ENV: development
       DB_HOST: devdb

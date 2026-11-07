@@ -9,6 +9,8 @@ import { PageHeader } from '@/components/PageHeader'
 import { StatTile } from '@/components/StatTile'
 import { BreakdownBars } from '@/components/BreakdownBars'
 import { TrendChart } from '@/components/TrendChart'
+import { AskPawsData } from '@/components/AskPawsData'
+import { useAiMode } from '@/hooks/useAiMode'
 import { CAPABILITIES, ROLES } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { analyticsService } from '@/services'
@@ -70,6 +72,7 @@ export function ReportingCenterPage({ user }) {
   const { data, error, isLoading } = useAsync(load)
 
   const workspace = user?.role === ROLES.ADMIN ? 'admin' : 'staff'
+  const aiMode = useAiMode()
 
   return (
     <div className="flex flex-col gap-6" data-reporting-center>
@@ -92,6 +95,8 @@ export function ReportingCenterPage({ user }) {
           })}
         </p>
       </div>
+
+      {aiMode !== 'off' && <AskPawsData />}
 
       <Card className="print:hidden">
         <CardBody className="flex flex-col gap-4">

@@ -124,6 +124,11 @@ L.push('-- audit_logs is ON DELETE SET NULL — the trail deliberately outlives 
 L.push('-- accounts it describes — so reseeding would otherwise leave every')
 L.push('-- previous run\'s sign-ins behind. Resetting the demonstration should')
 L.push('-- produce the same database every time, including an empty log.')
+// V2 Phase 3: AI calls and their cached answers belong to the demo run
+// that made them (ai_requests is ON DELETE SET NULL, like audit_logs).
+// image_embeddings goes with report_images.
+L.push('DELETE FROM ai_cache;')
+L.push('DELETE FROM ai_requests;')
 L.push('DELETE FROM user_activity_logs;')
 L.push('DELETE FROM user_sessions;')
 L.push('DELETE FROM report_drafts;')

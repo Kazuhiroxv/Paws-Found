@@ -193,7 +193,50 @@ defined('RATE_LIMITS') || define('RATE_LIMITS', [
     'report_create' => [10, 3600],
     'report_photos' => [20, 3600],
     'report_edit' => [30, 3600],
+    // V2 Phase 3: each AI call can cost money. Per signed-in account.
+    'ai_assist' => [20, 3600],
+    // ...and per day, so one account cannot use up AI_DAILY_LIVE_CALLS for
+    // everybody (Phase 3 security review M-1).
+    'ai_assist_day' => [60, 86400],
+    'ai_ask' => [30, 3600],
+    // Visual matches and review hints: they decode photos and, in live mode,
+    // may call the embedding provider.
+    'ai_visual' => [60, 3600],
 ]);
+
+// -----------------------------------------------------------------------------
+// AI (V2 Phase 3). Keys come only from the environment (or config.local.php)
+// and stay on the server: never VITE_*, never the bundle, never a log.
+//
+//   AI_MODE  live  hosted models (Claude for text and photos, Voyage for image
+//                  embeddings); needs ANTHROPIC_API_KEY and VOYAGE_API_KEY
+//            test  no network; every AI feature answers from its non-AI path.
+//                  The development default.
+//            off   no AI features at all. The production default until the
+//                  team turns it on.
+// -----------------------------------------------------------------------------
+defined('AI_MODE') || define('AI_MODE', (function (): string {
+    $mode = strtolower((string) getenv('AI_MODE'));
+    if (in_array($mode, ['live', 'test', 'off'], true)) {
+        return $mode;
+    }
+    return APP_ENV === 'production' ? 'off' : 'test';
+})());
+defined('ANTHROPIC_API_KEY') || define('ANTHROPIC_API_KEY', (string) (getenv('ANTHROPIC_API_KEY') ?: ''));
+defined('VOYAGE_API_KEY') || define('VOYAGE_API_KEY', (string) (getenv('VOYAGE_API_KEY') ?: ''));
+// The models, in one place and overridable from the environment, so a
+// provider's renamed or newer model is a setting, not a code change.
+defined('AI_TEXT_MODEL') || define('AI_TEXT_MODEL', (string) (getenv('AI_TEXT_MODEL') ?: 'claude-haiku-5-5'));
+defined('AI_EMBED_MODEL') || define('AI_EMBED_MODEL', (string) (getenv('AI_EMBED_MODEL') ?: 'voyage-multimodal-3.5'));
+defined('AI_TIMEOUT_SECONDS') || define('AI_TIMEOUT_SECONDS', 20);
+// Live calls per UTC day, all features together: a ceiling on a runaway bill.
+defined('AI_DAILY_LIVE_CALLS') || define('AI_DAILY_LIVE_CALLS', (int) (getenv('AI_DAILY_LIVE_CALLS') ?: 500));
+// Test seams: point the adapters at a local stub. Ignored in production.
+defined('AI_CLAUDE_URL_OVERRIDE') || define('AI_CLAUDE_URL_OVERRIDE',
+    APP_ENV === 'production' ? '' : (string) (getenv('AI_CLAUDE_URL_OVERRIDE') ?: ''));
+defined('AI_VOYAGE_URL_OVERRIDE') || define('AI_VOYAGE_URL_OVERRIDE',
+    APP_ENV === 'production' ? '' : (string) (getenv('AI_VOYAGE_URL_OVERRIDE') ?: ''));
+
 
 // The key that turns an address or an IP into the subject_hash stored in
 // auth_rate_limits. The table counts; it does not need to know who.
@@ -333,6 +376,13 @@ function config_problems(): array
     }
     if (DB_PASS === '') {
         $problems[] = 'DB_PASS / MYSQLPASSWORD (missing)';
+    }
+    // AI switched on without its keys: refuse, rather than fail on every call.
+    if (AI_MODE === 'live' && (ANTHROPIC_API_KEY === '' || VOYAGE_API_KEY === '')) {
+        $problems[] = 'ANTHROPIC_API_KEY / VOYAGE_API_KEY (required for AI_MODE=live)';
+    }
+    if (AI_MODE === 'test') {
+        $problems[] = 'AI_MODE (test is for development; use live or off)';
     }
     // Private photographs must be neither in the web root nor in, around or
     // equal to the public uploads folder (which in the Docker image is a

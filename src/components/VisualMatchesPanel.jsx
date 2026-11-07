@@ -1,0 +1,106 @@
+import { useCallback, useState } from 'react'
+import { Eye, ScanSearch } from 'lucide-react'
+import { Button, Card, CardBody, CardHeader, LoadingSkeleton } from '@/components/ui'
+import { MatchPairCard } from '@/components/MatchComparison'
+import { REPORT_TYPES } from '@/constants'
+import { useAsync } from '@/hooks/useAsync'
+import { aiService, petService } from '@/services'
+import { errorText } from '@/i18n/apiErrors'
+import { t } from '@/i18n'
+
+const SIGNAL_KEYS = ['species', 'location', 'breed', 'color', 'size', 'date', 'characteristics']
+
+/**
+ * Possible visual matches (V2 Phase 3C), for the reporter, Pet Coordinators
+ * and administrators on a published report.
+ *
+ * The server keeps V1's gates (opposite type, same species, a date and
+ * distance window) and only then compares photographs. Each candidate shows
+ * two separate numbers, never merged: the visual similarity and V1's
+ * traditional score. "Compare side by side" opens the same comparison card
+ * the match queues use. Similarity is about how the photos look, not who the
+ * animal is: the card says so.
+ *
+ * @param {Object} props
+ * @param {Object} props.report  The report being viewed (frontend shape).
+ */
+export function VisualMatchesPanel({ report }) {
+  const load = useCallback(async () => {
+    const result = await aiService.getVisualMatches(report.id)
+    const reports = await Promise.all(result.candidates.map((c) => petService.getReportById(c.report_id).catch(() => null)))
+    return { ...result, candidates: result.candidates.map((c, i) => ({ ...c, report: reports[i] })).filter((c) => c.report) }
+  }, [report.id])
+  const { data, error, isLoading } = useAsync(load)
+  const [open, setOpen] = useState(null)
+
+  return (
+    <Card data-visual-matches>
+      <CardHeader titleAs="h2" title={
+        <span className="flex items-center gap-2"><ScanSearch size={18} className="text-brand" aria-hidden="true" />{t('visual.title')}</span>
+      } />
+      <CardBody className="flex flex-col gap-3">
+        <p className="text-sm text-fg-muted">{t('visual.intro', { days: data?.gates?.max_day_gap ?? 30, km: data?.gates?.max_km ?? 25 })}</p>
+        {isLoading && <LoadingSkeleton lines={3} />}
+        {error && <p role="alert" className="text-sm text-danger">{t('visual.failed', { message: errorText(error) })}</p>}
+        {data && data.candidates.length === 0 && (
+          <p className="text-sm text-fg">{t(data.reason ? `visual.reason.${data.reason}` : 'visual.none', { checked: data.checked ?? 0 })}</p>
+        )}
+        {data?.candidates.map((c) => {
+          const [lost, found] = report.reportType === REPORT_TYPES.LOST ? [report, c.report] : [c.report, report]
+          const match = {
+            id: `visual-${c.report_id}`,
+            status: 'suggested',
+            score: c.traditional?.score ?? 0,
+            signals: (c.traditional?.signals ?? []).map((s) => ({
+              key: s.key,
+              get label() { return SIGNAL_KEYS.includes(s.key) ? t(`matching.signal.${s.key}`) : s.key },
+              matched: s.matched,
+              detail: s.detail ?? '',
+            })),
+          }
+          return (
+            <div key={c.report_id} className="flex flex-col gap-2 rounded-control border border-border p-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-medium text-fg">{t('visual.candidate', { id: c.report_id, name: c.report.petName || t(`visual.typeName.${c.report.reportType}`) })}</p>
+                <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(open === c.report_id ? null : c.report_id)}
+                  aria-expanded={open === c.report_id}>
+                  <Eye size={14} aria-hidden="true" />
+                  {open === c.report_id ? t('visual.hide') : t('visual.compare')}
+                </Button>
+              </div>
+              <Scores candidate={c} />
+              {open === c.report_id && (
+                <MatchPairCard match={match} lost={lost} found={found} headingAs="h3"
+                  badge={<span className="text-sm font-medium text-brand">{t('visual.badge')}</span>}>
+                  <Scores candidate={c} large />
+                </MatchPairCard>
+              )}
+            </div>
+          )
+        })}
+        {data?.candidates.length > 0 && <p className="text-xs text-fg-muted">{t('visual.notIdentity')}</p>}
+      </CardBody>
+    </Card>
+  )
+}
+
+/** The two numbers, side by side and separate. */
+function Scores({ candidate, large = false }) {
+  return (
+    <dl className={large ? 'grid gap-3 rounded-control bg-surface-alt p-3 sm:grid-cols-2' : 'flex flex-wrap gap-x-6 gap-y-1 text-sm'}>
+      <div>
+        <dt className="text-fg-muted">{t('visual.similarity')}</dt>
+        <dd className={large ? 'text-2xl font-semibold text-fg tabular-nums' : 'font-semibold text-fg tabular-nums'}>
+          {candidate.visual_similarity}%
+          <span className="ml-2 text-xs font-normal text-fg-muted">{t(`visual.basis.${candidate.visual_basis}`)}</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-fg-muted">{t('visual.traditional')}</dt>
+        <dd className={large ? 'text-2xl font-semibold text-fg tabular-nums' : 'font-semibold text-fg tabular-nums'}>
+          {candidate.traditional ? t('visual.outOf', { score: candidate.traditional.score }) : '—'}
+        </dd>
+      </div>
+    </dl>
+  )
+}

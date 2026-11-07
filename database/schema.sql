@@ -55,6 +55,9 @@ CREATE DATABASE IF NOT EXISTS pawsandfound
 USE pawsandfound;
 
 -- Dropped in reverse dependency order so the file can be re-run while we build.
+DROP TABLE IF EXISTS image_embeddings;
+DROP TABLE IF EXISTS ai_cache;
+DROP TABLE IF EXISTS ai_requests;
 DROP TABLE IF EXISTS ph_city_boundaries;
 DROP TABLE IF EXISTS revision_images;
 DROP TABLE IF EXISTS report_revisions;
@@ -424,13 +427,20 @@ CREATE TABLE report_images (
   -- storage outside the web root (0) — a report's photographs stay private
   -- until it is published, and go back if an administrator removes it.
   is_public       BOOLEAN      NOT NULL DEFAULT TRUE,
+  -- Migration 016: fingerprints for the duplicate-photo warning — the exact
+  -- bytes, and a 64-bit difference hash (hex) for near copies.
+  content_sha256  CHAR(64)         NULL,
+  phash           CHAR(16)         NULL,
   uploaded_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   PRIMARY KEY (image_id),
   CONSTRAINT fk_images_report
     FOREIGN KEY (report_id) REFERENCES pet_reports (report_id)
     ON DELETE CASCADE ON UPDATE CASCADE,
-  KEY idx_images_report (report_id)
+  KEY idx_images_report (report_id),
+  -- After idx_images_report, where migration 016 adds it: a dump of either
+  -- database then lists the keys in the same order (migration parity).
+  KEY idx_images_sha (content_sha256)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -985,6 +995,63 @@ CREATE TABLE ph_city_boundaries (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
+-- AI requests, the AI answer cache and image embeddings (migration 016, V2
+-- Phase 3). Suggestions only: nothing here is a fact about a pet.
+-- -----------------------------------------------------------------------------
+CREATE TABLE ai_requests (
+  ai_request_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  feature        VARCHAR(30)  NOT NULL,   -- photo_suggest, draft, ask_route, ask_phrase, embed
+  mode           ENUM('live','test') NOT NULL,
+  provider       VARCHAR(20)  NOT NULL,   -- anthropic, voyage, local
+  model          VARCHAR(60)  NOT NULL,
+  prompt_version VARCHAR(20)  NOT NULL,
+  request_hash   CHAR(64)     NOT NULL,
+  outcome        ENUM('ok','cached','fallback','invalid_output','refused','error','timeout','over_budget') NOT NULL,
+  latency_ms     INT UNSIGNED     NULL,
+  -- What the provider reported using: Claude input/output tokens; Voyage
+  -- total tokens (images count as tokens there). For the cost snapshot.
+  input_units    INT UNSIGNED     NULL,
+  output_units   INT UNSIGNED     NULL,
+  user_id        INT UNSIGNED     NULL,
+  -- What the person did with the suggestion, when the page says so.
+  accepted       ENUM('all','some','none') NULL,
+  created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (ai_request_id),
+  KEY idx_ai_requests_feature (feature, created_at),
+  KEY idx_ai_requests_day (mode, created_at),
+  CONSTRAINT fk_ai_requests_user
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+    ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_cache (
+  request_hash   CHAR(64)     NOT NULL,
+  feature        VARCHAR(30)  NOT NULL,
+  model          VARCHAR(60)  NOT NULL,
+  prompt_version VARCHAR(20)  NOT NULL,
+  response_json  MEDIUMTEXT   NOT NULL,   -- the validated answer only
+  created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (request_hash),
+  KEY idx_ai_cache_age (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE image_embeddings (
+  image_id       INT UNSIGNED      NOT NULL,
+  model          VARCHAR(60)       NOT NULL,
+  dimensions     SMALLINT UNSIGNED NOT NULL,
+  source_sha256  CHAR(64)          NOT NULL,   -- the image the vector was made from
+  vector         VARBINARY(8192)   NOT NULL,   -- float32, little-endian
+  created_at     TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (image_id, model),
+  CONSTRAINT fk_image_embeddings_image
+    FOREIGN KEY (image_id) REFERENCES report_images (image_id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
 -- Infrastructure, not a domain table, and not on the ERD.
 --
 -- A database built from this file already contains everything the migrations
@@ -999,14 +1066,14 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A fresh import of this file already contains everything migrations 001 to
--- 015 do, so it records all fifteen as applied. Otherwise somebody running the
+-- 016 do, so it records all sixteen as applied. Otherwise somebody running the
 -- migrations afterwards would re-apply changes that are already here.
 --
 -- 004 and 005 were missing from this list: the baseline had their schema
 -- changes but claimed only three migrations had run. Harmless until somebody
 -- trusted the list.
 INSERT INTO schema_migrations (version)
-VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015')
+VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015'), ('016')
   ON DUPLICATE KEY UPDATE version = version;
 
 

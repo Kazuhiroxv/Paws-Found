@@ -257,6 +257,8 @@ export async function getPublicConfig() {
   return {
     turnstileEnabled: payload.data?.turnstile_enabled === true,
     turnstileSiteKey: payload.data?.turnstile_site_key ?? null,
+    // 'live', 'test' or 'off' (V2 Phase 3): whether to offer AI help.
+    aiMode: ['live', 'test'].includes(payload.data?.ai_mode) ? payload.data.ai_mode : 'off',
   }
 }
 
