@@ -14,7 +14,10 @@
  * object read. Photos uploaded through the form later will be served by Apache
  * and will not need this — the map only covers the demonstration set.
  */
-const bundledPhotos = import.meta.glob('@/assets/pet-*.{jpg,png}', {
+// JPEG and WebP only (UX pass, 2026-11-08): nine demonstration photos were
+// 2.4-2.9 MB PNGs. Each now has a WebP beside it (about a tenth of the size);
+// the database still names the .png, and assetUrl() serves the WebP for it.
+const bundledPhotos = import.meta.glob('@/assets/pet-*.{jpg,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -69,7 +72,9 @@ export function apiUrl(path) {
 
 export function assetUrl(filename) {
   if (!filename) return null
-  return photoByFilename[filename] ?? `${API_BASE}/uploads/${filename}`
+  return photoByFilename[filename]
+    ?? photoByFilename[filename.replace(/\.png$/i, '.webp')]
+    ?? `${API_BASE}/uploads/${filename}`
 }
 
 /**

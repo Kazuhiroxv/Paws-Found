@@ -21,7 +21,8 @@ const VARIANTS = {
  * reading as a dense admin tool.
  */
 const SIZES = {
-  sm: 'h-9 px-3.5 text-sm gap-1.5',
+  // 44 px tall on touch screens (V2 Phase 4B): a finger needs the room.
+  sm: 'h-9 pointer-coarse:h-11 px-3.5 text-sm gap-1.5',
   md: 'h-11 px-5 text-base gap-2',
   lg: 'h-13 px-7 text-base gap-2.5',
 }

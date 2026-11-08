@@ -110,6 +110,8 @@ STEPS = [
     ('disclaimer', npm('test:disclaimer'), False),
     ('privacy-ack', py('privacy_ack.py'), False),
     ('i18n-ui', npm('test:i18n-ui'), True),
+    # V2 Phase 4A: installable app and honest offline (builds its own preview).
+    ('pwa', npm('test:pwa'), True),
 ]
 
 

@@ -1,5 +1,7 @@
 /** Maghanap: paghahanap at pag-filter sa mga nakalathalang report. */
 export default {
+  mapShowing: 'Ipinapakita ang {shown} sa {total}. Nasa mapa ang lahat.',
+  showMore: 'Ipakita ang {count} pa',
   title: 'Maghanap ng report',
   lead: 'Hanapin ang mga nawawala at natagpuang alaga na iniulat sa buong Pilipinas.',
   province: 'Probinsya: {name}',

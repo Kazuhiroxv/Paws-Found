@@ -17,6 +17,12 @@
 #
 #   deployed at a domain root   ->  RewriteBase /        + VITE_BASE=/
 #   local Apache subfolder      ->  RewriteBase /pawsandfound/
+# The installable-app manifest (V2 Phase 4A): its proper type, which Apache
+# does not know by default.
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /pawsandfound/

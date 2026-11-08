@@ -1,13 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
-  Bird,
   CalendarDays,
-  Cat,
   Check,
   ClipboardList,
   Clock,
-  Dog,
   Flag,
   HandHeart,
   Heart,
@@ -19,7 +16,6 @@ import {
   MapPin,
   Mail,
   PawPrint,
-  Rabbit,
   Star,
   UserRound,
   MessageSquare,
@@ -54,15 +50,18 @@ import { useAiMode } from '@/hooks/useAiMode'
 import { Timeline } from '@/components/Timeline'
 import { FlagReportDialog } from '@/components/FlagReportDialog'
 import { PhotoLightbox } from '@/components/PhotoLightbox'
+import { HistoricalNote } from '@/components/MatchComparison'
 import {
+  MATCH_STATUS_LABELS,
   PET_SEX_LABELS,
   PET_SIZE_LABELS,
   PUBLICATION_STATUSES,
   REPORT_STATUSES,
   REPORT_TYPES,
-  SPECIES,
   colourLabel,
+  isRuledOut,
   speciesLabel,
+  wasWithdrawn,
 } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { NotFoundError, matchService, petService, userService } from '@/services'
@@ -346,7 +345,7 @@ export function PetDetailPage({ role }) {
 
         <div
           className={cn(
-            'relative isolate overflow-hidden rounded-[1.5rem] border px-5 py-6 sm:px-8 sm:py-7',
+            'relative isolate overflow-hidden rounded-[1.5rem] border p-3 sm:p-5',
             isFound ? 'border-found/20 bg-found-soft/60' : 'border-lost/20 bg-lost-soft/60',
           )}
         >
@@ -357,48 +356,49 @@ export function PetDetailPage({ role }) {
             className="-top-6 right-4 hidden lg:block"
           />
 
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex min-w-0 items-start gap-4">
-              <span
-                className={cn(
-                  'flex size-14 shrink-0 items-center justify-center rounded-full',
-                  isFound ? 'bg-found/10 text-found' : 'bg-lost/10 text-lost',
-                )}
-              >
-                <SpeciesMark species={report.species} size={28} />
-              </span>
+          {/* UX pass (2026-11-08): photo-led. The pet's photograph leads the
+              page, beside the facts somebody checks first: what kind of
+              case, which animal, when and where. It used to start below. */}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
+            <PhotoGallery photos={report.photos} petLabel={heading} />
 
-              <div className="flex min-w-0 flex-col gap-2.5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <ReportTypeBadge reportType={report.reportType} />
-                  {isPublished && <StatusBadge status={report.status} />}
-                  <PublicationBadge publication={report.publicationStatus} />
-                </div>
-
-                <h1 className="text-[2.25rem] leading-[1.05] font-semibold tracking-tight text-balance text-fg sm:text-[2.75rem]">
-                  {heading}
-                </h1>
-
-                {(report.breed || report.species) && (
-                  <p className="text-lg text-fg-muted">
-                    {[speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')}
-                  </p>
-                )}
+            <div className="flex min-w-0 flex-col gap-3 px-1 pb-1 lg:px-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ReportTypeBadge reportType={report.reportType} />
+                {isPublished && <StatusBadge status={report.status} />}
+                <PublicationBadge publication={report.publicationStatus} />
               </div>
-            </div>
 
-            <div className="shrink-0 lg:text-right">
-              <p
-                className={cn(
-                  'text-sm font-medium',
-                  isFound ? 'text-found' : 'text-lost',
-                )}
-              >
+              <h1 className="text-[2.25rem] leading-[1.05] font-semibold tracking-tight text-balance text-fg sm:text-[2.75rem]">
+                {heading}
+              </h1>
+
+              {(report.breed || report.species) && (
+                <p className="text-lg text-fg-muted">
+                  {[speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')}
+                </p>
+              )}
+
+              <ul className="flex flex-col gap-1.5 text-fg">
+                <li className="flex items-center gap-2">
+                  <CalendarDays size={17} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+                  <span>
+                    {isFound ? t('detail.foundOn') : t('detail.lastSeen')}{' '}
+                    <strong className="font-semibold">{formatDate(report.incidentDate)}</strong>
+                  </span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <MapPin size={17} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+                  <span>{report.location.city}, {report.location.province}</span>
+                </li>
+              </ul>
+
+              <p className={cn('text-base font-medium', isFound ? 'text-found' : 'text-lost')}>
                 {isFound
                   ? t('detail.helpFound', { name: report.petName ?? t('detail.thisPet') })
                   : t('detail.helpLost', { name: report.petName ?? t('detail.them') })}
               </p>
-              <p className="mt-1 text-sm text-fg-muted">
+              <p className="text-sm text-fg-muted">
                 {t('detail.lastUpdated', { date: formatDate(report.updatedAt) })}
               </p>
             </div>
@@ -406,9 +406,84 @@ export function PetDetailPage({ role }) {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-8">
-          <PhotoGallery photos={report.photos} petLabel={heading} />
+      {/* UX pass: what somebody can DO on this page (decide, revise, mark
+          returned, report a sighting) comes first in the page's order, so on a
+          phone it follows the header instead of sitting eight screens down.
+          On a wide screen the grid puts it at the top of the right column. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+        <div className="flex flex-col gap-4 empty:hidden lg:col-start-2 lg:row-start-1" data-detail-actions>
+          {/* The page's one primary action, at the top where a primary action
+              belongs.
+
+              It used to have none. Somebody arriving here because they think
+              they have seen this animal found a summary, a description and a
+              Share button, and nothing that said what to do next — the whole
+              point of the page had no affordance.
+
+              What it offers is the thing the system actually does. There is no
+              messaging feature, so there is no "Contact reporter" button to
+              give: filing the opposite kind of report is what puts these two
+              cases in front of the matching algorithm and a coordinator. That
+              is the real path, so it is the one on the button. */}
+          <PublicationPanel
+            report={report}
+            viewer={currentUser}
+            // Keyed to the report, so it never follows somebody to another one.
+            notice={publicationNotice?.reportId === report.id ? publicationNotice.message : null}
+            onChanged={(message) => {
+              setPublicationNotice({ reportId: report.id, message })
+              reload()
+            }}
+          />
+
+          {/* Changes to a published report waiting for a Pet Coordinator (V2
+              Phase 1). Only the reporter, coordinators and administrators are
+              sent a revision, so for anybody else this renders nothing. */}
+          <RevisionPanel
+            report={report}
+            viewer={currentUser}
+            notice={revisionNotice?.reportId === report.id ? revisionNotice.message : null}
+            onChanged={(message) => {
+              setRevisionNotice({ reportId: report.id, message })
+              reload()
+            }}
+          />
+
+          {isPublished && !isOwner && report.status !== REPORT_STATUSES.CLOSED && (
+            <NextStepCard report={report} />
+          )}
+
+          {/* V2 Phase 3. Review hints for a coordinator deciding on a new
+              report; possible visual matches for the reporter, coordinators
+              and administrators once it is published. The server checks
+              who may see them; these conditions only avoid empty cards. */}
+          {aiMode !== 'off' && currentUser?.role === 'staff' && report.publicationStatus === 'pending_review' && (
+            <TriagePanel report={report} />
+          )}
+          {isPublished && isOwner && report.status !== REPORT_STATUSES.CLOSED && (
+            <Card>
+              <CardHeader titleAs="h2" title={t('detail.yourReport')} />
+              <CardBody className="flex flex-col gap-2">
+                {report.status !== REPORT_STATUSES.RETURNED && (
+                  <Button onClick={() => openFinish('returned')} fullWidth>
+                    <Check size={16} aria-hidden="true" />
+                    {isFound ? t('detail.markReturnedOwner') : t('detail.markReturned')}
+                  </Button>
+                )}
+                <Button variant="secondary" fullWidth onClick={() => openFinish('closed')}>
+                  {t('detail.closeThis')}
+                </Button>
+                <p className="text-sm text-fg-muted">
+                  {t('detail.closeNote')}{' '}
+                  {t('detail.editOnMyReports')}
+                </p>
+              </CardBody>
+            </Card>
+          )}
+
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
 
           <section className="flex flex-col gap-3">
             <h2 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-fg">
@@ -471,6 +546,13 @@ export function PetDetailPage({ role }) {
           </section>
 
           <PossibleMatches report={report} matches={matches} counterparts={counterparts} />
+
+          {/* Visual matches beside the possible matches: one place for "who
+              might this be" instead of three headings across the page. */}
+          {aiMode !== 'off' && isPublished && (isOwner || ['staff', 'admin'].includes(currentUser?.role)) && (
+            <VisualMatchesPanel report={report} />
+          )}
+
 
           <section className="flex flex-col gap-4">
             <h2 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-fg">
@@ -545,63 +627,10 @@ export function PetDetailPage({ role }) {
           </Card>
         </div>
 
-        {/* The rail sticks, but the owner's view carries a third card and can
-            grow taller than a laptop viewport — without the height cap the
-            bottom card would sit permanently below the fold with no way to
-            scroll to it. */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
-          {/* The page's one primary action, at the top where a primary action
-              belongs.
-
-              It used to have none. Somebody arriving here because they think
-              they have seen this animal found a summary, a description and a
-              Share button, and nothing that said what to do next — the whole
-              point of the page had no affordance.
-
-              What it offers is the thing the system actually does. There is no
-              messaging feature, so there is no "Contact reporter" button to
-              give: filing the opposite kind of report is what puts these two
-              cases in front of the matching algorithm and a coordinator. That
-              is the real path, so it is the one on the button. */}
-          <PublicationPanel
-            report={report}
-            viewer={currentUser}
-            // Keyed to the report, so it never follows somebody to another one.
-            notice={publicationNotice?.reportId === report.id ? publicationNotice.message : null}
-            onChanged={(message) => {
-              setPublicationNotice({ reportId: report.id, message })
-              reload()
-            }}
-          />
-
-          {/* Changes to a published report waiting for a Pet Coordinator (V2
-              Phase 1). Only the reporter, coordinators and administrators are
-              sent a revision, so for anybody else this renders nothing. */}
-          <RevisionPanel
-            report={report}
-            viewer={currentUser}
-            notice={revisionNotice?.reportId === report.id ? revisionNotice.message : null}
-            onChanged={(message) => {
-              setRevisionNotice({ reportId: report.id, message })
-              reload()
-            }}
-          />
-
-          {isPublished && !isOwner && report.status !== REPORT_STATUSES.CLOSED && (
-            <NextStepCard report={report} />
-          )}
-
-          {/* V2 Phase 3. Review hints for a coordinator deciding on a new
-              report; possible visual matches for the reporter, coordinators
-              and administrators once it is published. The server checks
-              who may see them; these conditions only avoid empty cards. */}
-          {aiMode !== 'off' && currentUser?.role === 'staff' && report.publicationStatus === 'pending_review' && (
-            <TriagePanel report={report} />
-          )}
-          {aiMode !== 'off' && isPublished && (isOwner || ['staff', 'admin'].includes(currentUser?.role)) && (
-            <VisualMatchesPanel report={report} />
-          )}
-
+        {/* Supporting facts and sharing, beside the report on a wide screen
+            and after it on a phone. Sticky with a height cap so its last card
+            never sits out of reach below the fold. */}
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
           {/* The summary is the quieter surface beside the report: tinted, so
               the photographs and the description stay the white ones. */}
           <Card tone="layer">
@@ -680,27 +709,6 @@ export function PetDetailPage({ role }) {
               </div>
             </CardBody>
           </Card>
-
-          {isPublished && isOwner && report.status !== REPORT_STATUSES.CLOSED && (
-            <Card>
-              <CardHeader titleAs="h2" title={t('detail.yourReport')} />
-              <CardBody className="flex flex-col gap-2">
-                {report.status !== REPORT_STATUSES.RETURNED && (
-                  <Button onClick={() => openFinish('returned')} fullWidth>
-                    <Check size={16} aria-hidden="true" />
-                    {isFound ? t('detail.markReturnedOwner') : t('detail.markReturned')}
-                  </Button>
-                )}
-                <Button variant="secondary" fullWidth onClick={() => openFinish('closed')}>
-                  {t('detail.closeThis')}
-                </Button>
-                <p className="text-sm text-fg-muted">
-                  {t('detail.closeNote')}{' '}
-                  {t('detail.editOnMyReports')}
-                </p>
-              </CardBody>
-            </Card>
-          )}
 
           {isPublished && (
           <Card>
@@ -917,27 +925,69 @@ function PossibleMatches({ report, matches, counterparts }) {
         <HandoverNotice className="mt-2" />
       </div>
 
-      <ul className="flex flex-col gap-4">
-        {matches.map((match, index) => {
-          const counterpart = counterparts[index]
-          const isLost = report.reportType === REPORT_TYPES.LOST
-
-          return (
-            <li key={match.id}>
-              <MatchCard
-                match={match}
-                lostReport={isLost ? report : counterpart}
-                foundReport={isLost ? counterpart : report}
-              />
-            </li>
-          )
-        })}
+      {/* UX pass: one row per pairing, the full side-by-side card on demand.
+          The card itself ran two phone screens per match on this page. */}
+      <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-panel shadow-card">
+        {matches.map((match, index) => (
+          <PossibleMatchRow key={match.id} report={report} match={match} counterpart={counterparts[index]} />
+        ))}
       </ul>
 
       {report.status === REPORT_STATUSES.RETURNED && (
         <p className="text-sm text-success">{t('detail.reunited')}</p>
       )}
     </section>
+  )
+}
+
+/** A pairing in one line: the other pet, the score, where it stands; the comparison opens in place. */
+function PossibleMatchRow({ report, match, counterpart }) {
+  const [open, setOpen] = useState(false)
+  const isLost = report.reportType === REPORT_TYPES.LOST
+  const photo = counterpart?.photos?.find((item) => item.isPrimary) ?? counterpart?.photos?.[0]
+  // The same words the full card uses: a withdrawn pairing says so, and a
+  // ruled-out one is marked as history (ui_regressions WITHDRAWN-2, HISTORY-3).
+  const isHistory = !match.isSuggestion && isRuledOut(match.status)
+  const statusLabel = wasWithdrawn(match.status, isLost ? report : counterpart, isLost ? counterpart : report)
+    ? t('matching.withdrawn')
+    : MATCH_STATUS_LABELS[match.status]
+  const name = counterpart?.petName
+    || [t(`labels.reportType.${counterpart?.reportType ?? 'found'}`), speciesLabel(counterpart?.species)].filter(Boolean).join(' · ')
+
+  return (
+    <li className="flex flex-col gap-3 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <img
+          src={photo?.url ?? photoPlaceholder}
+          alt=""
+          className="size-16 shrink-0 rounded-control object-cover sm:size-20"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {isHistory && <span className="text-xs font-medium text-fg-muted">{t('matching.earlierPairing')}</span>}
+          <Link to={`/pet/${counterpart?.id}`} className="truncate font-semibold text-fg hover:text-brand hover:underline">
+            {name}
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold text-fg tabular-nums">{match.score}%</span>
+            <span className="text-fg-muted">{isHistory ? t('matching.compatibilityWhenPaired') : t('matching.compatibility')}</span>
+            {statusLabel && (
+              <span className="rounded-pill bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-fg">{statusLabel}</span>
+            )}
+          </div>
+        </div>
+        <Button type="button" size="sm" variant="secondary" className="w-full sm:w-auto" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
+          {open ? t('visual.hide') : t('visual.compare')}
+        </Button>
+      </div>
+      {isHistory && !open && <HistoricalNote />}
+      {open && counterpart && (
+        <MatchCard
+          match={match}
+          lostReport={isLost ? report : counterpart}
+          foundReport={isLost ? counterpart : report}
+        />
+      )}
+    </li>
   )
 }
 
@@ -963,19 +1013,6 @@ function collarLabel(value) {
   if (value === true || value === 'yes') return t('common.yes')
   if (value === false || value === 'no') return t('common.no')
   return t('common.notSure')
-}
-
-/** Lucide has one icon per species we support; anything else gets a paw. */
-const SPECIES_ICONS = {
-  [SPECIES.DOG]: Dog,
-  [SPECIES.CAT]: Cat,
-  [SPECIES.BIRD]: Bird,
-  [SPECIES.RABBIT]: Rabbit,
-}
-
-function SpeciesMark({ species, size = 20 }) {
-  const Icon = SPECIES_ICONS[species] ?? PawPrint
-  return <Icon size={size} aria-hidden="true" />
 }
 
 /**

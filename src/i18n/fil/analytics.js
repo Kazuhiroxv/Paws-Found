@@ -71,7 +71,7 @@ export default {
     revision_withdrawn: 'Binawing pagbabago',
   },
   checks: {
-    no_photo: 'Walang litrato',
+    no_photo: 'Walang larawan',
     no_pin: 'Walang pin sa mapa',
     no_coded_place: 'Lugar na wala sa opisyal na listahan',
     no_time: 'Walang oras',

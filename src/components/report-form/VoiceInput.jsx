@@ -79,7 +79,7 @@ export function VoiceInput({ onText }) {
         <label className="flex items-center gap-1.5 text-sm text-fg-muted">
           {t('aiAssist.voice.language')}
           <select
-            className="rounded-control border border-border bg-panel px-2 py-1 text-sm text-fg"
+            className="rounded-control border border-border bg-panel px-2 py-1 text-sm text-fg pointer-coarse:min-h-11"
             value={lang}
             disabled={listening}
             onChange={(event) => setLang(event.target.value)}

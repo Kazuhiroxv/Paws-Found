@@ -175,7 +175,7 @@ try {
     // Reports & Analytics is every level's since V2 Phase 2 (its Security
     // section is not: that needs view_security_logs).
     check('MOD-UI-1', 'Navigation: Overview, Reports, Moderation, Reports & Analytics — nothing else',
-      JSON.stringify(links) === JSON.stringify(['Overview', 'Reports', 'Moderation', 'Reports & Analytics']), links.join(', '))
+      JSON.stringify(links) === JSON.stringify(['Overview', 'All reports', 'Moderation', 'Analytics']), links.join(', '))
     const overview = await text(page)
     // The figures' own labels — the page's subtitle also says "Accounts".
     const tiles = await page.evaluate(() =>
@@ -261,7 +261,7 @@ try {
     await open(page, '/admin')
     const links = await navLinks(page)
     check('SUP-UI-1', 'Navigation has every section, Logs included',
-      ['Users', 'Reports', 'Pet Categories', 'Moderation', 'Logs'].every((l) => links.includes(l)), links.join(', '))
+      ['Users', 'All reports', 'Pet Categories', 'Moderation', 'Logs'].every((l) => links.includes(l)), links.join(', '))
     check('SUP-UI-2', 'The rail says "Super Administrator"', (await text(page)).includes('Super Administrator'))
     await open(page, '/admin/logs')
     check('SUP-UI-3', 'Logs open and list activity', !(await text(page)).includes(DENIED)

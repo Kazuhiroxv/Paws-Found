@@ -13,8 +13,8 @@ export default {
   empty: '(walang laman)',
   yes: 'Oo',
   no: 'Hindi',
-  newPhotos: { one: '{count} bagong litrato, hindi publiko hangga’t hindi aprubado', other: '{count} bagong litrato, hindi publiko hangga’t hindi aprubado' },
-  newPhotoAlt: 'Bagong litratong naghihintay ng pagsusuri',
+  newPhotos: { one: '{count} bagong larawan, hindi publiko hangga’t hindi aprubado', other: '{count} bagong larawan, hindi publiko hangga’t hindi aprubado' },
+  newPhotoAlt: 'Bagong larawang naghihintay ng pagsusuri',
   blocked: {
     match_open:
       'May bukas na posibleng tugma ang report na ito. Lutasin muna ang tugma: inilalarawan ng paghahambing nito ang aprubadong bersyon, at magiging mali ito kapag inaprubahan ang mga pagbabago.',
@@ -42,7 +42,7 @@ export default {
     lng: 'Pin sa mapa (longitude)',
     allow_platform_contact: 'Mensahe sa Paws&Found',
     show_email: 'Email na ipinapakita sa report',
-    photo_alt: 'Paglalarawan ng litrato',
+    photo_alt: 'Paglalarawan ng larawan',
   },
   values: {
     male: 'Lalaki',
@@ -75,9 +75,9 @@ export default {
   saved: 'Nai-save. Sinusuri muna ng Pet Coordinator ang mga pagbabago sa nakapublikong report; mananatiling publiko ang aprubadong bersyon hanggang doon.',
   noteReject: 'Isulat kung bakit hindi aprubado ang mga pagbabago. Sasabihin ito sa nag-report.',
   rejectTitle: 'Huwag aprubahan ang mga pagbabagong ito?',
-  rejectBody: 'Mananatili ang report gaya ng pagkakaapruba nito, at buburahin ang mga bagong litrato. Sasabihin sa nag-report ang dahilan.',
+  rejectBody: 'Mananatili ang report gaya ng pagkakaapruba nito, at buburahin ang mga bagong larawan. Sasabihin sa nag-report ang dahilan.',
   rejectConfirm: 'Hindi aprubado',
   withdrawTitle: 'Bawiin ang iyong mga pagbabago?',
-  withdrawBody: 'Mananatili ang report gaya ng pagkakaapruba nito, at buburahin ang mga bagong litratong idinagdag mo.',
+  withdrawBody: 'Mananatili ang report gaya ng pagkakaapruba nito, at buburahin ang mga bagong larawang idinagdag mo.',
   withdrawConfirm: 'Bawiin ang mga pagbabago',
 }

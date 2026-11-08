@@ -1,5 +1,7 @@
 /** Explore: searching and filtering the published reports. */
 export default {
+  mapShowing: 'Showing {shown} of {total}. Every one is on the map.',
+  showMore: 'Show {count} more',
   title: 'Explore reports',
   lead: 'Search lost and found pets reported across the Philippines.',
   province: 'Province: {name}',

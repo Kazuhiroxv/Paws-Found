@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, Sparkles, TriangleAlert } from 'lucide-react'
+import { Camera, ChevronDown, ImagePlus, Sparkles, TriangleAlert } from 'lucide-react'
 import { Button, Checkbox, Textarea } from '@/components/ui'
 import { PET_SIZE_LABELS, colourLabel, speciesLabel } from '@/constants'
 import { aiService } from '@/services'
@@ -40,6 +40,9 @@ export function AiAssistPanel({ values, onChange, mode }) {
   const [result, setResult] = useState(null)      // merged suggestions and notes
   const [chosen, setChosen] = useState({})
   const [addPhoto, setAddPhoto] = useState(true)
+  // Closed until asked for (UX pass): one row instead of a panel that pushed
+  // the first field two screens down on a phone.
+  const [open, setOpen] = useState(false)
   const inputRef = useRef(null)
 
   const choosePhoto = (event) => {
@@ -101,12 +104,29 @@ export function AiAssistPanel({ values, onChange, mode }) {
   const offered = result ? FIELDS.filter((field) => result.suggestions[field]) : []
 
   return (
-    <section aria-labelledby="ai-assist-title" className="flex flex-col gap-4 rounded-card border border-brand/30 bg-brand-soft/40 p-4">
+    <section aria-labelledby="ai-assist-title" className="flex flex-col gap-4 rounded-card border border-brand/30 bg-brand-soft/40 p-3 sm:p-4">
+      <h2 id="ai-assist-title" className="text-base font-semibold text-fg">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="ai-assist-body"
+          onClick={() => setOpen((value) => !value)}
+          className="flex min-h-11 w-full items-center gap-3 rounded-control text-left"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-panel text-brand shadow-card">
+            <Sparkles size={18} aria-hidden="true" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span>{t('aiAssist.title')}</span>
+            {!open && <span className="hidden text-sm font-normal text-fg-muted sm:block">{t('aiAssist.collapsedHint')}</span>}
+          </span>
+          <ChevronDown size={18} aria-hidden="true" className={`ml-auto shrink-0 text-fg-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+      </h2>
+
+      {open && (
+      <div id="ai-assist-body" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="ai-assist-title" className="flex items-center gap-2 text-base font-semibold text-fg">
-          <Sparkles size={18} className="text-brand" aria-hidden="true" />
-          {t('aiAssist.title')}
-        </h2>
         <p className="text-sm text-fg-muted">{t('aiAssist.intro')}</p>
         <p className="text-xs text-fg-muted">{t(mode === 'live' ? 'aiAssist.privacyLive' : 'aiAssist.privacyTest')}</p>
       </div>
@@ -122,7 +142,15 @@ export function AiAssistPanel({ values, onChange, mode }) {
           )}
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
             id="ai-assist-photo" onChange={choosePhoto} />
-          <label htmlFor="ai-assist-photo" className="cursor-pointer text-sm font-medium text-brand underline">
+          {/* V2 Phase 4B: the camera, on touch screens only (see PhotosStep). */}
+          <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label={t('aiAssist.takePhoto')}
+            id="ai-assist-camera" onChange={choosePhoto} />
+          <label htmlFor="ai-assist-camera"
+            className="hidden min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-brand underline pointer-coarse:inline-flex">
+            <Camera size={16} aria-hidden="true" />
+            {t('aiAssist.takePhoto')}
+          </label>
+          <label htmlFor="ai-assist-photo" className="inline-flex cursor-pointer items-center text-sm font-medium text-brand underline pointer-coarse:min-h-11">
             {photo ? t('aiAssist.changePhoto') : t('aiAssist.choosePhoto')}
           </label>
         </div>
@@ -193,6 +221,8 @@ export function AiAssistPanel({ values, onChange, mode }) {
             <Button type="button" size="sm" variant="ghost" onClick={() => finish('none')}>{t('aiAssist.ignore')}</Button>
           </div>
         </div>
+      )}
+      </div>
       )}
     </section>
   )

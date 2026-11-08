@@ -1,6 +1,6 @@
 # V2 Phase 3: AI-assisted reporting, visual matching, voice and Ask Paws Data
 
-Branch `v2/phase-0-baseline`. Phases 0–2 committed as `2ad50d3`; Phase 3 is not committed.
+Branch `v2/phase-0-baseline`. Phases 0–2 committed as `2ad50d3`; Phase 3 as `e5c3c08` (not pushed).
 Rule throughout: **AI suggests; people decide.** No AI output publishes, rejects, closes,
 confirms identity, writes report data by itself, writes SQL or invents a number.
 

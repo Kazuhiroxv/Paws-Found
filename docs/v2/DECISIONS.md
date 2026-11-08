@@ -31,6 +31,8 @@ Full analysis: *Paws&Found 2.0 Requirements Analysis* (private doc, linked from
 | Phase 1 (hardening) | Authorized 6 Nov 2026: baseline hardening, workflow integrity, upload privacy and security controls. Local code changes only; no push, deploy, Railway or production change; no commit without Kyle's separate approval. **PASS** 7 Nov 2026 (`PHASE1.md` K) |
 | Phase 2 (reporting, analytics, location) | **PASS** 7 Nov 2026 (`PHASE2.md` H). Kyle authorized one commit of the verified baseline through Phase 2 and the start of Phase 3; still no push, merge, deploy or Railway |
 | Phase 3 (AI assistance, visual matching, Ask Paws Data) | **PASS** 8 Nov 2026 (`PHASE3.md` L): independent review had no High; its one Medium and the Lows were fixed. Kyle authorized the Phase 3 commit and a narrow Phase 3.5 live-provider pass; stop before Phase 4 |
+| Phase 3.5 (live providers) | **DEFERRED-PENDING-FREE-ACCESS** 8 Nov 2026: no-payment rule (no credits, card, paid AI or Railway until near the presentation); live validation moves to the Pre-Release Gate (`PHASE35.md`) |
+| Phase 4 (PWA, mobile, cohesion, a11y, i18n, demo) | **PASS — ready for Pre-Release** 8 Nov 2026 (`PHASE4.md` K); not committed until Kyle authorizes |
 | Pre-Release Gate | Activate Railway, deploy V2, verify public hosting (HTTPS, methods, sessions, uploads, private images, outbound HTTPS) roughly 2–3 weeks before the presentation |
 
 ## Rules every AI feature must keep

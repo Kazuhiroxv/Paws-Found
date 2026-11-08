@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { Children, useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   Activity, BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, Download, FileWarning, Heart, Hourglass, Printer,
@@ -208,8 +208,11 @@ function Metric({ icon, label, metric, suffix = '', emphasis = false }) {
   )
 }
 
+/** Rows without a lone tile: three across for 3 or 6 tiles, four across otherwise (V2 Phase 4E). */
 function Tiles({ children }) {
-  return <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{children}</div>
+  const count = Children.toArray(children).filter(Boolean).length
+  const columns = count % 3 === 0 && count % 4 !== 0 ? 'md:grid-cols-3' : 'md:grid-cols-4'
+  return <div className={`grid grid-cols-2 gap-3 ${columns}`}>{children}</div>
 }
 
 function Panel({ title, children }) {
@@ -402,7 +405,8 @@ function Definitions({ definitions }) {
         {entries.map(([key, text]) => (
           <div key={key}>
             <dt className="font-medium text-fg">{t(`analytics.m.${key}`)}</dt>
-            <dd className="text-fg-muted">{text}</dd>
+            {/* Written by the server in English (Filipino definitions: manual-review item). */}
+            <dd lang="en" className="text-fg-muted">{text}</dd>
           </div>
         ))}
       </dl>

@@ -1,4 +1,4 @@
-import { HandHeart, Lock, ShieldCheck } from 'lucide-react'
+import { Lock, ShieldCheck } from 'lucide-react'
 import { Container } from '@/components/ui'
 import { NewReportForm } from '@/components/report-form/ReportForm'
 import { ReportGuidance } from '@/components/report-form/ReportGuidance'
@@ -8,7 +8,7 @@ import { t } from '@/i18n'
 
 export function ReportFoundPage() {
   return (
-    <div className="found-ground relative isolate -my-8 overflow-hidden py-8">
+    <div className="found-ground relative isolate -my-8 overflow-clip py-4 sm:py-8">
       {/* IMG-021 behind the page introduction, fading out before the
           form begins. The wizard is a long task and the reference gives
           it a place to start rather than a bare heading; below the fade
@@ -31,27 +31,19 @@ export function ReportFoundPage() {
 
       {/* The wizard owns its own two-column layout, so the step indicator can
           run the full width above the fields and the guidance. */}
-      <Container width="page" className="flex flex-col gap-8">
+      <Container width="page" className="flex flex-col gap-4 sm:gap-6">
         <title>{`${t('nav.reportFound')} · Paws&Found`}</title>
 
         {/* On its own surface rather than straight on the artwork — see the
             note on ReportLostPage. */}
-        <div className="flex max-w-3xl flex-col gap-3 rounded-card border border-border border-l-4 border-l-brand bg-panel/95 p-5 shadow-raised backdrop-blur-sm sm:p-7">
-          <p className="inline-flex w-fit items-center gap-2 rounded-pill bg-found-soft px-3 py-1 text-sm font-semibold text-found">
-            <HandHeart size={15} aria-hidden="true" />
-            {t('reportPage.foundBadge')}
-          </p>
-
-          <h1 className="text-3xl font-semibold tracking-tight text-balance text-fg sm:text-4xl">
+        <div className="flex max-w-3xl flex-col gap-1.5 rounded-card border border-border border-l-4 border-l-brand bg-panel/95 px-5 py-4 shadow-raised backdrop-blur-sm sm:px-6">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance text-fg sm:text-3xl">
             {t('reportPage.foundTitleBefore')} <span className="text-found">{t('reportPage.foundWord')}</span>{' '}
             {t('reportPage.titleAfter')}
           </h1>
-          <p className="text-lg text-fg">{t('reportPage.foundLead')}</p>
-          <p className="max-w-prose text-fg">
-            {t('reportPage.foundBody')}
-          </p>
+          <p className="text-fg">{t('reportPage.foundLead')}</p>
 
-          <ul className="mt-1 flex flex-col gap-1.5 text-sm">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <li className="flex items-center gap-2 font-medium text-found">
               <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
               {t('reportPage.foundSafe')}

@@ -1,6 +1,7 @@
 /** The frame around every page: navigation, footer, notices, the language control. */
 export default {
   loading: 'Loading Paws&Found…',
+  offline: "You're offline. Reconnect to submit or refresh live report data.",
   skipLink: 'Skip to main content',
   language: {
     // Both languages in the name, so a person who does not read the one
@@ -19,6 +20,7 @@ export default {
       'Signed in on this device. For security, any previous session for this account is no longer valid.',
   },
   navbar: {
+    more: 'More',
     brand: 'Paws&Found',
     account: 'Account',
     accountMenu: ', account menu',

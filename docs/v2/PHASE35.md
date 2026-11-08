@@ -4,14 +4,33 @@ A small pass: prove the Phase 3 design against the real providers and set up hon
 evaluation. No new features, no architecture change. Labels: **measured** = run here;
 **stub** = against the local stand-in; **pending** = needs something that does not exist yet.
 
+## Status: DEFERRED-PENDING-FREE-ACCESS (8 November 2026)
+
+**Project rule (Kyle): no payment for now.** No credits, no card, no paid AI usage, no Railway
+until close to the presentation window (late December 2026 or January 2027).
+
+Free-access check, 8 November 2026:
+- **Anthropic:** only third-party pages describe a small one-time starter credit for new
+  Console accounts, with phone verification and no card. I could not confirm this on an
+  official Anthropic page.
+- **Voyage AI:** its official rate-limit page says usage Tier 1 "requires you add a payment
+  method", and does not state the limits without one.
+
+So: **live provider validation is deferred until the Pre-Release Gate, under the project's
+no-payment constraint.** This is not a Phase 3 failure; Phase 3 stays PASS (`e5c3c08`).
+
+If Kyle signs up and the console shows usable free access with no card and no purchase, the
+steps below still apply. Otherwise nothing is added.
+
 ## Live AI setup (Kyle, on this machine only)
 
 Never paste a key into a chat, a document, a screenshot or a commit.
 
 1. **Get the keys:**
-   - Anthropic: console.anthropic.com → Settings → API keys → Create key. Add a small credit
-     balance; a demo uses cents.
-   - Voyage AI: dashboard.voyageai.com → API keys → Create. The free tier covers this phase.
+   - Anthropic: console.anthropic.com → Settings → API keys → Create key. Only if usable
+     free access shows without a card or purchase (no-payment rule); otherwise stop here
+     until Pre-Release.
+   - Voyage AI: dashboard.voyageai.com → API keys → Create. Same condition: no payment method.
 2. **Create `C:\Projects\paws-and-found\.env.ai.local`.** It is git-ignored by `.env.*`; check
    with `git check-ignore .env.ai.local`. Put exactly these lines in it:
 
@@ -42,8 +61,16 @@ Kyle's.
 
 ## A. Phase 3 closure
 
-See `PHASE3.md` §L for the gate, the private-photo fix (P3-FINAL-01), the independent review
-(P3-FINAL-02) and the commit.
+**PASS**, committed as `e5c3c08` (50 files; not pushed, merged or deployed). Details in
+`PHASE3.md` §J and §L:
+- **Gate:** 36/39. The failures were fixed (index order, an updated expectation) or shown
+  intermittent, and the affected steps were rerun green.
+- **P3-FINAL-01:** the duplicate check never reads another account's private photos (DUP-1 to
+  DUP-6).
+- **P3-FINAL-02 (independent review):** no High. The Medium (one account could exhaust the
+  shared live-call allowance) and five Lows were fixed with tests.
+- **Left out of the commit:** the stray mail-capture folder, the V1 PDF, and `api/mail.php`. The
+  last is a fix made by the separate clean-up session, which is for that task to commit.
 
 ## B. Claude live provider
 
@@ -125,8 +152,28 @@ estimate, not a bill.
 
 ## H. Open risks
 
-To be completed at the stop gate.
+1. **No live evidence yet.** The Claude and Voyage adapters are stub-tested only. The
+   `anthropic-version` header, the model names, image acceptance, Voyage's actual dimensions
+   and real latency and cost are unconfirmed until `ai_live_check.py` runs.
+2. **Quality is unmeasured.** The photo set and the Taglish held-out set do not exist; the smoke
+   sets are not evidence.
+3. **The non-AI visual descriptor discriminates weakly** (86–97% for different dogs). Visual
+   matching is only as good as the live embeddings, which are unmeasured.
+4. **The numbers check** still lets number words, units and trend words through. The facts
+   table is always shown.
+5. **Two intermittent gate checks** (publication NT-2, audit ED-09) read the database twice;
+   worth hardening.
+6. **Voice depends on the browser's speech service.** Chrome sends the audio to Google; quality
+   for Taglish is unmeasured.
 
 ## I. Decision
 
-To be completed at the stop gate.
+**CONDITIONAL PASS.** The architecture needs no correction, and it degrades gracefully without
+AI (G). Missing evidence, all waiting on Kyle's keys or teammates' data:
+1. `scripts/ai_live_check.py` run once in live mode, filling B, C, the live half of D, and F.
+2. The Taglish held-out set (25–50 teammate-written sentences), scored in test and live mode.
+3. The consented photo set (about 150 photos, 30+ animals, with a holdout) for the image and
+   visual-recall targets. Not required before Phase 4, but required before any quality claim.
+
+Phase 4 should not start until at least item 1 is in and Kyle and Elara have reviewed this
+report.

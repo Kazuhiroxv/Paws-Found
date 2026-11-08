@@ -1,0 +1,22 @@
+{
+  "name": "Paws&Found",
+  "short_name": "Paws&Found",
+  "description": "Report lost and found pets, see possible matches, and reunite them with their families.",
+  "lang": "en-PH",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#157a78",
+  "background_color": "#fbf9f6",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Report a lost pet", "short_name": "Lost pet", "url": "./report/lost", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Report a found pet", "short_name": "Found pet", "url": "./report/found", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

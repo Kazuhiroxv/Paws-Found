@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { Eye, ScanSearch } from 'lucide-react'
 import { Button, Card, CardBody, CardHeader, LoadingSkeleton } from '@/components/ui'
 import { MatchPairCard } from '@/components/MatchComparison'
-import { REPORT_TYPES } from '@/constants'
+import { REPORT_TYPES, speciesLabel } from '@/constants'
+import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
 import { useAsync } from '@/hooks/useAsync'
 import { aiService, petService } from '@/services'
 import { errorText } from '@/i18n/apiErrors'
@@ -60,9 +61,23 @@ export function VisualMatchesPanel({ report }) {
           }
           return (
             <div key={c.report_id} className="flex flex-col gap-2 rounded-control border border-border p-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm font-medium text-fg">{t('visual.candidate', { id: c.report_id, name: c.report.petName || t(`visual.typeName.${c.report.reportType}`) })}</p>
-                <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(open === c.report_id ? null : c.report_id)}
+              {/* Photo-led like the possible matches above (UX pass). */}
+              <div className="flex flex-wrap items-center gap-3">
+                <img
+                  src={(c.report.photos?.find((p) => p.isPrimary) ?? c.report.photos?.[0])?.url ?? photoPlaceholder}
+                  alt=""
+                  className="size-14 shrink-0 rounded-control object-cover"
+                />
+                <p className="min-w-0 flex-1 text-sm font-medium text-fg">
+                  {t('visual.candidate', { id: c.report_id, name: c.report.petName
+                    || [t(`labels.reportType.${c.report.reportType}`), speciesLabel(c.report.species)].filter(Boolean).join(' · ') })}
+                  {c.paired && (
+                    <span className="mt-1 block w-fit rounded-pill bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-hover">
+                      {t('visual.alreadyPaired')}
+                    </span>
+                  )}
+                </p>
+                <Button type="button" size="sm" variant="secondary" className="w-full sm:w-auto" onClick={() => setOpen(open === c.report_id ? null : c.report_id)}
                   aria-expanded={open === c.report_id}>
                   <Eye size={14} aria-hidden="true" />
                   {open === c.report_id ? t('visual.hide') : t('visual.compare')}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#157a78" />
+  <title>Offline · Paws&amp;Found</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fbf9f6;
+           color: #1f2a2a; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 26rem; padding: 2rem 1.5rem; text-align: center; }
+    img { width: 72px; height: 72px; }
+    h1 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+    p { margin: .5rem 0; color: #4b5b5a; }
+    button { margin-top: 1.25rem; min-height: 44px; padding: 0 1.25rem; border: 0; border-radius: .6rem;
+             background: #157a78; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #f4a340; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="icons/icon-192.png" alt="" />
+    <h1>You're offline</h1>
+    <p>Reconnect to submit a report or see live report data. Nothing is sent while you are offline.</p>
+    <p lang="fil">Offline ka. Kumonekta muli para magsumite ng report o makita ang pinakabagong datos.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

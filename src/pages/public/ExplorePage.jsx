@@ -246,6 +246,14 @@ export function ExplorePage({ role }) {
   }
 
   const visibleReports = reports ?? []
+  // Map view draws every pin but shows the cards nine at a time (UX pass):
+  // all of them at once made the page ten screens long. The count starts
+  // again whenever the filters or the sort change.
+  const shownKey = JSON.stringify([filters, sort])
+  const [mapShown, setMapShown] = useState({ key: '', count: PAGE_SIZE })
+  const mapLimit = mapShown.key === shownKey ? mapShown.count : PAGE_SIZE
+  const cardReports = isMapView ? visibleReports.slice(0, mapLimit) : visibleReports
+  const moreOnMap = isMapView ? visibleReports.length - cardReports.length : 0
   const unpinnedCount = visibleReports.filter((report) => !hasCoordinates(report)).length
 
   // Moving to another page leaves you at the bottom of the previous one, which
@@ -570,14 +578,28 @@ export function ExplorePage({ role }) {
           {!isLoading && !error && visibleReports.length > 0 && (
             <>
               <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {visibleReports.map((report) => (
+                {cardReports.map((report) => (
                   <li key={report.id} className="flex">
                     <PetCard report={report} className="w-full" />
                   </li>
                 ))}
               </ul>
 
-              {totalPages > 1 && (
+              {moreOnMap > 0 && (
+                <div className="flex flex-col items-center gap-2 pt-2">
+                  <p role="status" className="text-sm text-fg-muted">
+                    {t('explore.mapShowing', { shown: cardReports.length, total: visibleReports.length })}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setMapShown({ key: shownKey, count: mapLimit + PAGE_SIZE })}
+                  >
+                    {t('explore.showMore', { count: Math.min(PAGE_SIZE, moreOnMap) })}
+                  </Button>
+                </div>
+              )}
+
+              {!isMapView && totalPages > 1 && (
                 <div className="flex flex-col items-center gap-3 pt-2">
                   {/* Announced, because after pressing a page number the count
                       is the only thing that confirms the list moved. */}

@@ -1,13 +1,15 @@
 /** Tulong ng AI (V2 Phase 3): mga mungkahing kinukumpirma ng tao. */
 
 export const aiAssist = {
-  title: 'Magsimula sa litrato o sa sarili mong salita',
-  intro: 'Hindi kailangan. Magdagdag ng litrato, mag-type ng pangungusap, o magsalita sa English, Filipino o Taglish. Magmumungkahi kami ng detalye; walang mapupunan hangga\'t hindi mo pinipili.',
-  privacyLive: 'Ipinapadala ang litrato at mga salita mo sa isang AI service (Anthropic at Voyage AI) para makapagmungkahi. Inaalis muna ang location data ng litrato, at hindi ito itinatago maliban kung idagdag mo sa report.',
-  privacyTest: 'Test mode: galing ang mga mungkahi sa mga kulay ng litrato at sa mga patakaran sa salita, hindi sa AI service.',
-  photoAlt: 'Ang litratong pinili mo para sa mga mungkahi',
-  choosePhoto: 'Pumili ng litrato',
-  changePhoto: 'Pumili ng ibang litrato',
+  title: 'Magsimula sa larawan o sa sarili mong salita',
+  collapsedHint: 'Opsyonal: magdagdag ng larawan o sabihin ang nangyari, at magmumungkahi kami ng detalye.',
+  intro: 'Hindi kailangan. Magdagdag ng larawan, mag-type ng pangungusap, o magsalita sa English, Filipino o Taglish. Magmumungkahi kami ng detalye; walang mapupunan hangga\'t hindi mo pinipili.',
+  privacyLive: 'Ipinapadala ang larawan at mga salita mo sa isang AI service (Anthropic at Voyage AI) para makapagmungkahi. Inaalis muna ang location data ng larawan, at hindi ito itinatago maliban kung idagdag mo sa report.',
+  privacyTest: 'Test mode: galing ang mga mungkahi sa mga kulay ng larawan at sa mga patakaran sa salita, hindi sa AI service.',
+  photoAlt: 'Ang larawang pinili mo para sa mga mungkahi',
+  choosePhoto: 'Pumili ng larawan',
+  takePhoto: 'Kumuha ng larawan',
+  changePhoto: 'Pumili ng ibang larawan',
   wordsLabel: 'Ano ang nangyari, sa sarili mong salita',
   wordsHint: 'Halimbawa: "May nakita akong brown na aso malapit sa SM kaninang hapon."',
   suggest: 'Magmungkahi ng detalye',
@@ -15,7 +17,7 @@ export const aiAssist = {
   failed: 'Walang mungkahi ngayon ({message}). Gumagana pa rin ang form gaya ng dati.',
   review: 'Mga mungkahing detalye. Lagyan ng tsek ang gagamitin:',
   nothing: 'Walang maimungkahi mula rito. Punan ang form gaya ng dati.',
-  duplicate: 'Kahawig na kahawig ng litratong ito ang litratong ginamit na sa ibang report. Maaaring magtanong ang isang coordinator tungkol dito.',
+  duplicate: 'Kahawig na kahawig ng larawang ito ang larawang ginamit na sa ibang report. Maaaring magtanong ang isang coordinator tungkol dito.',
   typeConflict: {
     lost: 'Parang alagang Nawawala ang sinasabi mo, pero para sa alagang Natagpuan ang form na ito. Tingnan kung tamang form ito.',
     found: 'Parang alagang Natagpuan ang sinasabi mo, pero para sa alagang Nawawala ang form na ito. Tingnan kung tamang form ito.',
@@ -33,16 +35,16 @@ export const aiAssist = {
   },
   basis: {
     ai: 'mungkahi ng AI',
-    pixels: 'mula sa mga kulay ng litrato',
+    pixels: 'mula sa mga kulay ng larawan',
     rules: 'mula sa mga salita mo',
   },
   approximate: 'tantiya',
   replaces: 'papalitan ang "{value}"',
-  photoSaid: 'ang mungkahi ng litrato ay "{value}"',
+  photoSaid: 'ang mungkahi ng larawan ay "{value}"',
   resembles: 'Kahawig sa itsura ng: {breeds}. Itsura lang ito, hindi pagsusuri ng lahi; ikaw ang pumili ng lahi kung alam mo.',
   mixedType: '{name} (halo)',
-  placeNote: 'Pipili ka pa rin ng probinsya at lungsod sa susunod na hakbang. Hindi kailanman ginagamit ang litrato para hulaan kung saan nangyari.',
-  addPhoto: 'Idagdag din ang litratong ito sa report',
+  placeNote: 'Pipili ka pa rin ng probinsya at lungsod sa susunod na hakbang. Hindi kailanman ginagamit ang larawan para hulaan kung saan nangyari.',
+  addPhoto: 'Idagdag din ang larawang ito sa report',
   useChosen: 'Gamitin ang mga may tsek',
   ignore: 'Huwag pansinin ang mga mungkahi',
   voice: {
@@ -61,26 +63,27 @@ export const aiAssist = {
 
 export const visual = {
   title: 'Mga posibleng kahawig na tugma',
-  intro: 'Mga nakalathalang report ng kabilang uri, parehong hayop, sa loob ng {days} araw at mga {km} km, na pinakakahawig ang litrato.',
+  intro: 'Mga nakalathalang report ng kabilang uri, parehong hayop, sa loob ng {days} araw at mga {km} km, na pinakakahawig ang larawan.',
   failed: 'Hindi ma-load ang mga kahawig na tugma: {message}',
   none: 'Walang kahawig sa {checked} report na pumasa sa mga pagsusuri.',
   reason: {
     not_published: 'Lalabas ang mga kahawig na tugma kapag nakalathala na ang report.',
-    no_photo: 'Magdagdag ng litrato para makita ang mga kahawig na report.',
+    no_photo: 'Magdagdag ng larawan para makita ang mga kahawig na report.',
   },
   candidate: 'Report #{id}: {name}',
   typeName: { lost: 'alagang Nawawala', found: 'alagang Natagpuan' },
   compare: 'Paghambingin nang magkatabi',
   hide: 'Itago ang paghahambing',
   badge: 'Posibleng kahawig na tugma',
-  similarity: 'Pagkakahawig sa litrato',
+  alreadyPaired: 'Posibleng Tugma na',
+  similarity: 'Pagkakahawig sa larawan',
   traditional: 'Karaniwang match score',
   outOf: '{score} / 100',
   basis: {
-    ai_embedding: 'paghahambing ng litrato ng AI',
+    ai_embedding: 'paghahambing ng larawan ng AI',
     colour_layout: 'kulay at ayos (hindi AI)',
   },
-  notIdentity: 'Hindi patunay na iisang hayop ang magkahawig na litrato. Dapat suriin ng tao: paghambingin ang mga marka, saka sundin ang karaniwang hakbang sa pagtutugma.',
+  notIdentity: 'Hindi patunay na iisang hayop ang magkahawig na larawan. Dapat suriin ng tao: paghambingin ang mga marka, saka sundin ang karaniwang hakbang sa pagtutugma.',
 }
 
 export const triage = {
@@ -89,8 +92,8 @@ export const triage = {
   none: 'Walang dapat ituro.',
   kind: {
     possible_match: 'Posibleng Tugma',
-    copied_image: 'Litratong ginamit sa iba',
-    photo_quality: 'Kalidad ng litrato',
+    copied_image: 'Larawang ginamit sa iba',
+    photo_quality: 'Kalidad ng larawan',
     incomplete: 'Kulang na detalye',
   },
   openOther: 'Buksan ang report #{id}',

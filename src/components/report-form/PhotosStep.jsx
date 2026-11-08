@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, Star, Trash2 } from 'lucide-react'
+import { Camera, ImagePlus, Star, Trash2 } from 'lucide-react'
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
 import { Button, Input } from '@/components/ui'
 import { createId } from '@/utils/id'
@@ -146,9 +146,27 @@ export function PhotosStep({ values, onChange }) {
           onChange={(event) => addFiles(event.target.files)}
           className="sr-only"
         />
-        <Button as="label" htmlFor="report-photos" className="mt-5 cursor-pointer">
-          {t('reportForm.photos.choose')}
-        </Button>
+        {/* V2 Phase 4B: on a phone, the camera straight away. Only where the
+            pointer is a finger: a desktop ignores `capture` and would offer
+            the same file picker twice. Choosing an existing photo stays. */}
+        <input
+          id="report-photos-camera"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          aria-label={t('reportForm.photos.takePhoto')}
+          onChange={(event) => { addFiles(event.target.files); event.target.value = '' }}
+          className="sr-only"
+        />
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Button as="label" htmlFor="report-photos-camera" className="hidden cursor-pointer pointer-coarse:inline-flex">
+            <Camera size={18} aria-hidden="true" />
+            {t('reportForm.photos.takePhoto')}
+          </Button>
+          <Button as="label" htmlFor="report-photos" variant="secondary" className="cursor-pointer">
+            {t('reportForm.photos.choose')}
+          </Button>
+        </div>
       </div>
 
       {/* Said in words and announced, so "how many more can I add?" never

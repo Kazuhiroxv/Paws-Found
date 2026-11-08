@@ -1,0 +1,12 @@
+# Demonstration switch (V2 Phase 4G): the API with AI switched off.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.ai-off.yml up -d api   AI off
+#   docker compose up -d api                                                      back to normal
+#
+# `environment` wins over the optional .env.ai.local, so this turns AI off
+# even when live keys are configured. Nothing else changes: filing, matching,
+# the Reporting Center and every workflow keep working.
+services:
+  api:
+    environment:
+      AI_MODE: "off"

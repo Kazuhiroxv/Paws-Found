@@ -115,11 +115,12 @@ export function AdminOverviewPage() {
     <div className="flex flex-col gap-8">
       {header}
 
-      {/* Five counts, and the last one is the point of the whole system.
+      {/* The counts, and "pets back home" is the point of the whole system.
           The other four measure work in progress; "pets back home" measures
           whether any of it worked, which is the number worth having on an
           overview at all. */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
+      {/* Three across (UX pass): six tiles in five columns left one alone on a row. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatTile
           icon={Flag}
           label={t('admin.overview.flags')}

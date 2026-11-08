@@ -1,6 +1,7 @@
 /** Ang balangkas ng bawat pahina: navigation, footer, mga abiso, at pagpili ng wika. */
 export default {
   loading: 'Nilo-load ang Paws&Found…',
+  offline: 'Offline ka. Kumonekta muli para makapagsumite o ma-refresh ang pinakabagong datos ng report.',
   skipLink: 'Lumaktaw sa pangunahing nilalaman',
   language: {
     label: 'Wika (Language)',
@@ -17,6 +18,7 @@ export default {
       'Naka-sign in ka sa device na ito. Para sa seguridad, hindi na valid ang anumang naunang session ng account na ito.',
   },
   navbar: {
+    more: 'Iba pa',
     brand: 'Paws&Found',
     account: 'Account',
     accountMenu: ', menu ng account',

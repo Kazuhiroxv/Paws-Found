@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { OfflineNotice } from '@/components/OfflineNotice'
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
@@ -139,6 +140,8 @@ export function RootLayout({
           this account somewhere else is the most important thing on the page
           at the moment it arrives. */}
       <SessionNotice notice={notice} onDismiss={onDismissNotice} />
+      {/* V2 Phase 4A: said once, for every page, while there is no connection. */}
+      <OfflineNotice />
 
       {/* Everybody agrees to the Privacy Notice before using the site: a
           dialog that cannot be dismissed, once per version (2026-10-16). */}

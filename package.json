@@ -39,6 +39,7 @@
     "test:phase1": "python scripts/phase1_hardening.py",
     "test:phase2": "python scripts/phase2_analytics.py",
     "test:phase3": "python scripts/phase3_ai.py",
+    "test:pwa": "node scripts/pwa_check.mjs",
     "test:admin-levels": "python scripts/admin_levels.py",
     "test:audit-guard": "python scripts/audit_target_guard.py",
     "test:admin-levels-ui": "node scripts/admin_levels_ui.mjs",

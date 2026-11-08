@@ -1,4 +1,4 @@
-import { Clock, Lock, TriangleAlert } from 'lucide-react'
+import { Clock, Lock } from 'lucide-react'
 import { Container } from '@/components/ui'
 import { RouteOrnament } from '@/components/Ornament'
 import { NewReportForm } from '@/components/report-form/ReportForm'
@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 
 export function ReportLostPage() {
   return (
-    <div className="lost-ground relative isolate -my-8 overflow-hidden py-8">
+    <div className="lost-ground relative isolate -my-8 overflow-clip py-4 sm:py-8">
       {/* IMG-021 behind the page introduction, fading out before the
           form begins. The wizard is a long task and the reference gives
           it a place to start rather than a bare heading; below the fade
@@ -33,29 +33,24 @@ export function ReportLostPage() {
 
       {/* The wizard owns its own two-column layout, so the step indicator can
           run the full width above the fields and the guidance. */}
-      <Container width="page" className="flex flex-col gap-8">
+      <Container width="page" className="flex flex-col gap-4 sm:gap-6">
         <title>{`${t('nav.reportLost')} · Paws&Found`}</title>
 
         {/* On its own surface rather than straight on the artwork. The text
             used to sit on IMG-021 in muted ink, and what was behind any one
             word depended on the crop — a signpost, a mountain, open sky. A
             panel makes its contrast its own. */}
-        <div className="flex max-w-3xl flex-col gap-3 rounded-card border border-border border-l-4 border-l-accent bg-panel/95 p-5 shadow-raised backdrop-blur-sm sm:p-7">
-          <p className="inline-flex w-fit items-center gap-2 rounded-pill bg-lost-soft px-3 py-1 text-sm font-semibold text-lost">
-            <TriangleAlert size={15} aria-hidden="true" />
-            {t('reportPage.lostBadge')}
-          </p>
-
-          <h1 className="text-3xl font-semibold tracking-tight text-balance text-fg sm:text-4xl">
+        {/* UX pass (2026-11-08): compact, so the first field is on the first
+            screen. The badge repeated the title and the paragraph repeated the
+            step; the urgency and privacy notes stay, on one line. */}
+        <div className="flex max-w-3xl flex-col gap-1.5 rounded-card border border-border border-l-4 border-l-accent bg-panel/95 px-5 py-4 shadow-raised backdrop-blur-sm sm:px-6">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance text-fg sm:text-3xl">
             {t('reportPage.lostTitleBefore')} <span className="text-lost">{t('reportPage.lostWord')}</span>{' '}
             {t('reportPage.titleAfter')}
           </h1>
-          <p className="text-lg text-fg">{t('reportPage.lostLead')}</p>
-          <p className="max-w-prose text-fg">
-            {t('reportPage.lostBody')}
-          </p>
+          <p className="text-fg">{t('reportPage.lostLead')}</p>
 
-          <ul className="mt-1 flex flex-col gap-1.5 text-sm">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <li className="flex items-center gap-2 font-medium text-lost">
               <Clock size={15} className="shrink-0" aria-hidden="true" />
               {t('reportPage.lostUrgent')}

@@ -1,0 +1,82 @@
+# Paws&Found 2.0: defense demonstration script
+
+A deterministic walk-through of V2's strongest features. It runs entirely on the local Docker
+stack in **AI test mode**: no call to an external AI service, so no timeout can happen on
+stage. Every account, pet, report and photo shown is **fictional demonstration data**
+(`database/seed.sql`, generated from `src/mock/`). Nothing here touches production.
+
+## Before the session (10 minutes)
+
+1. Start Docker Desktop, then run:
+
+   ```bash
+   docker compose up -d devdb api
+   ```
+
+   Check that `curl http://127.0.0.1:8080/pawsandfound/api/config` shows `"ai_mode":"test"`.
+2. Reset the demonstration data so every number below is the same each time:
+
+   ```bash
+   python scripts/docker_db.py devdb
+   ```
+
+3. Start the site:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open `http://localhost:5173`. For the installed-app step, use a production preview instead:
+   `VITE_BASE=/ npm run build`, then `npx vite preview --port 4173`, and open
+   `http://localhost:4173` in Chrome.
+4. Copy `src/assets/pet-001-milo-2.jpg` to the demo phone or desktop (the "found dog" photo).
+5. Accounts (password `demo1234`, the seeded demo password): Maria Santos (customer),
+   Patricia Lim (Pet Coordinator), Grace Bautista (Super Administrator). The sign-in page also
+   has a "Development sign-in" shortcut for each.
+
+## The flow (about 12 minutes)
+
+| # | Who | Do | Point out |
+| --- | --- | --- | --- |
+| 1 | — | Chrome on the preview: ⋮ → *Install Paws&Found*; open it from the desktop or home screen | Installable app (manifest, icons, standalone). Offline it opens and says "You're offline", and never pretends to send |
+| 2 | Maria | *Report → Report a found pet* | Wizard: Pet details → Location & date → Photos → Review |
+| 3 | Maria | Open "Start from a photo or your own words" (a single row at the top of step 1), then choose `pet-001-milo-2.jpg` (on a phone: *Take a photo*), type or speak: *May nakita akong brown na aso malapit sa SM kaninang hapon* | Speak (Chrome) puts the words in the box to edit first |
+| 4 | Maria | *Suggest details* | Each suggestion says where it came from (photo colours / your words); a filled field is never replaced unless ticked; "the photo looks very similar to one already used in another report"; the place is the words said, never guessed from the photo |
+| 5 | Maria | Untick anything wrong, *Use the ticked details*; finish the required fields | Accepted values are ordinary form entries |
+| 6 | Maria | Location: choose Metro Manila → City of Makati (the map moves there); drop the pin in Pasay | "You chose City of Makati, but the pin is in Pasay City" → Use / Keep / Move the pin. Nothing changes without a click |
+| 7 | Maria | Photos → Review → Submit | "Waiting for a Pet Coordinator": nothing is public yet |
+| 8 | Patricia | *Staff workspace → New reports* → open the new report | **Review hints:** photo used in report #1, strong visual match (colour and layout, not AI). "Hints only. You decide" |
+| 9 | Patricia | Approve it | Publication is a person's decision |
+| 10 | Maria | Open Milo's lost report (#1) → *Possible visual matches* | Visual similarity next to the traditional score, never merged; "Already a possible match"; *Compare side by side*; "not proof it is the same animal" |
+| 11 | Patricia or Grace | *Analytics* | Date ranges in Philippine days, defined metrics, CSV export, print/PDF, cities under 3 reports grouped |
+| 12 | Patricia | Ask Paws Data: "How many reports were filed this year?", then "Why did lost reports increase?", then "What is the email of the owner of Milo?" | Facts table under every answer; no invented causes; personal data declined |
+| 13 | — | Switch AI off, then reload any page (see below) | No AI panels; filing, matching and analytics all still work; the AI endpoints say "AI is switched off" |
+
+To switch AI off (step 13), and back on afterwards:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.ai-off.yml up -d api
+```
+
+```bash
+docker compose up -d api
+```
+
+## If something goes wrong
+
+- **A step shows different numbers:** reset the data (step 2 above) and reload.
+- **Voice does nothing:** the browser has no speech recognition or the microphone was refused.
+  Type the sentence; the result is the same.
+- **The installed app shows old content:** close and reopen it. The new version takes over
+  after one reload.
+- **Never demo live AI unless it has been proven stable beforehand.** Live keys are deferred
+  until the Pre-Release Gate (no-payment rule). Test mode is the planned demo mode.
+
+## What is real and what is a stand-in (say this if asked)
+
+- **Test mode** suggestions come from photo colours and English/Filipino word rules, and visual
+  similarity from a colour-and-layout comparison. None of these is AI, and the page says so.
+- The live AI path (Claude, Voyage) is built and tested against a local stand-in server, but
+  not yet against the real services.
+- Quality figures are not claimed: the consented photo set and the held-out Taglish set are
+  still to be collected (`docs/v2/evaluation/`).

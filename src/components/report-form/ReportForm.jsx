@@ -11,6 +11,7 @@ import { revealFirstInvalid, useRevealWhen } from '@/utils/reveal'
 import { PetDetailsStep } from './PetDetailsStep'
 import { AiAssistPanel } from './AiAssistPanel'
 import { useAiMode } from '@/hooks/useAiMode'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { LocationDateStep } from './LocationDateStep'
 import { PhotosStep } from './PhotosStep'
 import { ReviewStep } from './ReviewStep'
@@ -76,6 +77,8 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   const isEditing = Boolean(report)
   // V2 Phase 3: offered on a new report only, and never when AI is off.
   const aiMode = useAiMode()
+  // V2 Phase 4A: nothing pretends to be sent while offline.
+  const online = useOnlineStatus()
   const [isAskingAboutPhoto, setIsAskingAboutPhoto] = useState(false)
   const navigate = useNavigate()
 
@@ -336,7 +339,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   return (
     // onKeyDown on the wrapper rather than on each field: one rule, in one
     // place, for every control the wizard will ever contain.
-    <div ref={formAreaRef} className="flex flex-col gap-7" onKeyDown={handleKeyDown}>
+    <div ref={formAreaRef} className="flex flex-col gap-4 sm:gap-7" onKeyDown={handleKeyDown}>
       {/* Full width, above both columns: the progress belongs to the whole
           task, not to the column the fields happen to be in. */}
       <Stepper steps={STEPS} currentIndex={stepIndex} />
@@ -345,18 +348,21 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
           page has none, and an empty 20rem column squeezed its form. */}
       <div className={cn('grid items-start gap-8 lg:gap-10', guidance && 'lg:grid-cols-[minmax(0,1fr)_20rem]')}>
       <Card>
-        <div className="border-b border-border px-6 py-5">
-          <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">
+        <div className="border-b border-border px-4 py-4 sm:px-6 sm:py-5">
+          {/* Read out, not shown: the progress rail just above already says it. */}
+          <p className="sr-only">
             {t('reportForm.stepOf', { step: stepIndex + 1, total: STEPS.length })}
           </p>
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="mt-1 text-2xl font-semibold tracking-tight text-fg outline-none"
+            className="text-2xl font-semibold tracking-tight text-fg outline-none"
           >
             {step.label}
           </h2>
-          <p className="mt-1.5 text-fg-muted">{t(`reportForm.hints.${step.id}`)}</p>
+          {/* The step's purpose, on wider screens; on a phone the title is enough
+              and the fields come sooner (UX pass). */}
+          <p className="mt-1.5 hidden text-fg-muted sm:block">{t(`reportForm.hints.${step.id}`)}</p>
 
           {/* Only on the steps that actually have a required field. Saying it
               above the photographs step, which has none, would teach the
@@ -402,6 +408,12 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
             </p>
           )}
 
+          {!online && (
+            <p role="status" className="text-sm font-medium text-fg" data-offline-form>
+              {t('reportForm.offline')}
+            </p>
+          )}
+
           {submitError && (
             <p role="alert" className="text-sm text-danger">
               {t('reportForm.submitFailed', { message: errorText(submitError) })}
@@ -409,7 +421,9 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
           )}
         </CardBody>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 px-6">
+        {/* On a phone the actions stay at the bottom of the screen while the
+            step scrolls: Continue was nearly four screens down (UX pass). */}
+        <CardFooter className="sticky bottom-0 z-20 flex items-center justify-between gap-3 rounded-b-card bg-panel/95 px-4 shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)] backdrop-blur-sm sm:px-6">
           {/* Back steps through the wizard and was disabled at step one, which
               left the first step with no way out but the browser's own Back
               button. Somebody who opened this by mistake, or changed their
@@ -431,18 +445,20 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
             </Button>
           )}
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 sm:flex-wrap">
             {/* A new report can be put down and finished later (Correction
                 4). An edit saves the report itself, so it has no draft. */}
             {!isEditing && (
               <Button
                 variant="secondary"
                 onClick={handleSaveDraft}
-                disabled={isSubmitting}
+                disabled={isSubmitting || !online}
                 isLoading={draftState?.kind === 'saving'}
               >
                 <Save size={16} aria-hidden="true" />
-                {t('reportForm.saveDraft')}
+                {/* An icon on a phone, so the action bar stays one row; the
+                    name is still read out. */}
+                <span className="sr-only sm:not-sr-only">{t('reportForm.saveDraft')}</span>
               </Button>
             )}
 
@@ -450,6 +466,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
               <Button
                 variant={values.reportType === REPORT_TYPES.LOST ? 'accent' : 'primary'}
                 onClick={handleSubmit}
+                disabled={!online}
                 isLoading={isSubmitting}
               >
                 <Check size={16} aria-hidden="true" />
@@ -572,7 +589,7 @@ function Stepper({ steps, currentIndex }) {
   return (
     // A tinted rail, so the progress reads as the frame around the form
     // rather than another row of content floating on the canvas.
-    <nav aria-label={t('reportForm.progress')} className="rounded-card border border-border bg-layer px-4 py-4 sm:px-6">
+    <nav aria-label={t('reportForm.progress')} className="rounded-card border border-border bg-layer px-3 py-2.5 sm:px-6 sm:py-3">
       <ol className="flex items-start">
         {steps.map((step, index) => {
           const isCurrent = index === currentIndex
@@ -594,7 +611,7 @@ function Stepper({ steps, currentIndex }) {
                 <span
                   aria-current={isCurrent ? 'step' : undefined}
                   className={cn(
-                    'flex size-11 shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold transition-colors',
+                    'flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold transition-colors sm:size-11',
                     isDone && 'border-brand bg-brand text-fg-inverted',
                     // Filled, not outlined. An outlined circle beside a filled
                     // "done" one reads as the weaker of the two, which is the
@@ -627,13 +644,6 @@ function Stepper({ steps, currentIndex }) {
                 >
                   {step.label}
                 </span>
-                {/* Only under the step you are on. Under all four it became a
-                    paragraph of small print holding the progress apart. */}
-                {isCurrent && (
-                  <span className="max-w-40 text-xs leading-snug text-fg-muted">
-                    {t(`reportForm.sublabels.${step.id}`)}
-                  </span>
-                )}
               </span>
             </li>
           )

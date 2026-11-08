@@ -16,12 +16,20 @@ export default [
   // `document`, `window` and `scrollY` are real there and undefined here —
   // linting them as Node files reports fourteen errors about globals that are
   // correct. They are gitignored and are not part of the application.
-  { ignores: ['dist', 'node_modules', 'scripts/.local'] },
+  // `.tmp/` holds generated output (the PWA check's preview build); never source.
+  { ignores: ['dist', 'node_modules', 'scripts/.local', '.tmp'] },
 
   js.configs.recommended,
   // The plugin ships both formats; `configs.flat.*` are the flat-config ones.
   reactHooks.configs.flat['recommended-latest'],
   reactRefresh.configs.vite,
+
+  {
+    // The service worker (V2 Phase 4A) runs in its own scope: `self`,
+    // `caches` and `clients`, not `window`.
+    files: ['public/sw.js'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals: globals.serviceworker },
+  },
 
   {
     // Build and database tooling runs in Node, not the browser, so it gets

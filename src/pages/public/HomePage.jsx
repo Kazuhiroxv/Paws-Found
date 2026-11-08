@@ -129,7 +129,8 @@ export function HomePage() {
  */
 function UrgentLine() {
   return (
-    <Container className="pt-6 sm:pt-8">
+    // From sm only (UX pass): on a phone the hero's first button says the same.
+    <Container className="hidden pt-6 sm:block sm:pt-8">
       {/* Its own pale surface rather than sitting straight on IMG-018.
           
           Measured: against the lightest part of the artwork this line reads at
@@ -189,7 +190,7 @@ function Hero() {
 
   return (
     <section className="pt-4 pb-10 sm:pt-6 lg:pb-14">
-      <Container className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-14">
+      <Container className="grid items-center gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-14">
         {/* Left: the claim, then the one object that does something about it. */}
         <div className="flex min-w-0 flex-col gap-6">
           <h1 className="text-[2.75rem] leading-[1.03] font-semibold tracking-tight text-balance text-fg sm:text-[3.4rem] xl:text-[3.75rem]">
@@ -213,7 +214,8 @@ function Hero() {
           <div className="flex flex-col gap-5 rounded-[1.5rem] border border-border/70 bg-panel/90 p-5 shadow-raised backdrop-blur-sm sm:p-6">
             <SearchBand />
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            {/* First in the card on a phone: what most people came to do. */}
+            <div className="order-first grid gap-3 sm:grid-cols-2 lg:order-none">
               <Button as={Link} to="/report/lost" variant="accent" size="lg" fullWidth>
                 <TriangleAlert size={18} aria-hidden="true" />
                 {t('nav.reportLost')}
@@ -245,11 +247,12 @@ function Hero() {
             the owner is crouched and reaching, and their face is out of frame
             so the animal is what you look at. The crop is centred on the dog's
             head, which sits just right of centre in the source. */}
-        <div className="relative order-first lg:order-none">
+        {/* After the claim and the actions on a phone (UX pass); beside them from lg. */}
+        <div className="relative">
           <img
             src={heroImage}
             alt={t('home.heroAlt')}
-            className="h-64 w-full rounded-[1.5rem] object-cover object-[52%_42%] shadow-raised ring-1 ring-black/5 sm:h-80 lg:h-[30rem]"
+            className="h-52 w-full rounded-[1.5rem] object-cover object-[52%_42%] shadow-raised ring-1 ring-black/5 sm:h-80 lg:h-[30rem]"
             fetchPriority="high"
           />
         </div>
@@ -565,11 +568,12 @@ function RecentReports() {
 
         {/* A sunken well behind the grid: the canvas dips, the cards stay
             white, and the group reads as one collection without another card
-            drawn around it. */}
+            drawn around it. UX pass: on a phone a swipeable row (the next card
+            peeks in) instead of six cards stacked two and a half screens deep. */}
         {!isLoading && !error && reports?.length > 0 && (
-          <ul className="grid gap-5 rounded-card bg-sunken/70 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
+          <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-none bg-sunken/70 px-4 py-4 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:rounded-card sm:p-5 xl:grid-cols-4">
             {reports.map((report) => (
-              <li key={report.id} className="flex">
+              <li key={report.id} className="flex w-[80%] shrink-0 snap-start sm:w-auto">
                 <PetCard report={report} className="w-full" />
               </li>
             ))}
@@ -734,9 +738,9 @@ function Reunions() {
             case a photograph four times the size of the others for no reason
             anybody could point at — and on a page being marked, an
             inconsistency reads as an accident rather than as editing. */}
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
           {stories.map((report) => (
-            <li key={report.id}>
+            <li key={report.id} className="w-[80%] shrink-0 snap-start sm:w-auto">
               <ReunionStory report={report} />
             </li>
           ))}

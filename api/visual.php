@@ -331,6 +331,9 @@ function visual_matches_for(int $id, bool $staffTriage = false, ?int $userId = n
             'visual_similarity' => (int) round($similarity[0] * 100),
             'visual_basis' => $similarity[1] === VISUAL_LOCAL_MODEL ? 'colour_layout' : 'ai_embedding',
             'traditional' => visual_traditional($lost, $found),
+            // Already one of the report's possible matches (V1 pairing): the
+            // page says so instead of showing the same report twice unexplained.
+            'paired' => visual_paired($lost, $found),
             'day_gap' => abs((int) ((strtotime($base['incident_date']) - strtotime($candidate['incident_date'])) / 86400)),
         ];
     }
@@ -378,6 +381,18 @@ function visual_near(array $a, array $b): bool
         return $km <= VISUAL_MAX_KM;
     }
     return $a['area_code'] !== null && $a['area_code'] === $b['area_code'];
+}
+
+/** Whether the pair is already an open or confirmed pairing (match_claims). */
+function visual_paired(int $lostId, int $foundId): bool
+{
+    $statement = db()->prepare(
+        "SELECT COUNT(*) FROM match_claims WHERE lost_report_id = :l AND found_report_id = :f
+            AND match_status IN ('suggested', 'verification_requested', 'under_review', 'confirmed')"
+    );
+    $statement->execute([':l' => $lostId, ':f' => $foundId]);
+
+    return (int) $statement->fetchColumn() > 0;
 }
 
 /** V1's own score for the pair (explainable signals), unchanged and kept separate. */

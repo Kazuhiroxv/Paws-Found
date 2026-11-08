@@ -57,6 +57,41 @@ async function showPrivacyDialog(page) {
   }
 }
 
+/** Ask Paws Data a question, so the answer and its facts table are on screen (V2 Phase 3). */
+async function askPawsData(page) {
+  await page.evaluate(() => {
+    const input = document.querySelector('[data-ask-paws-data] input')
+    Object.getOwnPropertyDescriptor(input.constructor.prototype, 'value').set.call(input, 'How many reports were filed this year?')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await new Promise((r) => setTimeout(r, 200))
+  await page.evaluate(() => document.querySelector('[data-ask-paws-data] form').requestSubmit())
+  await page.waitForSelector('[data-ask-paws-data] table', { timeout: 8000 })
+}
+
+/** Type a Taglish sentence into the report assistant and ask for suggestions (V2 Phase 3). */
+async function showSuggestions(page) {
+  await page.evaluate(() => document.querySelector('section[aria-labelledby="ai-assist-title"] button[aria-expanded="false"]')?.click())
+  await new Promise((r) => setTimeout(r, 300))
+  await page.evaluate(() => {
+    const area = document.querySelector('section[aria-labelledby="ai-assist-title"] textarea')
+    Object.getOwnPropertyDescriptor(area.constructor.prototype, 'value').set.call(area,
+      'May nakita akong brown na aso malapit sa SM kaninang hapon.')
+    area.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await new Promise((r) => setTimeout(r, 200))
+  await page.evaluate(() => [...document.querySelectorAll('section[aria-labelledby="ai-assist-title"] button')]
+    .find((b) => b.textContent.includes('Suggest'))?.click())
+  await page.waitForSelector('[data-ai-suggestions]', { timeout: 8000 })
+}
+
+/** Wait for the V2 panels that load after the page (visual matches, review hints). */
+async function waitForPanels(page) {
+  await page.waitForSelector('[data-visual-matches] [data-visual-loaded], [data-visual-matches] p, [data-triage] li, [data-triage] p',
+    { timeout: 8000 }).catch(() => {})
+  await new Promise((r) => setTimeout(r, 800))
+}
+
 const PAGES = [
   ['guest', '/', 'Homepage'],
   ['guest', '/explore', 'Explore — list'],
@@ -119,7 +154,20 @@ const PAGES = [
   // languages. `?privacy-ask` keeps the suite's own agreement off the page.
   ['guest', '/?privacy-ask', 'Privacy Notice dialog', showPrivacyDialog],
   ['guest', '/?privacy-ask', 'Privacy Notice dialog — Filipino', showPrivacyDialog, 'fil'],
+  // V2 Phases 2–3: the Reporting Center, Ask Paws Data, the report assistant,
+  // visual matches and a coordinator's review hints.
+  ['patricia.lim@example.com', '/staff/analytics?pack=custom&range=custom&from=2026-04-01&to=2026-09-30', 'Reporting Center — overview'],
+  ['patricia.lim@example.com', '/staff/analytics?pack=custom&range=custom&from=2026-04-01&to=2026-09-30&section=recovery', 'Reporting Center — recovery'],
+  ['grace.bautista@example.com', '/admin/analytics?section=security', 'Reporting Center — security'],
+  ['patricia.lim@example.com', '/staff/analytics', 'Ask Paws Data — an answer', askPawsData],
+  ['patricia.lim@example.com', '/staff/analytics', 'Reporting Center — Filipino', null, 'fil'],
+  ['maria.santos@example.com', '/report/found', 'Report assistant — suggestions', showSuggestions],
+  ['maria.santos@example.com', '/pet/1', 'Report detail — visual matches (owner)', waitForPanels],
+  ['patricia.lim@example.com', '/pet/12', 'Report detail — review hints (pending)', waitForPanels],
 ]
+
+// Report 12 waits for review, so the coordinator's review hints show (restored below).
+sql("UPDATE pet_reports SET publication_status = 'pending_review' WHERE report_id = 12")
 
 const browser = await launchAgreed(puppeteer, {
   executablePath: CHROME,
@@ -217,6 +265,7 @@ for (const [who, route, label, prepare, language = 'en'] of PAGES) {
 }
 
 await browser.close()
+sql("UPDATE pet_reports SET publication_status = 'published' WHERE report_id = 12")
 sql(`UPDATE users SET role = 'staff', admin_level = NULL WHERE email = '${MODERATOR}';
      UPDATE users SET role = 'user', admin_level = NULL WHERE email = '${MANAGER}'`)
 

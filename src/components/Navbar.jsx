@@ -61,6 +61,9 @@ const triggerClasses =
  * @param {(role: string|null) => void} props.onRoleChange
  * @param {Object|null} props.user  The signed-in account; null when signed out.
  */
+/** Public links the compact (lg to xl) row leaves to the logo and "More". */
+const COMPACT_HIDDEN = ['/', '/about', '/help']
+
 export function Navbar({ role, onRoleChange, onSignOut, user }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   // Flat while the page is at the top; once content has scrolled underneath,
@@ -100,8 +103,12 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
         </Link>
 
         {/* 2. Public navigation */}
-        <nav aria-label="Main" className="hidden items-center gap-1.5 xl:flex 2xl:gap-2.5">
-          {PUBLIC_NAV.map((item) =>
+        {/* From lg (1024), not xl (UX pass, 2026-11-08): a 1366 laptop at
+            125% scaling is about 1093 CSS px wide and used to get only a
+            hamburger. Between lg and xl the logo stands for Home and About and
+            Help fold into "More"; the full row returns at xl. */}
+        <nav aria-label="Main" className="hidden items-center gap-1.5 lg:flex 2xl:gap-2.5">
+          {PUBLIC_NAV.filter((item) => !COMPACT_HIDDEN.includes(item.to)).map((item) =>
             item.children ? (
               <NavDropdown
                 key={item.label}
@@ -123,12 +130,35 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
               </NavLink>
             ),
           )}
+          {/* The links the compact row leaves out: on their own at xl, in "More" below it. */}
+          {PUBLIC_NAV.filter((item) => COMPACT_HIDDEN.includes(item.to)).map((item) => (
+            <span key={item.to} className="hidden xl:contents">
+              <NavLink to={item.to} end={item.end} className={linkClasses}>
+                {item.label}
+              </NavLink>
+            </span>
+          ))}
+          <div className="xl:hidden">
+            <NavDropdown
+              label={t('shell.navbar.more')}
+              triggerClassName={triggerClasses}
+              isActive={['/about', '/help'].includes(location.pathname)}
+            >
+              {(close) =>
+                PUBLIC_NAV.filter((item) => COMPACT_HIDDEN.includes(item.to) && item.to !== '/').map((item) => (
+                  <NavDropdownItem key={item.to} as={Link} to={item.to} onClick={close}>
+                    {item.label}
+                  </NavDropdownItem>
+                ))
+              }
+            </NavDropdown>
+          </div>
         </nav>
 
         {/* 3 and 4 sit together on the right, behind a divider: the public
             links answer "where can I go", these answer "who am I", and without
             a break between them the whole row reads as one list. */}
-        <div className="ml-auto hidden items-center gap-3 xl:flex">
+        <div className="ml-auto hidden items-center gap-3 lg:flex">
           <span className="h-7 w-px bg-border" aria-hidden="true" />
           {/* English or Filipino (Correction 7), before the account: it is a
               setting of this browser, there whether or not anybody signed in. */}
@@ -210,7 +240,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
               exist on a deployed site. The divider goes with it, or it would
               be left separating nothing. */}
           {import.meta.env.DEV && (
-            <>
+            <span className="hidden items-center gap-3 xl:flex">
               <span className="h-6 w-px bg-border" aria-hidden="true" />
               <div className="flex items-center gap-2">
                 {/* Read aloud everywhere; drawn only where the row has room
@@ -218,7 +248,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
                 <span className="sr-only text-xs text-fg-muted 2xl:not-sr-only">{t('shell.navbar.demo')}</span>
                 <DemoRoleSelector role={role} onRoleChange={onRoleChange} hideLabel />
               </div>
-            </>
+            </span>
           )}
         </div>
 
@@ -227,7 +257,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
           onClick={() => setIsMenuOpen((open) => !open)}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-menu"
-          className="ml-auto rounded-control p-2.5 text-fg hover:bg-surface-muted xl:hidden"
+          className="ml-auto rounded-control p-2.5 text-fg hover:bg-surface-muted lg:hidden"
         >
           {isMenuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           <span className="sr-only">{isMenuOpen ? t('shell.navbar.closeMenu') : t('shell.navbar.openMenu')}</span>
@@ -235,7 +265,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
       </Container>
 
       {isMenuOpen && (
-        <div id="mobile-menu" className="border-t border-border bg-panel xl:hidden">
+        <div id="mobile-menu" className="border-t border-border bg-panel lg:hidden">
           <Container className="flex flex-col py-4">
             {/* The Report menu flattens here: on a phone a submenu inside a
                 submenu is worse than two plain links. */}
