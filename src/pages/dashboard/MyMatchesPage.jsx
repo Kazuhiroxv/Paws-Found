@@ -191,7 +191,7 @@ export function MyMatchesPage() {
               className={cn(
 'shrink-0 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:-outline-offset-2',
                 selected
-                  ? 'border-brand font-medium text-brand-hover'
+                  ? 'border-brand font-semibold text-brand-hover'
                   : 'border-transparent text-fg-muted hover:text-fg',
               )}
             >
@@ -261,7 +261,7 @@ function StageBadge({ status }) {
   const [style, label] = styles[status] ?? ['bg-surface-muted text-fg-muted', status]
 
   return (
-    <span className={cn('rounded-pill px-3 py-1 text-sm font-medium', style)}>{label}</span>
+    <span className={cn('rounded-pill px-3 py-1 text-sm font-semibold', style)}>{label}</span>
   )
 }
 
@@ -306,7 +306,7 @@ function StagePanel({ match, question, iAmFinder, isBusy, onRequestVerification,
         <StatusStrip tone="info" icon={Info} title={t('myMatches.askedTitle')}>
           {question ? (
             <>
-              <span className="block font-medium text-fg">“{question}”</span>
+              <span className="block font-semibold text-fg">“{question}”</span>
               {t('myMatches.answerBelow')}
             </>
           ) : (
@@ -314,7 +314,7 @@ function StagePanel({ match, question, iAmFinder, isBusy, onRequestVerification,
               k="myMatches.noteInNotifications"
               tags={{
                 link: (text) => (
-                  <Link to="/dashboard/notifications" className="font-medium underline">
+                  <Link to="/dashboard/notifications" className="font-semibold underline">
                     {text}
                   </Link>
                 ),
@@ -416,7 +416,7 @@ function InformationReply({ matchId }) {
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span
-          className={cn('text-sm tabular-nums', tooLong ? 'font-medium text-danger' : 'text-fg-muted')}
+          className={cn('text-sm tabular-nums', tooLong ? 'font-semibold text-danger' : 'text-fg-muted')}
           aria-live="polite"
         >
           {answer.length} / {PROVIDE_INFORMATION_MAX}

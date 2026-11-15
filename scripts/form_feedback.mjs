@@ -276,6 +276,11 @@ for (const width of [390, 768, 820, 912, 1023, 1024, 1280, 1440, 1920]) {
     await clickButton(page, 'Filters')
     await pause(500)
   }
+  // UI-1B: the date filter is now presets; the two date fields sit under
+  // "Custom range".
+  await page.evaluate(() => [...document.querySelectorAll('label')]
+    .find((l) => l.textContent.trim() === 'Custom range' && l.getClientRects().length)?.click())
+  await pause(300)
   const dateVisible = await page.evaluate(() => [...document.querySelectorAll('input[type="date"]')].some((el) => el.getClientRects().length))
   check(`RW-${width}a`, `${width}px: the date filter is visible ${hasSidebar ? 'on arrival' : 'once Filters is opened'}`, dateVisible)
 

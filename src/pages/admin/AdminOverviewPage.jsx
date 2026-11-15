@@ -246,7 +246,7 @@ function FlagsCard({ openCases }) {
                     {MODERATION_REASON_LABELS[moderationCase.reason]}
                   </span>
                   <span className="text-fg-muted">{t('admin.overview.on')}</span>
-                  <Link to={`/pet/${report.id}`} className="font-medium text-brand hover:underline">
+                  <Link to={`/pet/${report.id}`} className="font-semibold text-brand hover:underline">
                     {report.petName ?? t('editReport.foundReport')}
                   </Link>
                 </p>
@@ -278,7 +278,7 @@ function SuspendedCard({ suspended }) {
               <li key={user.id} className="flex items-center gap-3 py-3 text-sm">
                 <Avatar name={user.fullName} />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-medium break-words text-fg">{user.fullName}</span>
+                  <span className="font-semibold break-words text-fg">{user.fullName}</span>
                   <span className="flex flex-wrap items-center gap-2 text-fg-muted">
                     {ROLE_LABELS[user.role]}
                     <AccountStatusBadge status={user.accountStatus} />
@@ -338,7 +338,7 @@ function RecentlyClosed({ reports }) {
                 <ReportTypeBadge reportType={report.reportType} size="sm" />
                 <Link
                   to={`/pet/${report.id}`}
-                  className="text-sm font-medium text-fg after:absolute after:inset-0 hover:underline"
+                  className="text-sm font-semibold text-fg after:absolute after:inset-0 hover:underline"
                 >
                   {report.petName ?? t('matching.sideFound', { species: speciesLabel(report.species).toLowerCase() })}
                 </Link>

@@ -89,7 +89,7 @@ export function DashboardOverviewPage() {
           do inside it, rather than a heading followed by a "Quick actions"
           strip three sections down. This is the customer's own room: it should
           greet them and then get out of the way. */}
-      <section className="hero-ground relative isolate overflow-hidden rounded-[1.5rem] border border-accent/20 px-5 py-6 sm:px-8 sm:py-8">
+      <section className="hero-ground relative isolate overflow-hidden rounded-environment border border-accent/20 px-5 py-6 sm:px-8 sm:py-8">
         <RadarOrnament tone="amber" size={420} strength={2.6} className="-top-24 -right-20" />
 
         {/* Two rows on the left: the greeting, then the two actions on a row of
@@ -340,14 +340,14 @@ function MatchRow({ match, lost, found, userId }) {
 
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="rounded-pill bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-lost">
+            <span className="rounded-pill bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-lost">
               {t('matching.possibleMatch')}
             </span>
             <span className="text-sm text-fg-muted">
               <span className="font-semibold text-fg tabular-nums">{match.score}%</span> {t('matching.compatibility')}
             </span>
           </span>
-          <span className="font-medium text-fg">
+          <span className="font-semibold text-fg">
             {mine.petName ?? t('dashboard.yourFound', { species: speciesLabel(mine.species).toLowerCase() })}
             <span className="text-fg-muted" aria-hidden="true">
               {' '}
@@ -362,7 +362,7 @@ function MatchRow({ match, lost, found, userId }) {
           </span>
         </span>
 
-        <span className="col-start-2 inline-flex items-center gap-1 text-sm font-medium text-brand group-hover:underline sm:ml-auto">
+        <span className="col-start-2 inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:underline sm:ml-auto">
           {waitingOnCoordinator ? t('dashboard.viewMatch') : t('dashboard.reviewMatch')}
           <ArrowRight size={14} aria-hidden="true" />
         </span>
@@ -438,7 +438,7 @@ function TimelineEntry({ entry, userName, isLast }) {
         aria-hidden="true"
       />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <Link to={`/pet/${entry.reportId}`} className="font-medium text-fg hover:underline">
+        <Link to={`/pet/${entry.reportId}`} className="font-semibold text-fg hover:underline">
           {title}
         </Link>
         {detail && <p className="text-sm text-fg-muted">{detail}</p>}
@@ -513,7 +513,7 @@ function ReunionCard({ report }) {
             <span className="text-sm text-fg-muted">{t('dashboard.returnedOn', { date: formatDate(returned.createdAt) })}</span>
           )}
           <span className="text-sm text-fg-muted">{report.location.city}</span>
-          <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand group-hover:underline">
+          <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:underline">
             {t('dashboard.viewCase')}
             <ArrowRight size={14} aria-hidden="true" />
           </span>

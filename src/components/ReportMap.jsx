@@ -58,7 +58,7 @@ export function ReportMap({ reports, showApproximateArea = false, height = 'h-96
         )}
       >
         <MapPinOff size={28} className="text-fg-subtle" aria-hidden="true" />
-        <p className="font-medium text-fg">{t('map.nothing')}</p>
+        <p className="font-semibold text-fg">{t('map.nothing')}</p>
         <p className="max-w-prose text-sm text-fg-muted">
           {reports.length === 0
             ? t('map.noResults')
@@ -191,7 +191,7 @@ export function WheelZoomWhenChosen() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-[1000] flex items-center justify-center bg-fg/25"
     >
-      <p className="rounded-pill bg-panel px-4 py-2 text-sm font-medium text-fg shadow-raised">
+      <p className="rounded-pill bg-panel px-4 py-2 text-sm font-semibold text-fg shadow-raised">
         {t('map.wheelHint')}
       </p>
     </div>
@@ -257,7 +257,7 @@ function ReportPopup({ report }) {
 
       <Link
         to={`/pet/${report.id}`}
-        className="inline-flex items-center gap-1 font-medium text-brand hover:underline"
+        className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
       >
         {t('map.viewReport')}
         <ArrowRight size={14} aria-hidden="true" />

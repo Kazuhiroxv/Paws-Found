@@ -15,7 +15,7 @@ export function RequiredNote({ className }) {
   return (
     <p className={className}>
       {t('ui.requiredNote.before')}{' '}
-      <span className="font-medium text-danger" aria-hidden="true">
+      <span className="font-semibold text-danger" aria-hidden="true">
         *
       </span>
       <span className="sr-only">{t('ui.requiredNote.asterisk')}</span> {t('ui.requiredNote.after')}

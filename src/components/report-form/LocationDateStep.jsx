@@ -95,7 +95,7 @@ export function LocationDateStep({ values, errors, onChange }) {
         aria-describedby={errors.contact ? 'contact-error' : undefined}
         aria-invalid={errors.contact ? true : undefined}
       >
-        <legend className="px-1 text-sm font-medium text-fg">
+        <legend className="px-1 text-sm font-semibold text-fg">
           {t('reportForm.place.reachTitle')} <span className="text-danger" aria-hidden="true">*</span>
         </legend>
 
@@ -115,7 +115,7 @@ export function LocationDateStep({ values, errors, onChange }) {
         />
 
         {errors.contact && (
-          <p id="contact-error" className="text-sm font-medium text-danger">
+          <p id="contact-error" className="text-sm font-semibold text-danger">
             {errors.contact}
           </p>
         )}
@@ -214,7 +214,7 @@ function TimeOfDayField({ value, error, onChange }) {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="text-sm font-medium text-fg">{t('reportForm.place.time')}</legend>
+      <legend className="text-sm font-semibold text-fg">{t('reportForm.place.time')}</legend>
       <div className="grid grid-cols-3 gap-2">
         <Select
           label={t('reportForm.place.hour')}
@@ -281,7 +281,7 @@ function DescriptionField({ isFound, value, error, onChange }) {
       hint={
         <>
           {t('reportForm.place.descriptionHint')}{' '}
-          <span className={cn('font-medium', enough ? 'text-fg' : 'text-fg-muted')} data-description-count>
+          <span className={cn('font-semibold', enough ? 'text-fg' : 'text-fg-muted')} data-description-count>
             {t(enough ? 'reportForm.place.countEnough' : 'reportForm.place.count', { length, min: DESCRIPTION_MIN })}
           </span>
         </>

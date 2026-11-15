@@ -184,12 +184,18 @@ export function HelpPage() {
           its own picture, cropped to the man and the cat. The whole 3:1 image
           at 390px would make them a few pixels tall. */}
       <section className="relative isolate overflow-hidden border-b border-border bg-warm-band">
-        <img
-          src={helpHero}
-          alt=""
-          className="absolute inset-0 hidden size-full object-cover object-[80%_55%] lg:block"
-          fetchPriority="high"
-        />
+        {/* Desktop-only picture (2026-11-15, Modern Web Guidance: optimize image
+            priority): the <source> applies from lg, so phones fetch a 1px
+            placeholder instead of an image they never show. */}
+        <picture>
+          <source media="(min-width: 64rem)" srcSet={helpHero} />
+          <img
+            src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+            alt=""
+            className="absolute inset-0 hidden size-full object-cover object-[80%_55%] lg:block"
+            fetchPriority="high"
+          />
+        </picture>
         {/* A light hand on the left only, for the route ribbon and the leaves
             that drift under the paragraph at some widths. Gone before the
             scene begins, so the artwork keeps its own colours. */}
@@ -264,7 +270,7 @@ export function HelpPage() {
                         <Icon size={20} aria-hidden="true" />
                       </span>
                       <span className="flex flex-col gap-1">
-                        <span className="font-medium text-fg">{topic.title}</span>
+                        <span className="font-semibold text-fg">{topic.title}</span>
                         <span className="text-sm text-fg-muted">{topic.summary}</span>
                       </span>
                     </a>
@@ -362,7 +368,7 @@ export function HelpPage() {
 function Faq({ question, answer }) {
   return (
     <details className="group rounded-card border border-border bg-panel shadow-card">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-medium text-fg [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-fg [&::-webkit-details-marker]:hidden">
         {question}
         <ChevronDown
           size={18}

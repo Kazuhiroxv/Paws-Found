@@ -70,7 +70,7 @@ export function AskPawsData() {
                 </p>
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">{t('ask.factsCaption')}</caption>
-                  <thead><tr><th className="font-medium text-fg-muted">{t('ask.fact')}</th><th className="text-right font-medium text-fg-muted">{t('ask.value')}</th></tr></thead>
+                  <thead><tr><th className="font-normal text-fg-muted">{t('ask.fact')}</th><th className="text-right font-normal text-fg-muted">{t('ask.value')}</th></tr></thead>
                   <tbody>
                     {answer.facts.map((fact) => (
                       <tr key={fact.label} className="border-t border-border">

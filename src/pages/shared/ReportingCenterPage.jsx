@@ -143,7 +143,7 @@ export function ReportingCenterPage({ user }) {
                 onClick={() => set({ section: key })}
                 className={
                   key === section
-                    ? 'rounded-pill bg-brand px-3 py-1.5 text-sm font-medium text-fg-inverted'
+                    ? 'rounded-pill bg-brand px-3 py-1.5 text-sm font-semibold text-fg-inverted'
                     : 'rounded-pill border border-border px-3 py-1.5 text-sm text-fg hover:border-border-strong'
                 }
               >
@@ -378,7 +378,7 @@ function SimpleTable({ columns, rows }) {
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="text-xs text-fg-muted">
-            {columns.map((column) => <th key={column} scope="col" className="py-1 pr-3 font-medium">{column}</th>)}
+            {columns.map((column) => <th key={column} scope="col" className="py-1 pr-3 font-semibold">{column}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -400,11 +400,11 @@ function Definitions({ definitions }) {
   if (entries.length === 0) return null
   return (
     <details className="text-sm print:block" open>
-      <summary className="cursor-pointer font-medium text-fg print:hidden">{t('analytics.definitions')}</summary>
+      <summary className="cursor-pointer font-semibold text-fg print:hidden">{t('analytics.definitions')}</summary>
       <dl className="mt-2 flex flex-col gap-2">
         {entries.map(([key, text]) => (
           <div key={key}>
-            <dt className="font-medium text-fg">{t(`analytics.m.${key}`)}</dt>
+            <dt className="font-semibold text-fg">{t(`analytics.m.${key}`)}</dt>
             {/* Written by the server in English (Filipino definitions: manual-review item). */}
             <dd lang="en" className="text-fg-muted">{text}</dd>
           </div>

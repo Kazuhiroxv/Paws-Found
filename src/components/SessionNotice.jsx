@@ -64,12 +64,12 @@ export function SessionNotice({ notice, onDismiss }) {
         <ShieldAlert size={20} className="mt-0.5 shrink-0 text-lost" aria-hidden="true" />
 
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-fg">{title}</p>
+          <p className="font-semibold text-fg">{title}</p>
           {body && <p className="text-sm text-fg-muted">{body}</p>}
           {contact && (
             <p className="text-sm text-fg-muted">
               {PROJECT_ADMINISTRATOR_NAME} ·{' '}
-              <a href={`mailto:${PROJECT_CONTACT_EMAIL}`} className="font-medium break-all text-brand hover:underline">
+              <a href={`mailto:${PROJECT_CONTACT_EMAIL}`} className="font-semibold break-all text-brand hover:underline">
                 {PROJECT_CONTACT_EMAIL}
               </a>
             </p>

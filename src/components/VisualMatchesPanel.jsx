@@ -68,11 +68,11 @@ export function VisualMatchesPanel({ report }) {
                   alt=""
                   className="size-14 shrink-0 rounded-control object-cover"
                 />
-                <p className="min-w-0 flex-1 text-sm font-medium text-fg">
+                <p className="min-w-0 flex-1 text-sm font-semibold text-fg">
                   {t('visual.candidate', { id: c.report_id, name: c.report.petName
                     || [t(`labels.reportType.${c.report.reportType}`), speciesLabel(c.report.species)].filter(Boolean).join(' · ') })}
                   {c.paired && (
-                    <span className="mt-1 block w-fit rounded-pill bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-hover">
+                    <span className="mt-1 block w-fit rounded-pill bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-hover">
                       {t('visual.alreadyPaired')}
                     </span>
                   )}
@@ -86,7 +86,7 @@ export function VisualMatchesPanel({ report }) {
               <Scores candidate={c} />
               {open === c.report_id && (
                 <MatchPairCard match={match} lost={lost} found={found} headingAs="h3"
-                  badge={<span className="text-sm font-medium text-brand">{t('visual.badge')}</span>}>
+                  badge={<span className="text-sm font-semibold text-brand">{t('visual.badge')}</span>}>
                   <Scores candidate={c} large />
                 </MatchPairCard>
               )}

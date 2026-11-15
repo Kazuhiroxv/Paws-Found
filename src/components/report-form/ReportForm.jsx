@@ -409,7 +409,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
           )}
 
           {!online && (
-            <p role="status" className="text-sm font-medium text-fg" data-offline-form>
+            <p role="status" className="text-sm font-semibold text-fg" data-offline-form>
               {t('reportForm.offline')}
             </p>
           )}
@@ -551,7 +551,7 @@ export function NewReportForm({ reportType, guidance }) {
     return (
       <p role="alert" className="text-fg">
         {t('reportForm.draftGone')}{' '}
-        <Link to="/dashboard/reports" className="font-medium text-brand underline">
+        <Link to="/dashboard/reports" className="font-semibold text-brand underline">
           {t('reportForm.seeMyReports')}
         </Link>
         .
@@ -562,7 +562,7 @@ export function NewReportForm({ reportType, guidance }) {
     return (
       <p role="alert" className="text-fg">
         {t('reportForm.draftOtherType', { type: REPORT_TYPE_LABELS[draft.reportType] ?? draft.reportType })}{' '}
-        <Link to={`/report/${draft.reportType}?draft=${draft.id}`} className="font-medium text-brand underline">
+        <Link to={`/report/${draft.reportType}?draft=${draft.id}`} className="font-semibold text-brand underline">
           {t('reportForm.openThere')}
         </Link>
         .

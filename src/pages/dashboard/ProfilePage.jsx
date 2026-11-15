@@ -135,7 +135,7 @@ function AccountSecurity({ email }) {
                   <Rich
                     k="profile.resetSent"
                     vars={{ email }}
-                    tags={{ b: (text) => <strong className="font-medium">{text}</strong> }}
+                    tags={{ b: (text) => <strong className="font-semibold">{text}</strong> }}
                   />
                 </span>
               </p>
@@ -327,7 +327,7 @@ function ProfileForm({ user, onSaved }) {
                 placeholder={t('profile.locationPlaceholder')}
                 error={fieldErrors.preferredLocation}
               />
-              <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-fg">
                 <MapPin size={15} className="shrink-0 text-brand" aria-hidden="true" />
                 {t('profile.locationPrivate')}
               </p>
@@ -380,7 +380,7 @@ function ProfileForm({ user, onSaved }) {
               // One setting per row: its name, what it covers, and the box.
               <li key={pref}>
                 <Checkbox
-                  label={<span className="font-medium">{t(`profile.prefs.${pref}`)}</span>}
+                  label={<span className="font-semibold">{t(`profile.prefs.${pref}`)}</span>}
                   hint={t(`profile.prefs.${pref}Hint`)}
                   checked={form[pref]}
                   onChange={(event) => change(pref, event.target.checked)}
@@ -418,7 +418,7 @@ function ProfileForm({ user, onSaved }) {
             <Rich
               k="profile.savedNotSent"
               vars={{ email: saved.emailTo }}
-              tags={{ b: (text) => <strong className="font-medium">{text}</strong> }}
+              tags={{ b: (text) => <strong className="font-semibold">{text}</strong> }}
             />
           </p>
         ) : (
@@ -460,23 +460,23 @@ function PendingEmail({ current, pending }) {
         <Rich
           k="profile.pending.sent"
           vars={{ email: pending }}
-          tags={{ b: (text) => <strong className="font-medium break-all">{text}</strong> }}
+          tags={{ b: (text) => <strong className="font-semibold break-all">{text}</strong> }}
         />
       </p>
       <p className="mt-1">
         <Rich
           k="profile.pending.current"
           vars={{ email: current }}
-          tags={{ b: (text) => <strong className="font-medium break-all">{text}</strong> }}
+          tags={{ b: (text) => <strong className="font-semibold break-all">{text}</strong> }}
         />
       </p>
       <dl className="mt-3 grid gap-x-4 gap-y-1.5 sm:grid-cols-[auto_1fr]">
         <dt className="text-fg-muted">{t('profile.pending.currentLabel')}</dt>
-        <dd className="font-medium break-all">{current}</dd>
+        <dd className="font-semibold break-all">{current}</dd>
         <dt className="text-fg-muted">{t('profile.pending.newLabel')}</dt>
-        <dd className="font-medium break-all">{pending}</dd>
+        <dd className="font-semibold break-all">{pending}</dd>
         <dt className="text-fg-muted">{t('profile.pending.status')}</dt>
-        <dd className="font-medium">{t('profile.pending.statusValue')}</dd>
+        <dd className="font-semibold">{t('profile.pending.statusValue')}</dd>
       </dl>
     </div>
   )

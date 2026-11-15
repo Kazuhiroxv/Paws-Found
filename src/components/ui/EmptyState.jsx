@@ -25,7 +25,7 @@ export function EmptyState({ illustration, icon: Icon, title, description, actio
       {/* Decorative: the title and description carry the meaning. */}
       {illustration && <img src={illustration} alt="" className="mb-2 w-full max-w-56" />}
       {!illustration && Icon && <Icon size={28} className="text-fg-subtle" aria-hidden="true" />}
-      <p className="font-medium text-fg">{title}</p>
+      <p className="font-semibold text-fg">{title}</p>
       {description && <p className="max-w-prose text-sm text-fg-muted">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

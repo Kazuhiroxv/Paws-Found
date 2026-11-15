@@ -8,7 +8,7 @@ const linkClasses = ({ isActive }) =>
   cn(
     'flex items-center gap-2 rounded-control px-3 py-2 text-sm transition-colors',
     isActive
-      ? 'bg-brand-soft font-medium text-brand-hover'
+      ? 'bg-brand-soft font-semibold text-brand-hover'
       : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
   )
 
@@ -67,7 +67,7 @@ export function Sidebar({ label, items, counts }) {
           onClick={() => setIsOpen((open) => !open)}
           aria-expanded={isOpen}
           aria-controls={menuId}
-          className="flex w-full items-center justify-between gap-3 rounded-control border border-border-strong bg-panel px-3.5 py-2.5 text-sm font-medium text-fg"
+          className="flex w-full items-center justify-between gap-3 rounded-control border border-border-strong bg-panel px-3.5 py-2.5 text-sm font-semibold text-fg"
         >
           <span className="flex items-center gap-2">
             <CurrentIcon size={16} className="text-brand" aria-hidden="true" />
@@ -98,7 +98,7 @@ export function Sidebar({ label, items, counts }) {
 
 function CountBadge({ count }) {
   return (
-    <span className="ml-auto min-w-6 rounded-pill bg-surface-muted px-2 py-0.5 text-center text-xs font-medium text-fg tabular-nums">
+    <span className="ml-auto min-w-6 rounded-pill bg-surface-muted px-2 py-0.5 text-center text-xs font-semibold text-fg tabular-nums">
       {count}
       <span className="sr-only"> {t('shell.workspace.item', { count })}</span>
     </span>

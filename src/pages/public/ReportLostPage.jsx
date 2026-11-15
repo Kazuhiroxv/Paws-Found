@@ -51,7 +51,7 @@ export function ReportLostPage() {
           <p className="text-fg">{t('reportPage.lostLead')}</p>
 
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <li className="flex items-center gap-2 font-medium text-lost">
+            <li className="flex items-center gap-2 font-semibold text-lost">
               <Clock size={15} className="shrink-0" aria-hidden="true" />
               {t('reportPage.lostUrgent')}
             </li>

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { Suspense } from 'react'
+import { RouteFallback } from '@/components/RouteFallback'
 import { OfflineNotice } from '@/components/OfflineNotice'
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Navbar } from '@/components/Navbar'
@@ -163,7 +165,9 @@ export function RootLayout({
             canvasFor(pathname),
           )}
         />
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {!isWorkspace && <Footer />}

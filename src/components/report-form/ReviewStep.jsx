@@ -74,7 +74,7 @@ export function ReviewStep({ values, onEditStep }) {
                   className="size-24 rounded-control object-cover"
                 />
                 {photo === primaryPhoto && (
-                  <span className="absolute bottom-1 left-1 rounded-sm bg-panel/90 px-1 text-[0.6875rem] font-medium text-fg">
+                  <span className="absolute bottom-1 left-1 rounded-sm bg-panel/90 px-1 text-[0.6875rem] font-semibold text-fg">
                     {t('reportForm.review.main')}
                   </span>
                 )}
@@ -95,7 +95,7 @@ export function ReviewStep({ values, onEditStep }) {
           k="disclaimer.short.submit"
           tags={{
             link: (text) => (
-              <Link to="/disclaimer" target="_blank" rel="noopener" className="font-medium text-brand underline">
+              <Link to="/disclaimer" target="_blank" rel="noopener" className="font-semibold text-brand underline">
                 {text}
               </Link>
             ),
@@ -131,7 +131,7 @@ function SectionHeading({ title, onEdit }) {
       <button
         type="button"
         onClick={onEdit}
-        className="text-sm font-medium text-brand hover:text-brand-hover hover:underline"
+        className="text-sm font-semibold text-brand hover:text-brand-hover hover:underline"
       >
         {t('common.edit')}<span className="sr-only"> {title}</span>
       </button>

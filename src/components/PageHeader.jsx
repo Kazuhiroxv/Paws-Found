@@ -57,7 +57,7 @@ export function PageHeader({
 
           <div className="flex flex-col gap-0.5">
             {eyebrow && (
-              <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{eyebrow}</p>
+              <p className="text-xs font-normal tracking-wide text-fg-muted uppercase">{eyebrow}</p>
             )}
             <h1
               className={cn(

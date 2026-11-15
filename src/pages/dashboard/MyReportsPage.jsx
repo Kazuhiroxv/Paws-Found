@@ -62,7 +62,7 @@ const PUBLISHED = PUBLICATION_STATUSES.PUBLISHED
  * resolving conflicts, so a second `px-*` would not reliably win.
  */
 const outlineTrigger =
-  'inline-flex items-center gap-1.5 rounded-control border border-border-strong bg-panel py-1.5 text-sm font-medium text-fg transition-colors hover:bg-surface-muted'
+  'inline-flex items-center gap-1.5 rounded-control border border-border-strong bg-panel py-1.5 text-sm font-semibold text-fg transition-colors hover:bg-surface-muted'
 
 async function loadMyReports() {
   const user = await userService.getCurrentUser()
@@ -178,7 +178,7 @@ export function MyReportsPage() {
             className={cn(
               '-mb-px border-b-2 px-3 py-2 text-sm transition-colors',
               tab === item.id
-                ? 'border-brand font-medium text-brand-hover'
+                ? 'border-brand font-semibold text-brand-hover'
                 : 'border-transparent text-fg-muted hover:text-fg',
             )}
           >
@@ -372,7 +372,7 @@ function ReportCaseCard({ report, openMatches, onClose }) {
           </p>
 
           {openMatches.length > 0 && (
-            <p className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-control bg-accent-soft px-2.5 py-1 text-sm font-medium text-lost">
+            <p className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-control bg-accent-soft px-2.5 py-1 text-sm font-semibold text-lost">
               <Heart size={14} aria-hidden="true" />
               {t('myReports.matchesAvailable', { count: openMatches.length })}
             </p>
@@ -393,7 +393,7 @@ function ReportCaseCard({ report, openMatches, onClose }) {
             </p>
           )}
           {isPublished && report.status === REPORT_STATUSES.RETURNED && (
-            <p className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-medium text-success-ink">
+            <p className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-success-ink">
               <CircleCheck size={14} aria-hidden="true" />
               {isFound ? t('myReports.returnedOwner') : t('myReports.backHome')}
             </p>
@@ -584,7 +584,7 @@ function DraftCard({ draft, onDelete }) {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <ReportTypeBadge reportType={draft.reportType} size="sm" />
-            <span className="inline-flex items-center rounded-pill border border-dashed border-border-strong px-2.5 py-0.5 text-xs font-medium text-fg">
+            <span className="inline-flex items-center rounded-pill border border-dashed border-border-strong px-2.5 py-0.5 text-xs font-semibold text-fg">
               {t('labels.publication.draft')}
             </span>
           </div>

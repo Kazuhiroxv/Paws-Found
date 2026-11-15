@@ -88,7 +88,7 @@ export function VoiceInput({ onText }) {
             <option value="en-PH">{t('aiAssist.voice.english')}</option>
           </select>
         </label>
-        {listening && <span role="status" className="text-sm font-medium text-brand">{t('aiAssist.voice.listening')}</span>}
+        {listening && <span role="status" className="text-sm font-semibold text-brand">{t('aiAssist.voice.listening')}</span>}
       </div>
       {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
       <p className="text-xs text-fg-muted">{t('aiAssist.voice.privacy')}</p>

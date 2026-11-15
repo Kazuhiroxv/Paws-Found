@@ -90,7 +90,7 @@ export function MonthlyReportsChart({ months }) {
 
       <p className="text-sm text-fg-muted">
         {t('chart.totalsNote')}{' '}
-        <span className="font-medium text-fg">{t('chart.reports', { count: filed })}</span>{' '}
+        <span className="font-semibold text-fg">{t('chart.reports', { count: filed })}</span>{' '}
         {t('chart.filed')}
       </p>
     </div>

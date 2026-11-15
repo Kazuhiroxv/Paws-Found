@@ -23,7 +23,7 @@ export const PRIVACY_NOTICE_VERSION = '2026-10-03'
 
 /** Bold and italic inside a sentence, as the dictionary marks them. */
 const EMPHASIS = {
-  b: (text) => <strong className="font-medium text-fg">{text}</strong>,
+  b: (text) => <strong className="font-semibold text-fg">{text}</strong>,
   i: (text) => <em>{text}</em>,
 }
 
@@ -129,7 +129,7 @@ export function PrivacyPage() {
         <dl className="flex flex-col gap-2 rounded-card border border-border bg-layer p-4 text-sm not-italic">
           <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
             <dt className="text-fg-muted sm:w-28">{t('privacy.who.contact')}</dt>
-            <dd className="font-medium text-fg">{t('privacy.who.contactValue')}</dd>
+            <dd className="font-semibold text-fg">{t('privacy.who.contactValue')}</dd>
           </div>
           <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
             <dt className="text-fg-muted sm:w-28">{t('privacy.who.institution')}</dt>
@@ -140,7 +140,7 @@ export function PrivacyPage() {
             <dd>
               <a
                 href={`mailto:${PROJECT_CONTACT_EMAIL}`}
-                className="font-medium break-all text-brand hover:underline"
+                className="font-semibold break-all text-brand hover:underline"
               >
                 {PROJECT_CONTACT_EMAIL}
               </a>

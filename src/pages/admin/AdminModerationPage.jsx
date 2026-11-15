@@ -126,7 +126,7 @@ export function AdminModerationPage() {
               className={cn(
                 'inline-flex items-center gap-2 rounded-pill border px-3.5 py-1.5 text-sm transition-colors',
                 isSelected
-                  ? 'border-brand-soft bg-brand-soft font-medium text-brand-hover'
+                  ? 'border-brand-soft bg-brand-soft font-semibold text-brand-hover'
                   : 'border-border-strong bg-panel text-fg-muted hover:text-fg',
               )}
             >
@@ -277,7 +277,7 @@ function ModerationCase({ moderationCase, report, reporter, reportedBy, admin, o
                 <Avatar name={reporter.fullName} size="sm" />
                 {reporter.fullName}
                 {reporter.accountStatus === 'suspended' && (
-                  <span className="font-medium text-danger">· {t('admin.moderation.accountSuspended')}</span>
+                  <span className="font-semibold text-danger">· {t('admin.moderation.accountSuspended')}</span>
                 )}
               </p>
               <p className="line-clamp-2 text-sm text-fg-muted">{report.description}</p>
@@ -287,7 +287,7 @@ function ModerationCase({ moderationCase, report, reporter, reportedBy, admin, o
                   sibling of the title link, never inside it. */}
               <Link
                 to={`/pet/${report.id}`}
-                className="relative self-start text-sm font-medium text-brand hover:underline"
+                className="relative self-start text-sm font-semibold text-brand hover:underline"
               >
                 {t('admin.reports.openFull')}
                 <ArrowRight size={14} className="ml-1 inline" aria-hidden="true" />
@@ -338,7 +338,7 @@ function ModerationCase({ moderationCase, report, reporter, reportedBy, admin, o
               </div>
 
               <div className="flex flex-col gap-2 border-t border-danger/20 pt-4">
-                <p className="flex items-center gap-1.5 text-sm font-medium text-fg">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-fg">
                   <AlertTriangle size={15} className="shrink-0 text-danger" aria-hidden="true" />
                   {t('admin.moderation.closeThese')}
                 </p>
@@ -390,7 +390,7 @@ function ModerationCase({ moderationCase, report, reporter, reportedBy, admin, o
                 <p>{t('admin.moderation.confirmBody')}</p>
                 {asking === 'suspend' && (
                   <p>
-                    <span className="font-medium">{reporter.fullName}</span>{' '}
+                    <span className="font-semibold">{reporter.fullName}</span>{' '}
                     {t('admin.moderation.suspendBody')}
                   </p>
                 )}
@@ -426,7 +426,7 @@ function DecisionRecord({ moderationCase, reportedBy }) {
         <li className="flex gap-2">
           <span className="mt-1.5 size-2 shrink-0 rounded-full bg-status-match" aria-hidden="true" />
           <span>
-            <span className="font-medium text-fg">{t('admin.moderation.flagged')}</span>
+            <span className="font-semibold text-fg">{t('admin.moderation.flagged')}</span>
             <span className="text-fg-muted">
               {' '}
               {t('dashboard.by', { name: reportedBy.fullName })} · {formatCardDate(moderationCase.createdAt)}
@@ -442,7 +442,7 @@ function DecisionRecord({ moderationCase, reportedBy }) {
             aria-hidden="true"
           />
           <span>
-            <span className="font-medium text-fg">
+            <span className="font-semibold text-fg">
               {dismissed ? t('admin.state.moderation.dismissed') : t('admin.state.moderation.actioned')}
             </span>
             <span className="text-fg-muted">

@@ -142,3 +142,7 @@ the decision needed, and continue only if that won't make later changes harder.
 - AI Usage Log (a course requirement; keep it current): `docs/ai-usage-log.md`.
 - Comments and docs that cite `CLAUDE.md §N` use the numbering before 2026-10-06 (commit
   `d7f7435`). The map to current locations is at the end of `docs/project-brief.md`.
+
+## 10. Browser compatibility
+
+This project's browser compatibility target is Baseline Widely Available. Newer web-platform features may be used only as progressive enhancement with a fully usable fallback. Modern Web Guidance (installed plugin) advises implementation only; it does not override approved art direction, privacy, roles, AI governance or business logic.

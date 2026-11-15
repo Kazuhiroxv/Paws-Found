@@ -112,7 +112,7 @@ export function StaffOverviewPage() {
               <ReportTypeBadge reportType={report.reportType} size="sm" />
               <Link
                 to={`/pet/${report.id}`}
-                className="text-sm font-medium text-fg after:absolute after:inset-0 hover:underline"
+                className="text-sm font-semibold text-fg after:absolute after:inset-0 hover:underline"
               >
                 {report.petName ?? t('matching.sideFound', { species: speciesLabel(report.species).toLowerCase() })}
               </Link>
@@ -203,7 +203,7 @@ function AttentionRow({ match, lostReport, foundReport, to, actionLabel, primary
             <span className="font-semibold text-fg tabular-nums">{match.score}%</span> {t('matching.compatibility')}
           </span>
         </div>
-        <p className="font-medium text-fg">
+        <p className="font-semibold text-fg">
           <PairingName lost={lostReport} found={foundReport} />
         </p>
         <p className="text-sm text-fg-muted">

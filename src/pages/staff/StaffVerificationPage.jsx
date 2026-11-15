@@ -263,7 +263,7 @@ function DecisionPanel({ match, staff, lost, found, owner, finder, replies, onDe
       {/* Contact details: staff only. */}
       <div className="flex flex-col gap-3">
         <h4 className="text-sm font-semibold text-fg">{t('staff.verify.details')}</h4>
-        <p className="flex items-start gap-2 rounded-control border border-danger/25 bg-danger-soft px-3 py-2 text-sm font-medium text-fg">
+        <p className="flex items-start gap-2 rounded-control border border-danger/25 bg-danger-soft px-3 py-2 text-sm font-semibold text-fg">
           <Lock size={15} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
           {t('staff.verify.staffOnly')}
         </p>
@@ -336,11 +336,11 @@ function DecisionPanel({ match, staff, lost, found, owner, finder, replies, onDe
           say what actually happens, because the difference between the three is
           consequence, not colour, and Confirm closes two cases for good. */}
       <dl className="-mt-1 grid gap-x-6 gap-y-1.5 text-sm text-fg-muted sm:grid-cols-[auto_1fr]">
-        <dt className="font-medium text-fg">{t('staff.verify.confirm')}</dt>
+        <dt className="font-semibold text-fg">{t('staff.verify.confirm')}</dt>
         <dd>{t('staff.verify.confirmMeans')}</dd>
-        <dt className="font-medium text-fg">{t('staff.verify.requestInfo')}</dt>
+        <dt className="font-semibold text-fg">{t('staff.verify.requestInfo')}</dt>
         <dd>{t('staff.verify.requestMeans')}</dd>
-        <dt className="font-medium text-fg">{t('myMatches.notSame')}</dt>
+        <dt className="font-semibold text-fg">{t('myMatches.notSame')}</dt>
         <dd>{t('staff.verify.rejectMeans')}</dd>
       </dl>
 
@@ -380,7 +380,7 @@ function DecisionPanel({ match, staff, lost, found, owner, finder, replies, onDe
 function ContactCard({ role, person }) {
   return (
     <li className="flex flex-col gap-1 rounded-control border border-border bg-panel p-3 text-sm">
-      <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{role}</p>
+      <p className="text-xs font-normal tracking-wide text-fg-muted uppercase">{role}</p>
       <p className="font-semibold text-fg">{person?.fullName ?? t('detail.unknown')}</p>
       <p className="flex min-w-0 items-center gap-1.5 text-fg-muted">
         <Mail size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
@@ -501,7 +501,7 @@ function Completeness({ lost, found, match }) {
               <CircleAlert size={17} className="mt-0.5 shrink-0 text-lost" aria-hidden="true" />
             )}
             <span className="flex min-w-0 flex-col">
-              <span className="text-sm font-medium text-fg">
+              <span className="text-sm font-semibold text-fg">
                 {check.label}
                 {/* The word, not only the icon and its colour. */}
                 <span className="sr-only">{check.ok ? t('staff.verify.checks.fine') : t('staff.verify.checks.needsLook')}</span>
@@ -542,7 +542,7 @@ function Replies({ replies }) {
       <ul className="flex flex-col gap-2">
         {replies.map((reply) => (
           <li key={reply.id} className="rounded-control border border-brand/25 bg-brand-soft/60 px-3 py-2.5">
-            <p lang="en" className="text-sm font-medium text-fg">{reply.title}</p>
+            <p lang="en" className="text-sm font-semibold text-fg">{reply.title}</p>
             <p className="mt-1 text-sm whitespace-pre-line text-fg">{reply.body}</p>
             <p className="mt-1 text-xs text-fg-muted">{formatDateTime(reply.createdAt)}</p>
           </li>

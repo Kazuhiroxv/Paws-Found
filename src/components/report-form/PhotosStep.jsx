@@ -171,7 +171,7 @@ export function PhotosStep({ values, onChange }) {
 
       {/* Said in words and announced, so "how many more can I add?" never
           needs counting thumbnails. */}
-      <p className="text-sm font-medium text-fg" aria-live="polite" data-photo-count>
+      <p className="text-sm font-semibold text-fg" aria-live="polite" data-photo-count>
         {t(values.photos.length >= PHOTO_RULES.maxCount ? 'reportForm.photos.countFull' : 'reportForm.photos.count', {
           count: values.photos.length,
           max: PHOTO_RULES.maxCount,
@@ -206,7 +206,7 @@ export function PhotosStep({ values, onChange }) {
                   className="aspect-4/3 w-full rounded-control bg-surface-muted object-cover"
                 />
                 {photo.isPrimary && (
-                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-pill bg-panel/90 px-2.5 py-1 text-xs font-medium text-brand-hover shadow-card backdrop-blur-sm">
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-pill bg-panel/90 px-2.5 py-1 text-xs font-semibold text-brand-hover shadow-card backdrop-blur-sm">
                     <Star size={12} aria-hidden="true" />
                     {t('reportForm.photos.main')}
                   </span>

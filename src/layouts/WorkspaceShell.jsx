@@ -11,7 +11,7 @@ const linkClasses = ({ isActive }) =>
   cn(
     'flex items-center gap-2.5 rounded-control px-3 py-2 text-sm transition-colors',
     isActive
-      ? 'bg-brand-soft font-medium text-brand-hover'
+      ? 'bg-brand-soft font-semibold text-brand-hover'
       : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
   )
 
@@ -67,7 +67,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
               <Icon size={16} className="shrink-0" aria-hidden="true" />
               <span className="whitespace-nowrap">{item.label}</span>
               {count > 0 && (
-                <span className="ml-auto min-w-6 rounded-pill bg-surface-muted px-2 py-0.5 text-center text-xs font-medium text-fg tabular-nums">
+                <span className="ml-auto min-w-6 rounded-pill bg-surface-muted px-2 py-0.5 text-center text-xs font-semibold text-fg tabular-nums">
                   {/* Says what is counted when the page's own figures would
                       not: "Open 25" rather than a bare 25 beside tiles that
                       read 32, 19 and 6. */}
@@ -89,7 +89,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
     <div className="flex flex-col gap-1 border-t border-border pt-3">
       {user && (
         <div className="px-3 pb-1">
-          <p className="truncate text-sm font-medium text-fg">{user.fullName}</p>
+          <p className="truncate text-sm font-semibold text-fg">{user.fullName}</p>
           {/* "Administrator — Moderator", "Super Administrator": which part
               of Administration this is (Correction 6). */}
           <p className="truncate text-xs text-fg-muted">{roleLabel(user)}</p>
@@ -142,7 +142,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
           onClick={() => setIsMenuOpen((open) => !open)}
           aria-expanded={isMenuOpen}
           aria-controls={menuId}
-          className="flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-sm font-medium text-fg"
+          className="flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-sm font-semibold text-fg"
         >
           {isMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
           {label}
@@ -172,7 +172,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
         </Link>
 
         <div className="px-4 pt-4 pb-2">
-          <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{label}</p>
+          <p className="text-xs font-normal tracking-wide text-fg-muted uppercase">{label}</p>
         </div>
 
         <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">

@@ -56,7 +56,7 @@ export function Timeline({ entries, actorNames = {} }) {
             </div>
 
             <div className={cn('flex flex-col gap-0.5', isLast ? 'pb-0' : 'pb-5')}>
-              <p className="text-sm font-medium text-fg">
+              <p className="text-sm font-semibold text-fg">
                 {REPORT_STATUS_LABELS[entry.status] ?? entry.status}
               </p>
               <p className="text-sm text-fg-muted">{entry.note || (STATUS_COPY.includes(entry.status) ? t(`ui.timeline.${entry.status}`) : '')}</p>

@@ -38,7 +38,7 @@ export function PetCard({ report, statusVariant = 'dot', className }) {
         // Level 3 at rest, level 4 under the pointer: lifting is how a card
         // says it can be clicked (see `card-interactive` in index.css).
         'card-interactive hover:border-border-strong',
-        'focus-within:-translate-y-0.5 focus-within:border-border-strong focus-within:shadow-hover',
+        'focus-within:-translate-y-0.5 focus-within:border-border-strong focus-within:shadow-raised',
         className,
       )}
     >
@@ -60,7 +60,7 @@ export function PetCard({ report, statusVariant = 'dot', className }) {
           className="absolute top-3 left-3 shadow-card"
         />
 
-        <span className="absolute top-3 right-3 rounded-pill bg-panel/90 px-3 py-1 text-sm font-medium text-fg shadow-card backdrop-blur-sm">
+        <span className="absolute top-3 right-3 rounded-pill bg-panel/90 px-3 py-1 text-sm font-semibold text-fg shadow-card backdrop-blur-sm">
           {formatCardDate(report.incidentDate)}
         </span>
       </div>

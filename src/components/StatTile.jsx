@@ -31,7 +31,7 @@ export function StatTile({ icon: Icon, label, value, to, emphasis = false, class
       <span className={cn('font-semibold text-fg', emphasis ? 'text-4xl' : 'text-2xl')}>
         {value}
       </span>
-      <span className={cn('text-sm', emphasis ? 'font-medium text-fg' : 'text-fg-muted')}>
+      <span className={cn('text-sm', emphasis ? 'font-semibold text-fg' : 'text-fg-muted')}>
         {label}
       </span>
     </>

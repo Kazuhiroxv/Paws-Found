@@ -329,8 +329,8 @@ for (const { tag, width, device } of [
   const page = await browser.newPage()
   await page.setViewport({ width: 1280, height: 900 })
   await page.goto(BASE + '/explore', { waitUntil: 'networkidle2' })
-  await page.evaluate(() => [...document.querySelectorAll('button')]
-    .filter((b) => /Size and colour|Place/.test(b.textContent)).forEach((b) => b.click()))
+  // UI-1B: the filter groups start open; open any that are not.
+  await page.evaluate(() => [...document.querySelectorAll('aside button[aria-expanded="false"]')].forEach((b) => b.click()))
   await pause(500)
   const size = await fieldInfo(page, 'Size')
   const colour = await fieldInfo(page, 'Colour')
@@ -347,7 +347,10 @@ for (const { tag, width, device } of [
     cityBefore.disabled && !cityAfter.disabled && cityAfter.options.includes('City of Makati') && chip)
   await setField(page, 'City or municipality', '1380300000')
   await pause(1500)
-  const names = await page.evaluate(() => document.body.innerText.includes('City: City of Makati'))
+  // UI-1B: the chip shows the value ("City of Makati"); its accessible name
+  // carries the full description.
+  const names = await page.evaluate(() => [...document.querySelectorAll('button[aria-label]')]
+    .some((b) => b.getAttribute('aria-label').includes('City: City of Makati') && b.textContent.includes('City of Makati')))
   check('EX-3', 'Explore: choosing a city filters by it, and says so in words', names)
   await page.close()
 }

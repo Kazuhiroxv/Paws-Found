@@ -9,7 +9,7 @@ import { t } from '@/i18n'
 
 const STORAGE_KEY = 'paws:privacy-notice'
 const SHORT_VERSION = ['name', 'phone', 'location', 'password', 'activity']
-const EMPHASIS = { b: (text) => <strong className="font-medium text-fg">{text}</strong> }
+const EMPHASIS = { b: (text) => <strong className="font-semibold text-fg">{text}</strong> }
 
 function readAgreed() {
   try {
@@ -122,7 +122,7 @@ export function PrivacyConsentDialog({ user, version, onAgreed }) {
         ref={barRef}
         aria-label={t('shell.privacyConsent.title')}
         data-privacy-reading=""
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-panel shadow-lg print:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-panel shadow-raised print:hidden"
       >
         <Container className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
           <ShieldCheck size={20} className="shrink-0 text-brand" aria-hidden="true" />

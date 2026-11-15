@@ -135,7 +135,7 @@ export function NotificationsPage({
                 className={cn(
                   '-mb-px border-b-2 px-3 py-2 text-sm transition-colors',
                   selected
-                    ? 'border-brand font-medium text-brand-hover'
+                    ? 'border-brand font-semibold text-brand-hover'
                     : 'border-transparent text-fg-muted hover:text-fg',
                 )}
               >
@@ -219,7 +219,7 @@ export function NotificationsPage({
                               that way (Correction 7): marked as English, so a
                               screen reader reading the Filipino page says
                               them right. */}
-                          <h3 lang="en" className={cn('text-fg', unread ? 'font-semibold' : 'font-medium')}>
+                          <h3 lang="en" className={cn('text-fg', unread ? 'font-semibold' : 'font-semibold')}>
                             {notification.title}
                           </h3>
                           {unread && (
@@ -243,7 +243,7 @@ export function NotificationsPage({
                             <Link
                               to={`/pet/${notification.reportId}`}
                               onClick={readOnFollow}
-                              className="py-1 text-sm font-medium text-brand hover:underline"
+                              className="py-1 text-sm font-semibold text-brand hover:underline"
                             >
                               {t('map.viewReport')}
                             </Link>
@@ -252,7 +252,7 @@ export function NotificationsPage({
                             <Link
                               to={`${matchPath}#match-${notification.matchId}`}
                               onClick={readOnFollow}
-                              className="py-1 text-sm font-medium text-brand hover:underline"
+                              className="py-1 text-sm font-semibold text-brand hover:underline"
                             >
                               {t('notifications.seeMatch')}
                             </Link>

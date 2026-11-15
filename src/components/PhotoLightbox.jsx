@@ -120,7 +120,7 @@ function LightboxDialog({ onClose, src, alt, index = 0, total = 1, onStep }) {
             <StepButton side="left" onClick={() => onStep(-1)} />
             <StepButton side="right" onClick={() => onStep(1)} />
 
-            <p className="rounded-pill bg-fg/70 px-3 py-1 text-sm font-medium text-fg-inverted tabular-nums">
+            <p className="rounded-pill bg-fg/70 px-3 py-1 text-sm font-semibold text-fg-inverted tabular-nums">
               {index + 1} / {total}
               <span className="sr-only">
                 {' '}

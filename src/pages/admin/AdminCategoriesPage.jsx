@@ -188,7 +188,7 @@ export function AdminCategoriesPage() {
                   ) : (
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-medium text-fg">{category.label}</p>
+                        <p className="font-semibold text-fg">{category.label}</p>
                         <CategoryStatusBadge isActive={category.isActive} />
                       </div>
                       <p className="text-sm text-fg-muted">
@@ -221,16 +221,16 @@ export function AdminCategoriesPage() {
                   above it until the desktop rail replaces the bar. */}
               <thead className="sticky top-[55px] z-10 lg:top-0 border-b border-border bg-surface-muted text-fg shadow-[0_1px_0_var(--color-border)] [&>tr>th:first-child]:rounded-tl-card [&>tr>th:last-child]:rounded-tr-card">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 font-medium">
+                  <th scope="col" className="px-4 py-2.5 font-semibold">
                     {t('admin.categories.category')}
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('nav.reports')}
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('filters.status')}
                   </th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                  <th scope="col" className="px-4 py-2.5 text-right font-semibold">
                     {t('detail.actions')}
                   </th>
                 </tr>
@@ -260,7 +260,7 @@ export function AdminCategoriesPage() {
                   return (
                     <tr key={category.id} className="align-middle transition-colors hover:bg-surface">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-fg">{category.label}</p>
+                        <p className="font-semibold text-fg">{category.label}</p>
                         <p className="text-fg-muted">
                           {t('admin.categories.storedAs')} <code>{category.id}</code>
                         </p>
@@ -321,11 +321,11 @@ export function AdminCategoriesPage() {
         >
           {asking.kind === 'delete' ? (
             <p>
-              <span className="font-medium">{asking.category.label}</span> {t('admin.categories.deleteBody')}
+              <span className="font-semibold">{asking.category.label}</span> {t('admin.categories.deleteBody')}
             </p>
           ) : (
             <p>
-              <span className="font-medium">{asking.category.label}</span>{' '}
+              <span className="font-semibold">{asking.category.label}</span>{' '}
               {t('admin.categories.deactivateBody', { count: usage[asking.category.id] ?? 0 })}
             </p>
           )}

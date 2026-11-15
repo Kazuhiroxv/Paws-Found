@@ -110,15 +110,15 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
                 <caption className="sr-only">{t('revision.compareCaption')}</caption>
                 <thead>
                   <tr className="text-xs text-fg-muted">
-                    <th scope="col" className="py-1 pr-2 font-medium">{t('revision.field')}</th>
-                    <th scope="col" className="py-1 pr-2 font-medium">{t('revision.approved')}</th>
-                    <th scope="col" className="py-1 font-medium">{t('revision.proposed')}</th>
+                    <th scope="col" className="py-1 pr-2 font-semibold">{t('revision.field')}</th>
+                    <th scope="col" className="py-1 pr-2 font-semibold">{t('revision.approved')}</th>
+                    <th scope="col" className="py-1 font-semibold">{t('revision.proposed')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pending.changes.map((change, index) => (
                     <tr key={`${change.field}-${change.imageId ?? index}`} className="border-t border-border align-top">
-                      <th scope="row" className="py-1.5 pr-2 font-medium text-fg">{t(`revision.fields.${change.field}`)}</th>
+                      <th scope="row" className="py-1.5 pr-2 font-semibold text-fg">{t(`revision.fields.${change.field}`)}</th>
                       <td className="py-1.5 pr-2 text-fg-muted">{shown(change, change.approved)}</td>
                       <td className="py-1.5 text-fg">{shown(change, change.proposed)}</td>
                     </tr>
@@ -129,7 +129,7 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
 
             {pending.newPhotos.length > 0 && (
               <div className="flex flex-col gap-2">
-                <p className="text-sm font-medium text-fg">
+                <p className="text-sm font-semibold text-fg">
                   {t('revision.newPhotos', { count: pending.newPhotos.length })}
                 </p>
                 <ul className="grid grid-cols-3 gap-2">
@@ -188,7 +188,7 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
           </p>
         )}
         {notice && (
-          <p ref={doneRef} tabIndex={-1} role="status" className="scroll-mt-24 text-sm font-medium text-fg outline-none">
+          <p ref={doneRef} tabIndex={-1} role="status" className="scroll-mt-24 text-sm font-semibold text-fg outline-none">
             {t(notice)}
           </p>
         )}
@@ -202,7 +202,7 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
             <ol className="mt-2 flex flex-col gap-2">
               {history.map((entry) => (
                 <li key={entry.id} className="border-l-2 border-border pl-3">
-                  <p className="font-medium text-fg">
+                  <p className="font-semibold text-fg">
                     {t('revision.historyEntry', { number: entry.number, state: t(`revision.state.${entry.status}`) })}
                   </p>
                   <p className="text-fg-muted">

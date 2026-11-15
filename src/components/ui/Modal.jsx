@@ -21,6 +21,8 @@ import { t } from '@/i18n'
  * @param {string} props.title
  * @param {string} [props.description]
  * @param {React.ReactNode} [props.footer] Action row, usually Buttons.
+ * @param {React.ReactNode} [props.headerAction] A small action beside the close
+ *   button (Explore's filter sheet puts "Reset" there).
  * @param {'sm'|'md'|'lg'} [props.size]
  * @param {'centre'|'sheet'} [props.placement]  `sheet` docks the dialog to the
  *   bottom of the screen at full width — for something long on a phone, like
@@ -52,6 +54,7 @@ function OpenModal({
   size = 'md',
   placement = 'centre',
   dismissible = true,
+  headerAction,
   className,
   children,
 }) {
@@ -113,8 +116,8 @@ function OpenModal({
           ? // Docked to the bottom edge, full width, rounded only along the
             // top — `mt-auto` is what pins it there, the same way `m-auto`
             // centres the ordinary one.
-            'mt-auto mb-0 ml-0 max-h-[88dvh] w-full max-w-none rounded-t-card rounded-b-none border border-b-0 border-border bg-panel p-0 text-fg shadow-lg'
-          : 'm-auto w-[calc(100%-2rem)] rounded-card border border-border bg-panel p-0 text-fg shadow-lg',
+            'mt-auto mb-0 ml-0 max-h-[88dvh] w-full max-w-none rounded-t-card rounded-b-none border border-b-0 border-border bg-panel p-0 text-fg shadow-raised'
+          : 'm-auto w-[calc(100%-2rem)] rounded-card border border-border bg-panel p-0 text-fg shadow-raised',
         // Opens with a gentle fade and a 2% rise. Never a spring, and the
         // base layer turns it off for anyone who asked for reduced motion.
         placement === 'sheet'
@@ -130,7 +133,9 @@ function OpenModal({
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-3">
+      {/* Sticky, so a long sheet keeps its title, its action and its close
+          button in reach while the content scrolls under them. */}
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-panel px-4 py-3">
         <div className="min-w-0">
           <h2 id={titleId} className="text-base font-semibold">
             {title}
@@ -141,10 +146,15 @@ function OpenModal({
             </p>
           )}
         </div>
-        {dismissible && (
+        {(headerAction || dismissible) && (
+          <div className="flex shrink-0 items-center gap-1">
+            {headerAction}
+            {dismissible && (
           <Button variant="ghost" size="sm" onClick={onClose} aria-label={t('ui.closeDialog')}>
             <X size={16} aria-hidden="true" />
           </Button>
+            )}
+          </div>
         )}
       </div>
 

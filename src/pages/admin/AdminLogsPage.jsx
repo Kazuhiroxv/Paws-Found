@@ -116,7 +116,7 @@ export function AdminLogsPage() {
             className={cn(
               'inline-flex items-center gap-2 rounded-pill border px-3.5 py-1.5 text-sm transition-colors',
               tab === item.id
-                ? 'border-brand-soft bg-brand-soft font-medium text-brand-hover'
+                ? 'border-brand-soft bg-brand-soft font-semibold text-brand-hover'
                 : 'border-border-strong bg-panel text-fg-muted hover:text-fg',
             )}
           >
@@ -248,7 +248,7 @@ function FilterForm({ tab, initial, onApply }) {
   )
 }
 
-const th = 'px-3 py-2.5 text-left font-medium whitespace-nowrap'
+const th = 'px-3 py-2.5 text-left font-semibold whitespace-nowrap'
 const td = 'px-3 py-2.5 align-top'
 
 function Head({ columns }) {
@@ -341,7 +341,7 @@ function SessionTable({ rows, narrow, show }) {
               ) : row.state === 'expired' ? (
                 <span className="text-fg-muted">{t('admin.logs.expired')}</span>
               ) : (
-                <span className="font-medium text-brand-hover">{t('admin.logs.open')}</span>
+                <span className="font-semibold text-brand-hover">{t('admin.logs.open')}</span>
               )}
             </td>
           </tr>
@@ -369,7 +369,7 @@ function SecurityTable({ rows, narrow }) {
           <tr key={row.audit_id}>
             <td className={cn(td, 'whitespace-nowrap text-fg-muted')}>{formatLogTime(row.created_at)}</td>
             <td className={td}>
-              <span className={row.outcome === 'failure' ? 'font-medium text-danger' : 'text-fg'}>
+              <span className={row.outcome === 'failure' ? 'font-semibold text-danger' : 'text-fg'}>
                 {words('audit', row.action)}
               </span>
               {row.outcome === 'failure' && <span className="block text-xs text-fg-muted">{t('admin.logs.failedOutcome')}</span>}

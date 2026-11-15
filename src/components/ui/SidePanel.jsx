@@ -84,13 +84,13 @@ export function SidePanel({ isOpen, title, eyebrow, onClose, children }) {
         'sm:max-w-md',
         // Slides in from the edge it belongs to. The reduced-motion rule in
         // index.css collapses this to 0.01ms, so it simply appears.
-        'animate-[panel-in_180ms_ease-out]',
+        'motion-safe:animate-[panel-in_180ms_ease-out]',
       )}
     >
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{eyebrow}</p>
+            <p className="text-xs font-normal tracking-wide text-fg-muted uppercase">{eyebrow}</p>
           )}
           <h2 id={titleId} className="truncate text-lg font-semibold text-fg">
             {title}

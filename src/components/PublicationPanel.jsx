@@ -105,7 +105,7 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
       <CardBody className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {publication === PUBLICATION_STATUSES.PUBLISHED ? (
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success-ink">
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success-ink">
               <ShieldCheck size={15} aria-hidden="true" />
               {t('labels.publication.published')}
             </span>
@@ -135,13 +135,13 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
 
         {publication === PUBLICATION_STATUSES.REJECTED && rejection?.note && (
           <p className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-fg">
-            <span className="font-medium">{t('publication.reasonLabel')} </span>
+            <span className="font-semibold">{t('publication.reasonLabel')} </span>
             {rejection.note}
           </p>
         )}
         {publication === PUBLICATION_STATUSES.REMOVED && removal?.note && (
           <p className="rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-fg">
-            <span className="font-medium">{t('publication.reasonLabel')} </span>
+            <span className="font-semibold">{t('publication.reasonLabel')} </span>
             {removal.note}
           </p>
         )}
@@ -182,7 +182,7 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
           </p>
         )}
         {notice && (
-          <p ref={doneRef} tabIndex={-1} role="status" className="scroll-mt-24 text-sm font-medium text-fg outline-none">
+          <p ref={doneRef} tabIndex={-1} role="status" className="scroll-mt-24 text-sm font-semibold text-fg outline-none">
             {t(notice)}
           </p>
         )}
@@ -193,7 +193,7 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
             <ol className="mt-2 flex flex-col gap-2">
               {report.publicationHistory.map((entry) => (
                 <li key={entry.id} className="border-l-2 border-border pl-3">
-                  <p className="font-medium text-fg">{EVENT_WORDS[entry.state]?.(entry.previous) ?? entry.state}</p>
+                  <p className="font-semibold text-fg">{EVENT_WORDS[entry.state]?.(entry.previous) ?? entry.state}</p>
                   <p className="text-fg-muted">
                     {formatDateTime(entry.createdAt)}
                     {entry.actor ? ` · ${entry.actor}` : ''}

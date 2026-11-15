@@ -62,7 +62,7 @@ export function Button({
       aria-disabled={!isNativeButton && (disabled || isLoading) ? true : undefined}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-control font-medium',
+        'inline-flex items-center justify-center rounded-control font-semibold',
         // Pressed state: the control gives a little under the pointer. 150ms,
         // no bounce, and switched off entirely under reduced motion.
         'transition-[background-color,color,box-shadow,transform] duration-150',

@@ -21,6 +21,11 @@ const ReportMapImpl = lazy(() =>
   import('./ReportMap').then((module) => ({ default: module.ReportMap })),
 )
 
+// Explore's map (UI-1B): the same lazy chunk treatment as ReportMap.
+const ExploreMapImpl = lazy(() =>
+  import('./ExploreMap').then((module) => ({ default: module.ExploreMap })),
+)
+
 const LocationPickerImpl = lazy(() =>
   import('./LocationPicker').then((module) => ({ default: module.LocationPicker })),
 )
@@ -47,6 +52,14 @@ export function LocationPicker(props) {
   return (
     <Suspense fallback={<MapFallback height="h-64 sm:h-72" />}>
       <LocationPickerImpl {...props} />
+    </Suspense>
+  )
+}
+
+export function ExploreMap({ height = 'h-96', ...props }) {
+  return (
+    <Suspense fallback={<MapFallback height={height} />}>
+      <ExploreMapImpl height={height} {...props} />
     </Suspense>
   )
 }

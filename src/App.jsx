@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { lazy, useCallback } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import { RootLayout } from '@/layouts/RootLayout'
@@ -16,8 +16,6 @@ import { useLanguage } from '@/i18n/useLanguage'
 
 import { HomePage } from '@/pages/public/HomePage'
 import { ExplorePage } from '@/pages/public/ExplorePage'
-import { ReportLostPage } from '@/pages/public/ReportLostPage'
-import { ReportFoundPage } from '@/pages/public/ReportFoundPage'
 import { PetDetailPage } from '@/pages/public/PetDetailPage'
 import { AboutPage } from '@/pages/public/AboutPage'
 import { HelpPage } from '@/pages/public/HelpPage'
@@ -29,26 +27,39 @@ import { VerifyEmailPage } from '@/pages/public/VerifyEmailPage'
 import { ForgotPasswordPage } from '@/pages/public/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/public/ResetPasswordPage'
 
-import { DashboardOverviewPage } from '@/pages/dashboard/DashboardOverviewPage'
-import { MyReportsPage } from '@/pages/dashboard/MyReportsPage'
-import { EditReportPage } from '@/pages/dashboard/EditReportPage'
-import { MyMatchesPage } from '@/pages/dashboard/MyMatchesPage'
-import { NotificationsPage } from '@/pages/dashboard/NotificationsPage'
-import { ProfilePage } from '@/pages/dashboard/ProfilePage'
+// Route-level code splitting (2026-11-15). Public pages stay in the main
+// bundle; the report form, each role's workspace and the Reporting Center
+// arrive as one chunk apiece, only when somebody opens them. Each layout wraps
+// its <Outlet /> in <Suspense>, so the navbar and sidebar stay put meanwhile.
+const reportPages = () => import('@/pages/public/reportPages')
+const dashboardPages = () => import('@/pages/dashboard/dashboardPages')
+const staffPages = () => import('@/pages/staff/staffPages')
+const adminPages = () => import('@/pages/admin/adminPages')
+const page = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })))
 
-import { StaffOverviewPage } from '@/pages/staff/StaffOverviewPage'
-import { StaffReportsPage } from '@/pages/staff/StaffReportsPage'
-import { StaffReviewPage } from '@/pages/staff/StaffReviewPage'
-import { StaffMatchesPage } from '@/pages/staff/StaffMatchesPage'
-import { StaffVerificationPage } from '@/pages/staff/StaffVerificationPage'
+const ReportLostPage = page(reportPages, 'ReportLostPage')
+const ReportFoundPage = page(reportPages, 'ReportFoundPage')
 
-import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage'
-import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
-import { AdminReportsPage } from '@/pages/admin/AdminReportsPage'
-import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage'
-import { AdminModerationPage } from '@/pages/admin/AdminModerationPage'
-import { AdminLogsPage } from '@/pages/admin/AdminLogsPage'
-import { ReportingCenterPage } from '@/pages/shared/ReportingCenterPage'
+const DashboardOverviewPage = page(dashboardPages, 'DashboardOverviewPage')
+const MyReportsPage = page(dashboardPages, 'MyReportsPage')
+const EditReportPage = page(dashboardPages, 'EditReportPage')
+const MyMatchesPage = page(dashboardPages, 'MyMatchesPage')
+const NotificationsPage = page(dashboardPages, 'NotificationsPage')
+const ProfilePage = page(dashboardPages, 'ProfilePage')
+
+const StaffOverviewPage = page(staffPages, 'StaffOverviewPage')
+const StaffReportsPage = page(staffPages, 'StaffReportsPage')
+const StaffReviewPage = page(staffPages, 'StaffReviewPage')
+const StaffMatchesPage = page(staffPages, 'StaffMatchesPage')
+const StaffVerificationPage = page(staffPages, 'StaffVerificationPage')
+
+const AdminOverviewPage = page(adminPages, 'AdminOverviewPage')
+const AdminUsersPage = page(adminPages, 'AdminUsersPage')
+const AdminReportsPage = page(adminPages, 'AdminReportsPage')
+const AdminCategoriesPage = page(adminPages, 'AdminCategoriesPage')
+const AdminModerationPage = page(adminPages, 'AdminModerationPage')
+const AdminLogsPage = page(adminPages, 'AdminLogsPage')
+const ReportingCenterPage = page(() => import('@/pages/shared/ReportingCenterPage'), 'ReportingCenterPage')
 
 import { NotFoundPage } from '@/pages/system/NotFoundPage'
 import { UnauthorizedPage } from '@/pages/system/UnauthorizedPage'

@@ -35,7 +35,7 @@ export function BreakdownBars({ rows, total, className }) {
                   style={{ width: `${share}%` }}
                 />
               </span>
-              <span className="w-8 shrink-0 text-right font-medium text-fg tabular-nums">
+              <span className="w-8 shrink-0 text-right font-semibold text-fg tabular-nums">
                 {row.value}
               </span>
             </dd>

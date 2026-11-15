@@ -111,7 +111,7 @@ export function MatchCard({ match, lostReport, foundReport, actions, headingAs =
                 </span>
 
                 <span className="min-w-0">
-                  <span className="font-medium text-fg">{signal.label}</span>
+                  <span className="font-semibold text-fg">{signal.label}</span>
                   <span className="sr-only">
                     {signal.matched ? t('matching.srMatches') : t('matching.srNoMatch')}
                   </span>

@@ -1,4 +1,6 @@
 import { useCallback } from 'react'
+import { Suspense } from 'react'
+import { RouteFallback } from '@/components/RouteFallback'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Sidebar } from '@/components/Sidebar'
 import { Container } from '@/components/ui'
@@ -78,7 +80,9 @@ export function WorkspaceLayout({ label, items, loadCounts, standalone = false, 
           )}
           {/* The pages read the signed-in account from here
               (useWorkspaceUser) to decide which actions to offer. */}
-          <Outlet context={{ user }} />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet context={{ user }} />
+          </Suspense>
         </Container>
       </WorkspaceShell>
     )
@@ -89,7 +93,9 @@ export function WorkspaceLayout({ label, items, loadCounts, standalone = false, 
       <Sidebar label={label} items={visibleItems} counts={counts} />
 
       <div className="min-w-0 flex-1">
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </div>
     </Container>
   )

@@ -20,7 +20,7 @@ export function LoadingSkeleton({ lines = 1, className }) {
       {Array.from({ length: lines }, (_, index) => (
         <div
           key={index}
-          className={cn('animate-pulse rounded bg-surface-muted', className ?? 'h-4 w-full')}
+          className={cn('motion-safe:animate-pulse rounded bg-surface-muted', className ?? 'h-4 w-full')}
         />
       ))}
     </div>

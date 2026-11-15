@@ -51,7 +51,7 @@ export function LocationPicker({ reportType, lat, lng, onChange, focus = null })
   return (
     <div className="flex flex-col gap-2" data-location-picker>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-fg">{t('map.pinTitle')}</p>
+        <p className="text-sm font-semibold text-fg">{t('map.pinTitle')}</p>
         {/* Removing the pin throws away where the pet was, so it looks like the
             destructive action it is: a pale red fill, red text and a red border,
             stronger on hover. Clearly not harmless, and clearly milder than the
@@ -107,7 +107,7 @@ export function LocationPicker({ reportType, lat, lng, onChange, focus = null })
       </div>
 
       {outside && (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-sm font-semibold text-danger">
           {t('map.outside')}
         </p>
       )}

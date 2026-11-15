@@ -54,12 +54,18 @@ function AboutHero() {
           `lg` it is hidden and the band keeps the cream on its own — the
           neighbourhood is on the right-hand third and would sit under the
           heading at any narrower width. */}
-      <img
-        src={aboutHero}
-        alt=""
-        className="absolute inset-0 hidden size-full object-cover object-[72%_50%] lg:block"
-        fetchPriority="high"
-      />
+      {/* Desktop-only picture (2026-11-15, Modern Web Guidance: optimize image
+          priority): the <source> applies from lg, so phones fetch a 1px
+          placeholder instead of an image they never show. */}
+      <picture>
+        <source media="(min-width: 64rem)" srcSet={aboutHero} />
+        <img
+          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+          alt=""
+          className="absolute inset-0 hidden size-full object-cover object-[72%_50%] lg:block"
+          fetchPriority="high"
+        />
+      </picture>
 
       {/* The same scrim the homepage hero uses, for the same reason: IMG-029's
           bottom-left corner is a stand of dark leaves, and at 1366px the
@@ -126,7 +132,7 @@ function WhyItExists() {
           // Capped at the width the source can actually fill. Left uncapped it
           // stretched to the full container between `sm` and `lg` and was being
           // upscaled past its 800px source.
-          className="aspect-square w-full max-w-xs shrink-0 self-center rounded-[1.25rem] bg-surface-muted object-cover shadow-raised ring-1 ring-black/5 lg:w-[21rem] lg:max-w-none xl:w-[24rem]"
+          className="aspect-square w-full max-w-xs shrink-0 self-center rounded-card bg-surface-muted object-cover shadow-raised ring-1 ring-black/5 lg:w-[21rem] lg:max-w-none xl:w-[24rem]"
         />
       </Container>
     </section>
@@ -170,7 +176,7 @@ function ProblemAndChange() {
                   // answer.
                   className="rounded-card border border-dashed border-border-strong bg-surface-muted p-5"
                 >
-                  <p className="font-medium text-fg">{t(`about.problems.${item}`)}</p>
+                  <p className="font-semibold text-fg">{t(`about.problems.${item}`)}</p>
                   {/* `fg` rather than `fg-muted`: on `surface-muted` the muted
                       ink measures 4.30:1, under AA. Same fix the table header
                       labels already carry (design-system.md). */}
@@ -211,7 +217,7 @@ function ProblemAndChange() {
                       <Icon size={20} aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="font-medium text-fg">{t(`about.changes.${item.key}`)}</p>
+                      <p className="font-semibold text-fg">{t(`about.changes.${item.key}`)}</p>
                       <p className="mt-1 text-fg-muted">{t(`about.changes.${item.key}Body`)}</p>
                     </div>
                   </li>
@@ -291,7 +297,7 @@ function WhoUsesIt() {
         <ul className="grid gap-3 sm:grid-cols-3">
           {ROLES.map((role) => (
             <li key={role} className="rounded-card border border-border bg-panel p-5 shadow-card">
-              <p className="font-medium text-fg">{t(`about.roles.${role}`)}</p>
+              <p className="font-semibold text-fg">{t(`about.roles.${role}`)}</p>
               <p className="mt-1 text-fg-muted">{t(`about.roles.${role}Body`)}</p>
             </li>
           ))}
@@ -328,11 +334,11 @@ function StudentProject() {
             and where to read the rest. */}
         <p className="text-fg-muted" data-about-academic="">
           {t('about.academic')}{' '}
-          <Link to="/disclaimer" className="font-medium text-brand underline">
+          <Link to="/disclaimer" className="font-semibold text-brand underline">
             {t('about.readDisclaimer')}
           </Link>
           {' · '}
-          <Link to="/help" className="font-medium text-brand underline">
+          <Link to="/help" className="font-semibold text-brand underline">
             {t('about.readSafety')}
           </Link>
         </p>

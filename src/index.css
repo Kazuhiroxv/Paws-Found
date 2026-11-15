@@ -62,13 +62,14 @@
   --color-surface: #fbf9f6; /* 1 page canvas — warm off-white     */
   --color-surface-alt: #f2f8f6; /* 2 tinted band — pale teal          */
   --color-warm-band: #fdf7ec; /* 2 tinted band — warm cream         */
-  --color-surface-warm: #fcf8f0; /* warmer neutral, for the footer     */
+  /* Consolidated 2026-11-15: an alias of warm-band (was #fcf8f0, 1% apart). */
+  --color-surface-warm: var(--color-warm-band); /* the footer        */
   --color-surface-muted: #eef3f2; /* hover / subtle fills               */
   --color-panel: #ffffff; /* 3 cards, modals, nav bar           */
   --color-layer: #f7fbfa; /* 3 a quieter panel: filter rails,
                                         summary panels, progress rails   */
-  --color-sunken: #f2f7f5; /* 1.5 a well the canvas sinks into,
-                                        behind a group of cards           */
+  /* Consolidated 2026-11-15: an alias of surface-alt (was #f2f7f5). */
+  --color-sunken: var(--color-surface-alt); /* a well behind a group of cards */
 
   --color-border: #dde6e4; /* dividers, card outlines    */
   --color-border-strong: #c7d5d2; /* form controls              */
@@ -96,17 +97,17 @@
      The undarkened amber and teal remain correct for fills and, later, map
      markers — see docs/design-system.md. */
   --color-lost: #9a620f;
-  --color-lost-soft: #fff1d6;
+  --color-lost-soft: var(--color-accent-soft);
   --color-found: #0e5d5b;
-  --color-found-soft: #e2f1ef;
+  --color-found-soft: var(--color-brand-soft);
 
   /* -- Report status ------------------------------------------------------ */
-  --color-status-active: #157a78;
+  --color-status-active: var(--color-brand);
   --color-status-active-soft: #e8effa;
   --color-status-match: #d98a26;
-  --color-status-match-soft: #fff1d6;
+  --color-status-match-soft: var(--color-accent-soft);
   --color-status-returned: #338a55;
-  --color-status-returned-soft: #e4f2ea;
+  --color-status-returned-soft: var(--color-success-soft);
   --color-status-closed: #737b7a;
   --color-status-closed-soft: #eff1f1;
 
@@ -118,20 +119,53 @@
   --color-success-soft: #e4f2ea;
   --color-success-ink: #286f43; /* label on success-soft, 5.28:1 */
 
-  /* -- Shape --------------------------------------------------------------
-     Moderate rounding: friendly without becoming a pill. */
-  --radius-card: 1rem; /* 16px — cards, modals, panels   */
-  --radius-control: 0.625rem; /* 10px — buttons, inputs, badges */
-  --radius-pill: 9999px; /* chips and small status pills   */
+  /* -- Home V2 extension (approved by Kyle and Elara, 2026-11-08) ----------
+     Two surface families and one anchor, used on the homepage first; the rest
+     of the application is not recoloured yet. Muted ink (#5e6c6a) on each
+     surface: seafoam 4.8:1, peach 4.7:1 (AA). No coral: it would read as the
+     danger red. */
+  --color-seafoam: #e3f4ee; /* calm informational / community bands */
+  --color-seafoam-strong: #c3e6d9; /* the hero's stage disc, route accents */
+  --color-peach: #fde9da; /* reunion and success surfaces */
+  --color-peach-soft: var(--color-warm-band); /* lighter panels on peach (alias since 2026-11-15) */
+  --color-brand-deep: #0b4b49; /* deep teal anchor: the closing panel; white 9.9:1 */
+
+  /* -- Shape (consolidated 2026-11-15) ------------------------------------
+     Three tiers and a pill. Page code uses these names only; no arbitrary
+     rounded-[…] values (docs/design-system.md, "UI principles").
+       environment  28px  hero / search / map / reunion environments
+       card         16px  cards, panels, dialogs
+       control      12px  buttons, inputs, selects, compact controls
+       pill               statuses, filter chips, true traits, segmented
+                          controls, and Home's marketing actions */
+  --radius-environment: 1.75rem;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --radius-pill: 9999px;
 
   /* -- Elevation ----------------------------------------------------------
      Restrained on purpose: a card lifts off the canvas, it does not float.
      No glow, no coloured shadows. */
   --shadow-card: 0 1px 2px rgb(33 48 47 / 0.04), 0 2px 8px rgb(33 48 47 / 0.05);
-  --shadow-hover: 0 2px 4px rgb(33 48 47 / 0.05), 0 6px 16px rgb(33 48 47 / 0.09);
   --shadow-raised: 0 2px 4px rgb(33 48 47 / 0.05), 0 8px 24px rgb(33 48 47 / 0.08);
+  /* Two levels only (2026-11-15): card at rest, raised for hover, overlays
+     and floating panels. `hover` survives as an alias so nothing breaks. */
+  --shadow-hover: var(--shadow-raised);
   /* The sticky header once the page has scrolled under it. */
   --shadow-header: 0 1px 2px rgb(33 48 47 / 0.04), 0 4px 16px rgb(33 48 47 / 0.06);
+
+  /* -- Type scale (2026-11-15) ---------------------------------------------
+     Weights: regular (400) body and metadata; semibold (600) controls,
+     labels, compact headings, navigation; bold (700) public display headings
+     only. Page passes migrate to these names; no new text-[…rem] values. */
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.04;
+  --text-title: 2.25rem;
+  --text-title--line-height: 1.1;
+  --text-section: 1.75rem;
+  --text-section--line-height: 1.15;
+  --text-card-title: 1.125rem;
+  --text-card-title--line-height: 1.35;
 
   /* -- Layout -------------------------------------------------------------
      Spacing uses Tailwind's 0.25rem step (p-4 = 1rem). Do not invent
@@ -171,15 +205,37 @@
     border-radius: 2px;
   }
 
-  /* Respect the OS "reduce motion" setting. */
+  /* Line breaking: balanced short headings, no orphans in longer text.
+     Progressive enhancement; ignored where unsupported. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  /* Reduced motion (Modern Web Guidance, ui-behaviors/motion), 2026-11-15.
+     Movement is opt-in: keyframe entrances, pulses, the hero depth, section
+     reveals and the route draw only run under
+     `prefers-reduced-motion: no-preference` (see each rule). Under `reduce`,
+     transitions of position, scale and rotation stop, so a hover lift or a
+     panel simply arrives at its final state; colour, opacity and shadow
+     transitions stay, because they carry state without moving anything. This
+     replaces the old blanket 0.01ms override, which the guidance advises
+     against. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+      transition-property:
+        color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity,
+        box-shadow !important;
     }
   }
 }
@@ -201,8 +257,8 @@
   }
 }
 
-/* The side panel arrives from the edge it lives on. Under reduced motion the
-   global rule above collapses this to 0.01ms, so it simply appears. */
+/* The side panel arrives from the edge it lives on. Applied with
+   `motion-safe:`, so under reduced motion it simply appears. */
 @keyframes panel-in {
   from {
     transform: translateX(1.5rem);
@@ -367,12 +423,224 @@
     border-color 180ms ease;
 
   &:hover {
-    box-shadow: var(--shadow-hover);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-raised);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-2px);
+    }
   }
 
   &:has(a:focus-visible) {
     box-shadow: var(--shadow-hover);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Homepage motion (UI-1A, 2026-11-08). Three patterns and no more:
+
+     hero depth      the hero's layers drift a few pixels with the pointer.
+                     HomePage writes --px/--py (-1..1) on the scene; each layer
+                     multiplies them by its own --depth. Transforms only, and
+                     no React state, so moving the mouse never re-renders.
+     section entry   a section rises 16px and fades in once, the first time it
+                     scrolls into view.
+     route draw      the How-it-works route draws itself once.
+
+   Every one of them is opt-in from script: an element is only hidden or offset
+   after HomePage has checked that motion is allowed and IntersectionObserver
+   exists. Without script, with reduced motion, or on a touch screen, the page
+   is simply all there. (The base layer also cuts every transition to nothing
+   under prefers-reduced-motion.)
+--------------------------------------------------------------------------- */
+@utility hero-layer {
+  transform: translate3d(
+    calc(var(--px, 0) * var(--depth, 0) * 1px),
+    calc(var(--py, 0) * var(--depth, 0) * 1px),
+    0
+  );
+  will-change: transform;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+[data-reveal='pending'] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity 650ms ease,
+      transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* `pathLength="1"` on the path makes 1 the whole route, whatever its size. */
+[data-reveal] .route-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1600ms cubic-bezier(0.4, 0, 0.2, 1) 250ms;
+}
+
+[data-reveal='pending'] .route-draw {
+  stroke-dashoffset: 1;
+}
+
+/* How it works: each stop appears as the route reaches it. --stop-delay is set
+   per stop to match the draw; under reduced motion nothing is ever pending. */
+[data-reveal] .route-stop {
+  transition:
+    opacity 500ms ease,
+    transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--stop-delay, 0ms);
+}
+
+[data-reveal='pending'] .route-stop {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+}
+
+/* Shown by keyboard focus: no fade anywhere inside (HomePage sets the flag). */
+[data-reveal][data-instant],
+[data-reveal][data-instant] .route-draw,
+[data-reveal][data-instant] .route-stop {
+  transition: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Explore's map (UI-1B, 2026-11-08). Warmer, quieter tiles so the pins and the
+   pet photographs lead; teardrop pins carrying a symbol (! lost, check found,
+   heart reunited), so the kind never depends on colour; the pin a card points
+   at grows and pulses once. Reduced motion stops the pulse (base layer).
+--------------------------------------------------------------------------- */
+.explore-map .leaflet-tile-pane {
+  filter: hue-rotate(-24deg) saturate(0.78) sepia(0.08) brightness(1.03);
+}
+
+.explore-map .leaflet-control-zoom {
+  border: 0;
+  box-shadow: var(--shadow-raised);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.explore-map .leaflet-control-zoom a {
+  color: var(--color-brand-hover);
+}
+
+.explore-pin {
+  position: relative;
+  display: block;
+}
+
+.explore-pin-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--pin);
+  border: 2px solid #fff;
+  border-radius: 9999px 9999px 9999px 2px;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  transition: transform 160ms ease;
+}
+
+.explore-pin-symbol {
+  transform: rotate(45deg);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.explore-pin.is-highlighted .explore-pin-symbol {
+  font-size: 1rem;
+}
+
+.explore-pin.is-highlighted::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid var(--pin);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explore-pin.is-highlighted::after {
+    animation: explore-pin-pulse 900ms ease-out 1 forwards;
+  }
+}
+
+/* Zoomed-in photo pins: the pet in a ring of its Lost / Found colour, a
+   short stem pointing at the approximate area, and the symbol as a badge so
+   the kind never rests on colour alone. */
+.explore-pin-photo {
+  position: relative;
+  display: block;
+  border-radius: 9999px;
+  border: 3px solid var(--pin);
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.explore-pin-photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.explore-pin-photo::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top: 7px solid var(--pin);
+}
+
+.explore-pin-badge {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--pin);
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.explore-pin-photo.is-highlighted {
+  border-color: var(--color-brand-deep);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--pin), 0 4px 12px rgb(0 0 0 / 0.3);
+}
+
+@keyframes explore-pin-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }
 

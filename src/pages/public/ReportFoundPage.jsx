@@ -44,7 +44,7 @@ export function ReportFoundPage() {
           <p className="text-fg">{t('reportPage.foundLead')}</p>
 
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <li className="flex items-center gap-2 font-medium text-found">
+            <li className="flex items-center gap-2 font-semibold text-found">
               <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
               {t('reportPage.foundSafe')}
             </li>

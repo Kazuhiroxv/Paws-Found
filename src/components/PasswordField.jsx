@@ -118,7 +118,7 @@ export function PasswordChecklist({ password, confirmation, confirm = true, iden
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p id={headingId} className="text-sm font-medium text-fg">
+      <p id={headingId} className="text-sm font-semibold text-fg">
         {t('password.requirements')}
       </p>
       <ul aria-labelledby={headingId} aria-live="polite" className="flex flex-col gap-1 text-sm">
@@ -164,7 +164,7 @@ export function PasswordStrength({ password, identity = null }) {
   return (
     <div className="flex flex-col gap-1.5" aria-live="polite">
       <p className="text-sm text-fg">
-        <span className="font-medium">{t('password.strength.title')} </span>
+        <span className="font-semibold">{t('password.strength.title')} </span>
         <span className="font-semibold">{label}</span>
         <span className="text-fg-muted"> — {advice}</span>
       </p>

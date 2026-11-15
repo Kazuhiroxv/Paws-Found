@@ -36,7 +36,7 @@ export function LanguageSwitcher({ className, compact = false }) {
       </label>
       <Languages size={15} aria-hidden="true" className="pointer-events-none absolute left-2.5 text-fg-muted" />
       {compact && (
-        <span aria-hidden="true" className="pointer-events-none pr-6 pl-7 text-sm font-medium text-fg">
+        <span aria-hidden="true" className="pointer-events-none pr-6 pl-7 text-sm font-semibold text-fg">
           {languageInfo(language).short}
         </span>
       )}

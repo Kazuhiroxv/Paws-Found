@@ -48,20 +48,42 @@ replaced it in the redesign and the file has been deleted.
 | ID | File | Used by | Priority | Status |
 | --- | --- | --- | --- | --- |
 | IMG-013 | `pet-009-rex.jpg` | Report 009 (Rex) — the only seeded report still without a photograph | Medium | Needed |
-| IMG-018 | `img-018-hero-environment.webp` | Homepage hero — the illustrated ground the whole page stands on | **High** | **Delivered** |
+| IMG-018 | `img-018-hero-environment.webp` | Homepage hero — the illustrated ground the whole page stands on | **High** | **Delivered**; no longer placed since UI-1A (2026-11-08) |
 | IMG-019 | `img-019-footer-horizon.webp` | The footer band on every public page | **High** | **Delivered**, trimmed 2000×667 → 2000×517 |
-| IMG-020 | `img-020-companions.webp` | Dog and cat pair, cut out — dashboard greeting, auth, header bands | **High** | **Delivered**, not yet placed |
+| IMG-020 | `img-020-companions.webp` | Dog and cat pair, cut out — dashboard greeting, auth, header bands | **High** | **Delivered**; was the homepage hero in UI-1A, replaced by IMG-031 (not placed now) |
 | IMG-021 | `img-021-landscape-strip.webp` | Reusable header band: report wizard, customer dashboard, workspace headers | Medium | **Delivered** at 1908x824, not yet placed |
 | IMG-022 | `img-022-workspace-foot.png` | The illustration at the bottom of the staff and admin rails | Medium | Needed |
 | IMG-023 | `pawsfound-logo-mark-v2.webp`, `-horizontal`, `-on-dark` | Logo refresh — mark in the navbar, footer and workspace rails; the other two not yet placed | Medium | **Delivered** |
 | IMG-024 | `empty-no-matches.webp` | `EmptyState` — no possible matches yet | Low | **Delivered**, text cropped off |
 | IMG-025 | `empty-no-notifications.webp` | `EmptyState` — nothing unread | Low | **Delivered**, text cropped off |
 | IMG-026 | `empty-queue-clear.webp` | `EmptyState` — nothing awaiting a coordinator | Low | **Delivered**, text cropped off |
-| IMG-027 | `img-027-homepage-reunion.webp` | The homepage hero photograph | **High** | **Delivered** at 1448×1086, placed |
+| IMG-027 | `img-027-homepage-reunion.webp` | The homepage reunion photograph (was the hero until UI-1A) | **High** | **Delivered** at 1448×1086, placed in Reunited |
 | IMG-028 | `img-028-help-safety.webp` | The previous Help hero | **High** | Delivered at 1896×829; **superseded by IMG-028b**, no longer placed |
 | IMG-029 | `img-029-about-community-hero.webp` | The About page hero band | **High** | **Delivered** at 2000×434, placed |
 | IMG-030 | `img-030-explore-hero.webp` | The Explore hero panel | **High** | **Delivered** at 2000×689, placed |
 | IMG-028b | `img-028b-help-hero.webp` | The Help & community safety hero | **High** | **Delivered** at 2000×667, placed |
+| IMG-031 | `img-031-hero-dog.webp`, `img-031-hero-cat.webp` | Homepage hero V2 — a realistic dog and cat, cut out, layered for the pointer-depth effect (spec below) | **High** | **Delivered** and placed in the homepage hero, 2026-11-08: dog 874×1203 (244 KB), cat 597×956 (161 KB), cropped from Kyle's 1254×1254 originals (kept outside the repository) |
+| IMG-032 | `img-032-explore-aspin.webp`, `img-032-explore-cat.webp`, `img-032-explore-rabbit.webp` | Explore header "Search Constellation": a cream/tan/charcoal Aspin, a grey-and-white tabby and a brown-and-white rabbit, each cut out on transparency, so Explore no longer reuses Home's IMG-031 pair | **High** | **Delivered** and placed 2026-11-16: Aspin 900×831 (112 KB), cat 760×728 (106 KB), rabbit 520×485 (46 KB), cropped to the cutout and resized for 2× display from Kyle's supplied originals (masters kept outside the repository, in the evidence folder). Placed: the Aspin and the cat. The rabbit is not placed (removed from the header 2026-11-16; kept for a later species-specific header) |
+
+### IMG-031 — homepage hero V2, in detail
+
+Requested 8 November 2026 after the UI-1A review: the illustrated IMG-020 reads as a
+children's-charity drawing beside the real report photographs directly under it.
+
+- **Subjects:** a golden-brown Aspin-type dog and a tabby or Puspin cat. Fictional animals,
+  no people, no identifiable private individuals, nothing that imitates a real brand.
+- **Style:** realistic, natural warm light, the same feel as the seeded report photos
+  rather than polished stock. Both looking slightly towards the centre of the page.
+- **Format:** transparent WebP (PNG master kept outside the bundle), each subject cut
+  cleanly with fur edges intact. About 1600 px on the long side, under about 250 KB each
+  after export.
+- **Layers, for the depth effect:** the dog and the cat as **separate files** with the same
+  canvas size and alignment, so each can drift by its own few pixels. A soft ground shadow
+  is optional, as a third file or left to CSS.
+- **Composition:** the dog larger and slightly behind; space above the dog's head so it can
+  rise over the hero's top edge; no background scene (the hero panel supplies it).
+- **Approval:** per the asset rules, no generated or downloaded image is placed until Kyle
+  approves the file.
 
 ### What the generated mockups need, in detail
 

@@ -106,6 +106,22 @@ Each also has a `-soft` variant for tinted backgrounds.
 
 Do not overuse danger red.
 
+### Home V2 extension (approved 8 November 2026)
+
+Kyle and Elara approved a small extension for the homepage. It is used there first; the
+rest of the application is not recoloured yet. No coral: it would read as the danger red.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `seafoam` | `#E3F4EE` | Calm informational surfaces (safety icons, community bands). Muted ink 4.8:1 |
+| `seafoam-strong` | `#C3E6D9` | Decorative stage shapes and route accents; never behind text |
+| `peach` | `#FDE9DA` | Reunion and success surfaces. Muted ink 4.7:1 |
+| `peach-soft` | `#FFF5EC` | Lighter panels on peach |
+| `brand-deep` | `#0B4B49` | Deep teal anchor (the homepage closing band). White 9.9:1 |
+
+Text in an amber treatment uses `lost` (`#9A620F`), never the bright brand amber, which
+measures 1.8:1 on the homepage hero.
+
 ## Surface levels
 
 The page itself is part of the design. Every surface belongs to one of these
@@ -171,15 +187,27 @@ template.
 
 ## Shape and elevation
 
+Consolidated 15 November 2026: three radius tiers plus pill, two shadow levels. Page code
+uses these names only; arbitrary `rounded-[…]` and `shadow-[…]` values are not allowed.
+
 | Token | Value | Use |
 | --- | --- | --- |
-| `rounded-card` | 16px | Cards, modals, panels |
-| `rounded-control` | 10px | Buttons, inputs, small badges |
-| `rounded-pill` | full | Chips and status pills |
-| `shadow-card` | soft, 8px | A card at rest (level 3) |
-| `shadow-hover` | soft, 16px | A card under the pointer — paired with a 2px lift by `card-interactive` |
-| `shadow-raised` | soft, 24px | Level 4: dialogs, dropdowns, elements floating over an image |
-| `shadow-header` | soft, 16px | The sticky header, once the page has scrolled under it |
+| `rounded-environment` | 28px | Major environments: hero, search band, map workspace, reunion panel |
+| `rounded-card` | 16px | Cards, panels, dialogs |
+| `rounded-control` | 12px | Buttons, inputs, selects, compact controls (was 10px) |
+| `rounded-pill` | full | Statuses, filter chips, true traits, segmented controls, Home's marketing actions |
+| `shadow-card` | soft, 8px | A card at rest |
+| `shadow-raised` | soft, 24px | Hover, overlays, floating panels, dialogs. `shadow-hover` is now an alias of it |
+| `shadow-header` | soft, 16px | The sticky header only, once the page has scrolled under it |
+
+Kept exceptions: 1px hairline separators written as shadows in tables, the report
+form's upward sticky-footer shadow, and `drop-shadow` on the cut-out hero animals (a
+box shadow cannot follow their outline).
+
+Surfaces were consolidated at the same time: `sunken` is an alias of `surface-alt`,
+`surface-warm` and `peach-soft` are aliases of `warm-band`, and the report-type and
+status tints are aliases of the brand, accent and success tints they always matched.
+`seafoam` (search, information) and `peach` (reunion) stay separate on purpose.
 
 **Glass.** `surface-glass` is translucent white over a blur, with a solid
 fallback where `backdrop-filter` is unavailable. Exactly two places use it —
@@ -200,8 +228,12 @@ nothing that moves a large region of the page.
 | Filter sheet | Rises 2rem from the bottom edge, 200ms, `motion-safe` only |
 | Header | Border and shadow change once the page scrolls under it, 200ms |
 
-Every one of these is switched off by the `prefers-reduced-motion` rule in the
-base layer.
+**Reduced motion (15 November 2026, Modern Web Guidance).** Motion is opt-in:
+entrances, pulses, hover lifts, the hero depth, section reveals and the route draw
+only run under `prefers-reduced-motion: no-preference`. Under `reduce`, transitions
+of position, scale and rotation stop, while colour, opacity and shadow transitions
+stay, so state changes are still visible and every element reaches its final state.
+The old blanket rule (every animation and transition cut to 0.01ms) was removed.
 
 Shadows are neutral and restrained — a card lifts off the canvas, it does not
 float. **Only interactive cards move**: `card-interactive` raises them 2px and
@@ -225,6 +257,14 @@ thing, so the top two steps were pulled apart.
 | Card title | 18px | `CardHeader` |
 | Body | 16px, lead 17px | |
 
+
+**Weights (15 November 2026).** Regular (400) for body text and metadata; semibold
+(600) for controls, navigation, compact headings and important labels; bold (700)
+for major public-facing display headings only. `font-medium` is no longer used:
+on Windows the system font (Segoe UI) has no 500 weight and already drew it as
+semibold, so the change makes macOS, iOS and Android match what was reviewed.
+Size tokens `text-display`, `text-title`, `text-section` and `text-card-title`
+exist for the page passes to migrate to.
 
 Body copy is **`text-base` (16px)**. `text-sm` is for metadata only — it was
 overused early on and made the whole interface read as annotations.
@@ -348,6 +388,22 @@ Do not paint everything teal or amber.
 - **Cards** are white with a subtle border and restrained coloured accents.
   Do not build fully teal or fully amber content cards without a functional
   reason.
+
+## Home and Explore: related, not duplicated (16 November 2026)
+
+| Home | Explore |
+| --- | --- |
+| The Journey Home route | Search-radius / radar rings |
+| The home destination marker | Approximate Lost (amber, !) and Found (teal, ✓) observation marks |
+| The dog-and-cat pair (IMG-031) | Two animals in one search field, the cat in front of the Aspin (IMG-032) |
+| Reunion, arrival | Searching, locating, comparing |
+| An organic landscape | Contour lines and a geographic search field |
+
+The house marker and the route that ends at it belong to Home only. Explore's
+marks are metaphors, never data, and are hidden from assistive technology. The
+Explore header draws the Aspin and cat from 1100px,
+the cat alone from 768px, and none on phones (a radar fragment and one short
+observation path instead); each animal downloads only where it is shown.
 
 ## Maps
 
@@ -517,3 +573,40 @@ Four things this found that looking would not have:
 **The rule this leaves:** where text sits on artwork, the readable surface has
 to be something the page draws, not something the picture happens to provide.
 Opacity, brightness and a text-shadow all depend on the crop; a scrim does not.
+
+## UI principles (approved 15 November 2026)
+
+1. Photos first.
+2. A container only when it groups something meaningful.
+3. Pills only for interactive state, statuses and true traits; colour, size, sex,
+   date and breed are text.
+4. At most two of border, shadow and alternate surface on one element.
+5. Approved radius tiers only.
+6. Approved shadow levels only.
+7. Regular / semibold / bold-display is the weight hierarchy.
+8. One dominant accent per section.
+9. Icons communicate action or state; they are not default decoration.
+10. All-caps eyebrow labels are exceptional, not the page-heading pattern. Create no new ones.
+11. Route and radar graphics must mean search, place or journey.
+12. Motion communicates state, depth or position.
+13. Respect `prefers-reduced-motion`; motion is opt-in.
+14. No copy merely to fill visual space.
+15. If removing decoration improves clarity, remove it.
+16. Real pet photography outranks generic illustration.
+17. Utility screens prioritize scanning and task completion over spectacle.
+18. Essential functionality targets Baseline Widely Available; newer platform
+    features are progressive enhancement with a usable fallback.
+19. **Do not confuse visual identity with decorative noise.** Identity-bearing elements
+    may be expressive; repeated utility elements should be restrained. (Added
+    15 November 2026 after the Explore review: the first "unslop" pass removed
+    the dog and cat, the route and the designed filter panel along with real
+    clutter, and the page stopped looking like Paws&Found.)
+    - *Identity-bearing, may have character:* hero and search environments, the
+      Aspin and Puspin imagery, the Journey Home route, the destination pin, the
+      search-radius / radar motif, major section composition, reunion imagery, map
+      markers.
+    - *Utility, restrained:* metadata, tables, individual form rows, list controls,
+      ordinary filter options, buttons, cards, admin tools.
+    - Principles 9 and 15 apply to utility elements. An icon that marks a major
+      group (a filter category) communicates structure and is allowed; one beside
+      every option is not.

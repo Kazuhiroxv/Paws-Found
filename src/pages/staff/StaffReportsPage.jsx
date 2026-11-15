@@ -183,7 +183,7 @@ export function StaffReportsPage() {
               <span
                 className={cn(
                   'text-sm',
-                  isCurrent ? 'font-medium text-brand-hover' : 'text-fg-muted',
+                  isCurrent ? 'font-semibold text-brand-hover' : 'text-fg-muted',
                 )}
               >
                 {item.label}
@@ -410,7 +410,7 @@ function MatchLink({ count }) {
   return (
     <Link
       to="/staff/matches"
-      className="relative inline-flex items-center gap-1 font-medium whitespace-nowrap text-lost hover:underline"
+      className="relative inline-flex items-center gap-1 font-semibold whitespace-nowrap text-lost hover:underline"
     >
       <Heart size={14} aria-hidden="true" />
       {t('staff.reports.matchCount', { count })}
@@ -450,7 +450,7 @@ function SortableHeader({ label, sortKey, sort, onSort, className }) {
     <th
       scope="col"
       aria-sort={isActive ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
-      className={cn('px-2 py-2.5 font-medium', className)}
+      className={cn('px-2 py-2.5 font-semibold', className)}
     >
       <button
         type="button"

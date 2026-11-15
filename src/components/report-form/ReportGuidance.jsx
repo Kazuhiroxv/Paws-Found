@@ -51,14 +51,14 @@ export function ReportGuidance({ reportType }) {
         <h2 className="font-semibold text-fg">{t('reportForm.guidance.difference')}</h2>
 
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium text-fg-muted">{t('reportForm.guidance.hard')}</p>
+          <p className="text-sm font-normal text-fg-muted">{t('reportForm.guidance.hard')}</p>
           <blockquote className="rounded-control border border-border bg-sunken px-3 py-2 text-sm text-fg-muted italic">
             {isFound ? t('reportForm.guidance.hardFound') : t('reportForm.guidance.hardLost')}
           </blockquote>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium text-fg">{t('reportForm.guidance.easy')}</p>
+          <p className="text-sm font-semibold text-fg">{t('reportForm.guidance.easy')}</p>
           <blockquote className="rounded-control border border-brand/25 bg-brand-soft px-3 py-2 text-sm text-fg">
             {isFound ? t('reportForm.guidance.easyFound') : t('reportForm.guidance.easyLost')}
           </blockquote>

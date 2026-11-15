@@ -203,3 +203,23 @@ export function formatTime12Hour(value) {
   const { hour, minute, period } = timeTo12Hour(value)
   return hour ? `${hour}:${minute} ${period}` : ''
 }
+
+/** Explore's date presets (UI-1B): how many days back each one starts. */
+export const DATE_PRESET_DAYS = [7, 30, 90]
+
+/** The local date `days` days before today, as a date input's value. */
+export function daysAgoAsInputValue(days) {
+  const today = new Date(`${todayAsInputValue()}T00:00:00Z`)
+  today.setUTCDate(today.getUTCDate() - days)
+  return today.toISOString().slice(0, 10)
+}
+
+/**
+ * Which preset a date range is, if any: 'any' (no dates), a number of days
+ * (start date N days ago, no end date), or 'custom' (anything else).
+ */
+export function datePresetOf(dateFrom, dateTo) {
+  if (!dateFrom && !dateTo) return 'any'
+  if (dateTo) return 'custom'
+  return DATE_PRESET_DAYS.find((days) => daysAgoAsInputValue(days) === dateFrom) ?? 'custom'
+}

@@ -42,7 +42,7 @@ export function StatusBadge({ status, variant = 'dot', className }) {
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-xs font-medium',
+          'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-xs font-semibold',
           PILL_COLOURS[status],
           className,
         )}
@@ -77,7 +77,7 @@ export function PublicationBadge({ publication, className }) {
     <span
       data-publication={publication}
       className={cn(
-        'inline-flex items-center rounded-pill border border-dashed px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-pill border border-dashed px-2.5 py-0.5 text-xs font-semibold',
         publication === PUBLICATION_STATUSES.PENDING_REVIEW && 'border-brand text-brand-hover',
         publication === PUBLICATION_STATUSES.REJECTED && 'border-accent text-lost',
         publication === PUBLICATION_STATUSES.REMOVED && 'border-danger text-danger',

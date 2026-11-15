@@ -345,7 +345,7 @@ export function PetDetailPage({ role }) {
 
         <div
           className={cn(
-            'relative isolate overflow-hidden rounded-[1.5rem] border p-3 sm:p-5',
+            'relative isolate overflow-hidden rounded-environment border p-3 sm:p-5',
             isFound ? 'border-found/20 bg-found-soft/60' : 'border-lost/20 bg-lost-soft/60',
           )}
         >
@@ -393,7 +393,7 @@ export function PetDetailPage({ role }) {
                 </li>
               </ul>
 
-              <p className={cn('text-base font-medium', isFound ? 'text-found' : 'text-lost')}>
+              <p className={cn('text-base font-semibold', isFound ? 'text-found' : 'text-lost')}>
                 {isFound
                   ? t('detail.helpFound', { name: report.petName ?? t('detail.thisPet') })
                   : t('detail.helpLost', { name: report.petName ?? t('detail.them') })}
@@ -516,7 +516,7 @@ export function PetDetailPage({ role }) {
                 .map(([label, value]) => (
                   <li
                     key={label}
-                    className="rounded-pill border border-border bg-panel px-3.5 py-1.5 text-sm font-medium text-fg shadow-card"
+                    className="rounded-pill border border-border bg-panel px-3.5 py-1.5 text-sm font-semibold text-fg shadow-card"
                   >
                     <span className="sr-only">{label}: </span>
                     {value}
@@ -578,7 +578,7 @@ export function PetDetailPage({ role }) {
                     />
                     <div>
                       <p className="text-sm text-fg-muted">{t('detail.area')}</p>
-                      <p className="font-medium text-fg">{report.location.label}</p>
+                      <p className="font-semibold text-fg">{report.location.label}</p>
                       <p className="text-sm text-fg-muted">
                         {report.location.city}, {report.location.province}
                       </p>
@@ -593,7 +593,7 @@ export function PetDetailPage({ role }) {
                     />
                     <div>
                       <p className="text-sm text-fg-muted">{isFound ? t('detail.foundOn') : t('detail.lastSeen')}</p>
-                      <p className="font-medium text-fg">{formatDate(report.incidentDate)}</p>
+                      <p className="font-semibold text-fg">{formatDate(report.incidentDate)}</p>
                     </div>
                   </div>
 
@@ -602,7 +602,7 @@ export function PetDetailPage({ role }) {
                       <Clock size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                       <div>
                         <p className="text-sm text-fg-muted">{t('detail.around')}</p>
-                        <p className="font-medium text-fg">{formatTime12Hour(report.incidentTime)}</p>
+                        <p className="font-semibold text-fg">{formatTime12Hour(report.incidentTime)}</p>
                       </div>
                     </div>
                   )}
@@ -650,7 +650,7 @@ export function PetDetailPage({ role }) {
                     aria-hidden="true"
                   />
                   <dt className="text-fg-muted">{isFound ? t('detail.foundOn') : t('detail.lastSeen')}</dt>
-                  <dd className="font-medium text-fg">{formatDate(report.incidentDate)}</dd>
+                  <dd className="font-semibold text-fg">{formatDate(report.incidentDate)}</dd>
                 </div>
 
                 <div className="grid grid-cols-[auto_1fr] items-start gap-x-2.5">
@@ -660,7 +660,7 @@ export function PetDetailPage({ role }) {
                     aria-hidden="true"
                   />
                   <dt className="text-fg-muted">{t('detail.area')}</dt>
-                  <dd className="font-medium text-fg">
+                  <dd className="font-semibold text-fg">
                     {report.location.city}, {report.location.province}
                   </dd>
                 </div>
@@ -672,7 +672,7 @@ export function PetDetailPage({ role }) {
                     aria-hidden="true"
                   />
                   <dt className="text-fg-muted">{t('detail.reportedBy')}</dt>
-                  <dd className="font-medium text-fg">{reporter.full_name}</dd>
+                  <dd className="font-semibold text-fg">{reporter.full_name}</dd>
                 </div>
               </dl>
 
@@ -789,7 +789,7 @@ function SignInGate({ from }) {
       />
       <Link
         to="/explore"
-        className="self-center text-sm font-medium text-brand hover:underline"
+        className="self-center text-sm font-semibold text-brand hover:underline"
       >
         {t('detail.backToAll')}
       </Link>
@@ -857,7 +857,7 @@ function PhotoGallery({ photos, petLabel }) {
         {/* Only when there is something to count. A report filed without a
             photograph shows the placeholder, and the counter read "1 / 0". */}
         {ordered.length > 0 && (
-          <span className="pointer-events-none absolute bottom-3 left-3 rounded-pill bg-fg/70 px-2.5 py-1 text-xs font-medium text-fg-inverted">
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-pill bg-fg/70 px-2.5 py-1 text-xs font-semibold text-fg-inverted">
             {activeIndex + 1} / {ordered.length}
           </span>
         )}
@@ -963,7 +963,7 @@ function PossibleMatchRow({ report, match, counterpart }) {
           className="size-16 shrink-0 rounded-control object-cover sm:size-20"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {isHistory && <span className="text-xs font-medium text-fg-muted">{t('matching.earlierPairing')}</span>}
+          {isHistory && <span className="text-xs font-normal text-fg-muted">{t('matching.earlierPairing')}</span>}
           <Link to={`/pet/${counterpart?.id}`} className="truncate font-semibold text-fg hover:text-brand hover:underline">
             {name}
           </Link>
@@ -971,7 +971,7 @@ function PossibleMatchRow({ report, match, counterpart }) {
             <span className="font-semibold text-fg tabular-nums">{match.score}%</span>
             <span className="text-fg-muted">{isHistory ? t('matching.compatibilityWhenPaired') : t('matching.compatibility')}</span>
             {statusLabel && (
-              <span className="rounded-pill bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-fg">{statusLabel}</span>
+              <span className="rounded-pill bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-fg">{statusLabel}</span>
             )}
           </div>
         </div>

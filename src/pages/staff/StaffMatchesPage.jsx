@@ -313,7 +313,7 @@ function StageTabs({ tabs, selected, onSelect }) {
             className={cn(
               'inline-flex items-center gap-2 rounded-pill border px-3.5 py-1.5 text-sm transition-colors',
               isSelected
-                ? 'border-brand-soft bg-brand-soft font-medium text-brand-hover'
+                ? 'border-brand-soft bg-brand-soft font-semibold text-brand-hover'
                 : 'border-border-strong bg-panel text-fg-muted hover:text-fg',
             )}
           >

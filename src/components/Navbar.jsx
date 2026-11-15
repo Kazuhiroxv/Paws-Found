@@ -28,13 +28,13 @@ const PROFILE_PATH = '/dashboard/profile'
 
 const linkClasses = ({ isActive }) =>
   cn(
-    'rounded-control px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
+    'rounded-pill px-3.5 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors',
     isActive ? 'bg-brand-soft text-brand-hover' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
   )
 
 /** The "Report" trigger, styled to sit level with the plain links beside it. */
 const triggerClasses =
-  'flex items-center gap-1 rounded-control px-3 py-2 text-[0.9375rem] font-medium whitespace-nowrap text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg'
+  'flex items-center gap-1 rounded-pill px-3.5 py-2 text-[0.9375rem] font-semibold whitespace-nowrap text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg'
 
 /**
  * Top navigation.
@@ -86,9 +86,12 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
       className={cn(
         // Translucent rather than solid: the canvas and its gradients drift
         // under the header as the page moves, which is most of the depth.
-        'sticky top-0 z-50 border-b bg-panel/92 backdrop-blur-[14px]',
-        'transition-[box-shadow,border-color] duration-200',
-        isScrolled ? 'border-brand/12 shadow-header' : 'border-border',
+        // UI-1A: at the top of a page it is the warm canvas itself, with no
+        // rule under it, so the header and the hero read as one place. Once
+        // content scrolls underneath it lifts off: white, a hairline, a shadow.
+        'sticky top-0 z-50 border-b backdrop-blur-[14px]',
+        'transition-[box-shadow,border-color,background-color] duration-200',
+        isScrolled ? 'border-brand/12 bg-panel/92 shadow-header' : 'border-transparent bg-surface/85',
       )}
     >
       <Container className="flex h-[4.5rem] items-center gap-6">
@@ -174,7 +177,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
               to={workspace.to}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex min-w-32 justify-center rounded-control border px-3 py-1.5 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
+                  'inline-flex min-w-32 justify-center rounded-pill border px-3.5 py-1.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors',
                   isActive
                     ? 'border-brand-soft bg-brand-soft text-brand-hover'
                     : 'border-border-strong text-fg hover:bg-surface-muted',
@@ -197,7 +200,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
                   <span className="sr-only">{t('shell.navbar.accountMenu')}</span>
                 </span>
               }
-              triggerClassName="flex w-40 items-center justify-between gap-1.5 rounded-control border border-transparent px-2 py-1 text-left text-[0.9375rem] font-medium text-fg transition-colors hover:bg-surface-muted"
+              triggerClassName="flex w-40 items-center justify-between gap-1.5 rounded-pill border border-transparent px-2 py-1 text-left text-[0.9375rem] font-semibold text-fg transition-colors hover:bg-surface-muted"
             >
               {(close) => (
                 <>
@@ -230,7 +233,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
               )}
             </NavDropdown>
           ) : (
-            <Button as={Link} to="/login" size="sm" variant="secondary">
+            <Button as={Link} to="/login" size="sm" variant="secondary" className="rounded-pill! px-4">
               {t('shell.navbar.signIn')}
             </Button>
           )}
@@ -302,7 +305,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
                 onClick={closeMenu}
                 className={({ isActive }) =>
                   cn(
-                    'mt-3 rounded-control border px-3.5 py-2 text-center text-[0.9375rem] font-medium',
+                    'mt-3 rounded-control border px-3.5 py-2 text-center text-[0.9375rem] font-semibold',
                     isActive
                       ? 'border-brand-soft bg-brand-soft text-brand-hover'
                       : 'border-border-strong text-fg',
@@ -320,7 +323,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar name={user.fullName} size="md" />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-fg">
+                      <span className="block truncate text-sm font-semibold text-fg">
                         {user.fullName}
                       </span>
                       <span className="block truncate text-xs text-fg-muted">{user.email}</span>
@@ -330,7 +333,7 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
                     <Link
                       to={PROFILE_PATH}
                       onClick={closeMenu}
-                      className="inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium text-brand hover:bg-surface-muted"
+                      className="inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-semibold text-brand hover:bg-surface-muted"
                     >
                       <UserRound size={14} aria-hidden="true" />
                       {t('shell.navbar.profile')}

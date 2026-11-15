@@ -53,7 +53,7 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
 
           <div className="flex flex-col items-center gap-1 text-center md:w-40">
             <span className="text-3xl font-semibold text-fg tabular-nums">{match.score}%</span>
-            <span className="text-sm font-medium text-fg">
+            <span className="text-sm font-semibold text-fg">
               {isHistory ? t('matching.compatibilityWhenPaired') : t('matching.compatibility')}
             </span>
             <span className="text-sm text-fg-muted">
@@ -64,7 +64,7 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
             </span>
             <span
               className={cn(
-                'mt-1 rounded-pill px-2.5 py-0.5 text-xs font-medium',
+                'mt-1 rounded-pill px-2.5 py-0.5 text-xs font-semibold',
                 isConfirmed
                   ? 'bg-success-soft text-success-ink'
                   : isHistory
@@ -132,7 +132,7 @@ export function MatchStatusBadge({ status, withdrawn = false, className }) {
     ? ['bg-status-closed-soft text-fg', t('matching.withdrawn')]
     : (staffStages()[status] ?? ['bg-surface-muted text-fg-muted', status])
   return (
-    <span className={cn('rounded-pill px-3 py-1 text-sm font-medium', style, className)}>{label}</span>
+    <span className={cn('rounded-pill px-3 py-1 text-sm font-semibold', style, className)}>{label}</span>
   )
 }
 
@@ -273,7 +273,7 @@ function Evidence({ match, lost, found, isHistory = false }) {
               </span>
 
               <span className="text-sm">
-                <span className="font-medium text-fg">{signal.label}</span>
+                <span className="font-semibold text-fg">{signal.label}</span>
                 <span
                   className={cn(
                     'block text-xs',
@@ -288,7 +288,7 @@ function Evidence({ match, lost, found, isHistory = false }) {
 
               <span className="col-start-2 text-sm sm:col-start-3">
                 {values && (
-                  <span className="block font-medium text-fg">
+                  <span className="block font-semibold text-fg">
                     {values[0]}
                     <span className="text-fg-muted" aria-hidden="true">
                       {' '}

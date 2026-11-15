@@ -72,7 +72,7 @@ export function AuthShell({ children }) {
           height="900"
           loading="lazy"
           decoding="async"
-          className="h-72 w-full rounded-[1.25rem] object-cover shadow-raised ring-1 ring-black/5 xl:h-80"
+          className="h-72 w-full rounded-card object-cover shadow-raised ring-1 ring-black/5 xl:h-80"
         />
       </div>
 

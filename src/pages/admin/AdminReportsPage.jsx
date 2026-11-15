@@ -300,22 +300,22 @@ export function AdminReportsPage() {
                   <th scope="col" className="w-14 py-2.5 pl-4">
                     <span className="sr-only">{t('ui.photo')}</span>
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('staff.reports.colReport')}
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('home.location')}
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('staff.reports.colIncident')}
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('filters.status')}
                   </th>
-                  <th scope="col" className="px-2 py-2.5 font-medium">
+                  <th scope="col" className="px-2 py-2.5 font-semibold">
                     {t('admin.reports.reporter')}
                   </th>
-                  <th scope="col" className="py-2.5 pr-4 pl-2 font-medium">
+                  <th scope="col" className="py-2.5 pr-4 pl-2 font-semibold">
                     {t('staff.reports.colUpdated')}
                   </th>
                 </tr>
@@ -347,7 +347,7 @@ export function AdminReportsPage() {
                             <ReportTypeBadge reportType={report.reportType} size="sm" />
                             <Link
                               to={`/pet/${report.id}`}
-                              className="font-medium text-fg hover:underline"
+                              className="font-semibold text-fg hover:underline"
                             >
                               {reportName(report)}
                             </Link>
@@ -476,7 +476,7 @@ function RecordPanel({ report, reporter }) {
 
       {report.description && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-sm font-medium text-fg">{t('detail.whatHappened')}</h3>
+          <h3 className="text-sm font-semibold text-fg">{t('detail.whatHappened')}</h3>
           <p className="text-sm leading-relaxed text-fg-muted">{report.description}</p>
         </div>
       )}
@@ -537,7 +537,7 @@ function Reporter({ reporter }) {
     <span className="flex min-w-0 flex-col">
       <span className="text-fg">{reporter?.fullName ?? t('admin.reports.unknownReporter')}</span>
       {reporter?.accountStatus === 'suspended' && (
-        <span className="text-xs font-medium text-danger">{t('admin.reports.suspended')}</span>
+        <span className="text-xs font-semibold text-danger">{t('admin.reports.suspended')}</span>
       )}
     </span>
   )

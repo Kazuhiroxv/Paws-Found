@@ -36,11 +36,11 @@ export function TriagePanel({ report }) {
           <ul className="flex flex-col gap-2">
             {flags.map((flag, i) => (
               <li key={`${flag.code}-${i}`} className="flex flex-col gap-0.5 rounded-control border border-border p-2.5">
-                <span className="text-sm font-medium text-fg">{t(`triage.kind.${flag.kind}`)}</span>
+                <span className="text-sm font-semibold text-fg">{t(`triage.kind.${flag.kind}`)}</span>
                 {/* The server's own sentence: why this was raised. */}
                 <span lang="en" className="text-sm text-fg-muted">{flag.why}</span>
                 {flag.other_report_id && (
-                  <Link to={`/pet/${flag.other_report_id}`} className="text-sm font-medium text-brand underline">
+                  <Link to={`/pet/${flag.other_report_id}`} className="text-sm font-semibold text-brand underline">
                     {t('triage.openOther', { id: flag.other_report_id })}
                   </Link>
                 )}

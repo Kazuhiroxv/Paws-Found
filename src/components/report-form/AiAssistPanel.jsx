@@ -146,11 +146,11 @@ export function AiAssistPanel({ values, onChange, mode }) {
           <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label={t('aiAssist.takePhoto')}
             id="ai-assist-camera" onChange={choosePhoto} />
           <label htmlFor="ai-assist-camera"
-            className="hidden min-h-11 cursor-pointer items-center gap-1.5 text-sm font-medium text-brand underline pointer-coarse:inline-flex">
+            className="hidden min-h-11 cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand underline pointer-coarse:inline-flex">
             <Camera size={16} aria-hidden="true" />
             {t('aiAssist.takePhoto')}
           </label>
-          <label htmlFor="ai-assist-photo" className="inline-flex cursor-pointer items-center text-sm font-medium text-brand underline pointer-coarse:min-h-11">
+          <label htmlFor="ai-assist-photo" className="inline-flex cursor-pointer items-center text-sm font-semibold text-brand underline pointer-coarse:min-h-11">
             {photo ? t('aiAssist.changePhoto') : t('aiAssist.choosePhoto')}
           </label>
         </div>
@@ -177,7 +177,7 @@ export function AiAssistPanel({ values, onChange, mode }) {
 
       {result && (
         <div className="flex flex-col gap-3 rounded-control border border-border bg-panel p-4" data-ai-suggestions>
-          <p className="text-sm font-medium text-fg">
+          <p className="text-sm font-semibold text-fg">
             {offered.length > 0 ? t('aiAssist.review') : t('aiAssist.nothing')}
           </p>
           {result.duplicates.length > 0 && (

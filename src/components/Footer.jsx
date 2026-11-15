@@ -61,7 +61,7 @@ function FooterNotice({ className }) {
         k="shell.footer.notice"
         tags={{
           link: (text) => (
-            <Link to="/disclaimer" className="font-medium underline underline-offset-4">
+            <Link to="/disclaimer" className="font-semibold underline underline-offset-4">
               {text}
             </Link>
           ),

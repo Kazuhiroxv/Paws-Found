@@ -24,7 +24,7 @@ export function HandoverNotice({ className }) {
           k="disclaimer.short.handover"
           tags={{
             link: (text) => (
-              <Link to="/disclaimer#disclaimer-safety" className="font-medium text-brand underline">
+              <Link to="/disclaimer#disclaimer-safety" className="font-semibold text-brand underline">
                 {text}
               </Link>
             ),

@@ -19,7 +19,9 @@ const DESCRIBERS = {
   cityCode: (value, name) => t('ui.chips.city', { value: name ?? '…' }),
   city: (value) => t('ui.chips.city', { value }),
   status: (value) => t('ui.chips.status', { value: REPORT_STATUS_LABELS[value] }),
-  dateFrom: (value) => t('ui.chips.from', { value: formatDate(value) }),
+  // Explore's date presets (UI-1B) pass their own words ("Last 30 days");
+  // anything else is a plain start date.
+  dateFrom: (value, name) => name ?? t('ui.chips.from', { value: formatDate(value) }),
   dateTo: (value) => t('ui.chips.to', { value: formatDate(value) }),
 }
 

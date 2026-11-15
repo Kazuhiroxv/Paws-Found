@@ -133,7 +133,7 @@ export function LoginPage({ onSignedIn, onDemoSignIn }) {
             <div className="flex flex-wrap items-center gap-3">
               {needsVerification && (
                 <div className="flex flex-col gap-2 rounded-control border border-border bg-sunken/70 p-3">
-                  <p className="text-sm font-medium text-fg">{t('auth.login.notVerified')}</p>
+                  <p className="text-sm font-semibold text-fg">{t('auth.login.notVerified')}</p>
                   <p className="text-sm text-fg-muted">
                     {t('auth.login.notVerifiedBody')}
                   </p>
@@ -241,7 +241,7 @@ function SignInProblem({ error }) {
       >
         <ShieldAlert size={18} className="mt-0.5 shrink-0 text-danger-hover" aria-hidden="true" />
         <div className="flex flex-col gap-1 text-sm">
-          <p className="font-medium text-danger-hover">{t('shell.session.account_suspended')}</p>
+          <p className="font-semibold text-danger-hover">{t('shell.session.account_suspended')}</p>
           <p className="text-fg">{t('shell.session.account_suspended_body')}</p>
           <AdministratorContact subject="Suspended Paws&Found account" />
         </div>
@@ -257,7 +257,7 @@ function SignInProblem({ error }) {
       >
         <Lock size={18} className="mt-0.5 shrink-0 text-danger-hover" aria-hidden="true" />
         <div className="flex flex-col gap-1 text-sm">
-          <p className="font-medium text-danger-hover">{t('shell.session.account_locked')}</p>
+          <p className="font-semibold text-danger-hover">{t('shell.session.account_locked')}</p>
           <p className="text-fg">{t('auth.login.lockedBody', { max: MAX_ATTEMPTS })}</p>
           <AdministratorContact subject="Locked Paws&Found account" />
         </div>
@@ -321,10 +321,10 @@ function AdministratorContact({ subject }) {
     <div className="mt-1 flex flex-col gap-3">
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5">
         <dt className="text-fg-muted">{t('labels.role.admin')}</dt>
-        <dd className="font-medium text-fg">{PROJECT_ADMINISTRATOR_NAME}</dd>
+        <dd className="font-semibold text-fg">{PROJECT_ADMINISTRATOR_NAME}</dd>
         <dt className="text-fg-muted">{t('auth.login.contact')}</dt>
         <dd>
-          <a href={mailto} className="font-medium break-all text-brand hover:underline">
+          <a href={mailto} className="font-semibold break-all text-brand hover:underline">
             {PROJECT_CONTACT_EMAIL}
           </a>
         </dd>
