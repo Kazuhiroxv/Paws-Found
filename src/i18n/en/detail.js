@@ -73,4 +73,28 @@ export default {
     'File a found report with what you saw and where. It is compared against this one straight away, and a Pet Coordinator checks any pairing before anyone is put in touch.',
   yoursBody:
     'File a lost report describing your pet. It is compared against this one straight away, and a Pet Coordinator verifies ownership before arranging a handover.',
+  // Report Detail, photo-led search story (2026-11-16).
+  lookFor: 'Look for',
+  wearsCollar: 'Wearing a collar',
+  seenNear: 'Last seen near',
+  foundNear: 'Found near',
+  aroundTime: 'around {time}',
+  reportedWhen: 'Reported {when}',
+  approxArea: 'Approximate area for privacy.',
+  photos: 'Photos',
+  photoCount: 'Photo {number} of {total}',
+  coordinatorBand: 'Pet Coordinator',
+  viewMatches: { one: 'View the possible match', other: 'View {count} possible matches' },
+  reviewingMatch: 'A Pet Coordinator is reviewing a possible match for this report.',
+  otherSimilar: 'Other similar-looking reports',
+  similarAllPaired: 'The similar-looking reports are already listed above as possible matches.',
+  returnedNote: 'Marked as returned. The search for this pet has ended.',
+  closedNote: 'This report is closed. It is no longer compared with new reports.',
+  notPublic: {
+    pending_review: 'Not public yet: waiting for a Pet Coordinator to review it.',
+    rejected: 'Not public: this report was not approved.',
+    removed: 'Removed from public view.',
+    published: 'Public.',
+  },
+  record: 'Report history and actions',
 }

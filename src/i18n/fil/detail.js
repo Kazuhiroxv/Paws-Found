@@ -73,4 +73,28 @@ export default {
     'Mag-file ng report ng natagpuang alaga kasama ang nakita mo at kung saan. Agad itong ikukumpara sa report na ito, at susuriin ng isang Pet Coordinator ang anumang pagtatambal bago pagkonektahin ang sinuman.',
   yoursBody:
     'Mag-file ng report ng nawawalang alaga na naglalarawan sa alaga mo. Agad itong ikukumpara sa report na ito, at papatunayan ng isang Pet Coordinator ang pagmamay-ari bago ayusin ang pag-aabot.',
+  // Report Detail, photo-led search story (2026-11-16).
+  lookFor: 'Hanapin',
+  wearsCollar: 'May suot na kuwelyo',
+  seenNear: 'Huling nakita malapit sa',
+  foundNear: 'Natagpuan malapit sa',
+  aroundTime: 'bandang {time}',
+  reportedWhen: 'Iniulat {when}',
+  approxArea: 'Tinatayang lugar, para sa privacy.',
+  photos: 'Mga larawan',
+  photoCount: 'Larawan {number} sa {total}',
+  coordinatorBand: 'Pet Coordinator',
+  viewMatches: { one: 'Tingnan ang posibleng tugma', other: 'Tingnan ang {count} posibleng tugma' },
+  reviewingMatch: 'Sinusuri ng isang Pet Coordinator ang isang posibleng tugma para sa report na ito.',
+  otherSimilar: 'Iba pang kamukhang report',
+  similarAllPaired: 'Nakalista na sa itaas bilang posibleng tugma ang mga kamukhang report.',
+  returnedNote: 'Minarkahang naibalik na. Tapos na ang paghahanap sa alagang ito.',
+  closedNote: 'Sarado na ang report na ito. Hindi na ito ikinukumpara sa mga bagong report.',
+  notPublic: {
+    pending_review: 'Hindi pa pampubliko: hinihintay ang pagsusuri ng isang Pet Coordinator.',
+    rejected: 'Hindi pampubliko: hindi inaprubahan ang report na ito.',
+    removed: 'Inalis sa pampublikong view.',
+    published: 'Pampubliko.',
+  },
+  record: 'Kasaysayan at mga aksyon ng report',
 }

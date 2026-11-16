@@ -77,7 +77,7 @@ export const visual = {
   badge: 'Possible visual match',
   alreadyPaired: 'Already a possible match',
   similarity: 'Visual similarity',
-  traditional: 'Traditional match score',
+  traditional: 'Match score',
   outOf: '{score} / 100',
   basis: {
     ai_embedding: 'AI image comparison',

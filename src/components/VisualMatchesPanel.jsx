@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Eye, ScanSearch } from 'lucide-react'
 import { Button, Card, CardBody, CardHeader, LoadingSkeleton } from '@/components/ui'
 import { MatchPairCard } from '@/components/MatchComparison'
@@ -22,10 +22,19 @@ const SIGNAL_KEYS = ['species', 'location', 'breed', 'color', 'size', 'date', 'c
  * the match queues use. Similarity is about how the photos look, not who the
  * animal is: the card says so.
  *
+ * Report Detail (2026-11-16) shows it inline, inside the page's one
+ * "Possible matches" section (`bare`): it hands its candidates to the page
+ * (`onLoaded`), which puts each pairing's visual similarity on the pairing
+ * itself, and lists only the reports not already paired (`hidePaired`), so
+ * no pair appears twice.
+ *
  * @param {Object} props
  * @param {Object} props.report  The report being viewed (frontend shape).
+ * @param {boolean} [props.bare]  No card of its own; a subsection with an h3.
+ * @param {boolean} [props.hidePaired]  Leave out candidates already a possible match.
+ * @param {(candidates: Object[]) => void} [props.onLoaded]
  */
-export function VisualMatchesPanel({ report }) {
+export function VisualMatchesPanel({ report, bare = false, hidePaired = false, onLoaded }) {
   const load = useCallback(async () => {
     const result = await aiService.getVisualMatches(report.id)
     const reports = await Promise.all(result.candidates.map((c) => petService.getReportById(c.report_id).catch(() => null)))
@@ -34,19 +43,24 @@ export function VisualMatchesPanel({ report }) {
   const { data, error, isLoading } = useAsync(load)
   const [open, setOpen] = useState(null)
 
-  return (
-    <Card data-visual-matches>
-      <CardHeader titleAs="h2" title={
-        <span className="flex items-center gap-2"><ScanSearch size={18} className="text-brand" aria-hidden="true" />{t('visual.title')}</span>
-      } />
-      <CardBody className="flex flex-col gap-3">
+  useEffect(() => {
+    if (data) onLoaded?.(data.candidates)
+  }, [data, onLoaded])
+
+  const shown = (data?.candidates ?? []).filter((c) => !(hidePaired && c.paired))
+
+  const body = (
+      <>
         <p className="text-sm text-fg-muted">{t('visual.intro', { days: data?.gates?.max_day_gap ?? 30, km: data?.gates?.max_km ?? 25 })}</p>
         {isLoading && <LoadingSkeleton lines={3} />}
         {error && <p role="alert" className="text-sm text-danger">{t('visual.failed', { message: errorText(error) })}</p>}
+        {data && data.candidates.length > 0 && shown.length === 0 && (
+          <p className="text-sm text-fg">{t('detail.similarAllPaired')}</p>
+        )}
         {data && data.candidates.length === 0 && (
           <p className="text-sm text-fg">{t(data.reason ? `visual.reason.${data.reason}` : 'visual.none', { checked: data.checked ?? 0 })}</p>
         )}
-        {data?.candidates.map((c) => {
+        {shown.map((c) => {
           const [lost, found] = report.reportType === REPORT_TYPES.LOST ? [report, c.report] : [c.report, report]
           const match = {
             id: `visual-${c.report_id}`,
@@ -93,8 +107,25 @@ export function VisualMatchesPanel({ report }) {
             </div>
           )
         })}
-        {data?.candidates.length > 0 && <p className="text-xs text-fg-muted">{t('visual.notIdentity')}</p>}
-      </CardBody>
+        {shown.length > 0 && <p className="text-xs text-fg-muted">{t('visual.notIdentity')}</p>}
+      </>
+  )
+
+  if (bare) {
+    return (
+      <section data-visual-matches aria-labelledby="visual-matches-heading" className="flex flex-col gap-3">
+        <h3 id="visual-matches-heading" className="text-lg font-semibold text-fg">{t('detail.otherSimilar')}</h3>
+        {body}
+      </section>
+    )
+  }
+
+  return (
+    <Card data-visual-matches>
+      <CardHeader titleAs="h2" title={
+        <span className="flex items-center gap-2"><ScanSearch size={18} className="text-brand" aria-hidden="true" />{t('visual.title')}</span>
+      } />
+      <CardBody className="flex flex-col gap-3">{body}</CardBody>
     </Card>
   )
 }

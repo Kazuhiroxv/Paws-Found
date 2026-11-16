@@ -1,55 +1,38 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
+  ArrowLeftRight,
   CalendarDays,
   Check,
-  ClipboardList,
-  Clock,
   Flag,
   HandHeart,
-  Heart,
-  History,
   Link as LinkIcon,
-  Link2,
   Lock,
-  Maximize2,
   MapPin,
-  Mail,
-  PawPrint,
-  Star,
-  UserRound,
-  MessageSquare,
+  Pencil,
+  Search,
   SearchX,
+  ShieldCheck,
   TriangleAlert,
 } from 'lucide-react'
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Container,
-  EmptyState,
-  LoadingSkeleton,
-  Textarea,
-} from '@/components/ui'
+import { Button, Container, EmptyState, LoadingSkeleton, Textarea } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeader } from '@/components/PageHeader'
-import { PatternVeil } from '@/components/PatternVeil'
-import { RadarOrnament, RouteOrnament } from '@/components/Ornament'
 import { Breadcrumb } from '@/components/Breadcrumb'
 import { MatchCard } from '@/components/MatchCard'
 import { ReportMap } from '@/components/LazyMaps'
 import { ReportTypeBadge } from '@/components/ReportTypeBadge'
-import { PublicationBadge, StatusBadge } from '@/components/StatusBadge'
+import { StatusBadge } from '@/components/StatusBadge'
 import { PublicationPanel } from '@/components/PublicationPanel'
 import { RevisionPanel } from '@/components/RevisionPanel'
 import { TriagePanel } from '@/components/TriagePanel'
 import { VisualMatchesPanel } from '@/components/VisualMatchesPanel'
+import { CaseEnvironment, GateEnvironment, NameRoute } from '@/components/report-detail/CaseEnvironment'
+import { CaseGallery } from '@/components/report-detail/CaseGallery'
 import { useAiMode } from '@/hooks/useAiMode'
 import { Timeline } from '@/components/Timeline'
 import { FlagReportDialog } from '@/components/FlagReportDialog'
-import { PhotoLightbox } from '@/components/PhotoLightbox'
 import { HistoricalNote } from '@/components/MatchComparison'
 import {
   MATCH_STATUS_LABELS,
@@ -65,11 +48,17 @@ import {
 } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { NotFoundError, matchService, petService, userService } from '@/services'
-import { formatDate, formatTime12Hour } from '@/utils/date'
+import { formatDate, formatRelativeTime, formatTime12Hour } from '@/utils/date'
 import { cn } from '@/utils/cn'
 import { t } from '@/i18n'
 import { HandoverNotice } from '@/components/HandoverNotice'
 import { Rich } from '@/i18n/Rich'
+
+/** Statuses in which a report is still being searched for (as on My Reports). */
+const OPEN_STATUSES = [REPORT_STATUSES.ACTIVE, REPORT_STATUSES.POSSIBLE_MATCH]
+
+/** The page's content width: the same canvas as Explore. */
+const PAGE = 'max-w-[92rem]!'
 
 /**
  * What the history says when a reporter closes a report without a reason.
@@ -103,6 +92,9 @@ export function PetDetailPage({ role }) {
   // reloads after the decision, which remounts the panel.
   const [publicationNotice, setPublicationNotice] = useState(null)
   const [revisionNotice, setRevisionNotice] = useState(null)
+  // Visual similarity per report, handed up by the visual matches panel so
+  // each pairing can show its own (the panel then lists only the others).
+  const [visualCandidates, setVisualCandidates] = useState([])
   const openFinish = (kind) => {
     setFinishError(null)
     setCloseReason('')
@@ -241,8 +233,54 @@ export function PetDetailPage({ role }) {
     }
   }
 
+  // Report Detail "photo-led search story" (2026-11-16, Kyle and Elara's
+  // mockup). Who sees what is unchanged; what changed is the order and the
+  // weight: the photograph and the facts somebody checks first open the
+  // page, then the story, the place, the possible matches and the record.
+  const isStaffOrAdmin = ['staff', 'admin'].includes(currentUser?.role)
+  const isOpen = OPEN_STATUSES.includes(report.status)
+  const isResolved = report.status === REPORT_STATUSES.RETURNED || report.status === REPORT_STATUSES.CLOSED
+  // The public's next step: file the opposite report. Not for the reporter,
+  // not for coordinators (they act through their own panels), not once the
+  // search has ended.
+  const showPublicCta = isPublished && !isOwner && !isStaffOrAdmin && isOpen
+  const canReturn = isOwner && isPublished && isOpen
+  const canClose = isOwner && isPublished && report.status !== REPORT_STATUSES.CLOSED
+  // The same rule as My Reports (Correction 4, V2 Phase 1).
+  const canEdit = isOwner && ((isPublished && isOpen) || report.publicationStatus === PUBLICATION_STATUSES.REJECTED)
+  const showVisual = aiMode !== 'off' && isPublished && (isOwner || isStaffOrAdmin)
+  // A possible match the viewer is not part of: say that one is being
+  // checked, show nothing of it.
+  const reviewingElsewhere = report.status === REPORT_STATUSES.POSSIBLE_MATCH && matches.length === 0
+  const showMatches = matches.length > 0 || showVisual
+  const tone = !isPublished
+    ? 'muted'
+    : report.status === REPORT_STATUSES.RETURNED
+      ? 'resolved'
+      : report.status === REPORT_STATUSES.CLOSED
+        ? 'muted'
+        : isFound
+          ? 'found'
+          : 'lost'
+  const visualById = Object.fromEntries(visualCandidates.map((candidate) => [candidate.report_id, candidate]))
+  const sex = report.sex && report.sex !== 'unknown' ? PET_SEX_LABELS[report.sex] : null
+  const kindLine = [speciesLabel(report.species), report.breed, sex].filter(Boolean).join(' · ')
+  const colours = [report.primaryColor, report.secondaryColor].filter(Boolean).map(colourLabel).join(' & ')
+  const lookLine = [colours, report.size && PET_SIZE_LABELS[report.size]].filter(Boolean).join(' · ')
+  const wearsCollar = report.hasCollar === true || report.hasCollar === 'yes'
+  const when = [
+    formatDate(report.incidentDate),
+    report.incidentTime && t('detail.aroundTime', { time: formatTime12Hour(report.incidentTime) }),
+  ].filter(Boolean).join(' · ')
+  const reportedWhen = report.createdAt ? formatRelativeTime(report.createdAt) : ''
+  const ctaTo = isFound ? '/report/lost' : '/report/found'
+  const ctaLabel = isFound ? t('nav.reportLost') : t('nav.reportFound')
+  const CtaIcon = isFound ? SearchX : HandHeart
+
   return (
-    <Container className="relative isolate flex flex-col gap-8">
+    <div className="-mt-8 flex flex-col">
+      <title>{`${heading} · Paws&Found`}</title>
+
       <ConfirmDialog
         isOpen={Boolean(finishing)}
         title={
@@ -272,9 +310,7 @@ export function PetDetailPage({ role }) {
                 owner turned up some other way. It is the report's lifecycle,
                 not a pairing's: nothing here says which owner, and a pairing a
                 coordinator ruled out stays ruled out. */}
-            {isFound && (
-              <p>{t('detail.returnFoundBody')}</p>
-            )}
+            {isFound && <p>{t('detail.returnFoundBody')}</p>}
             <p>{t('detail.returnBody')}</p>
           </>
         ) : (
@@ -292,658 +328,484 @@ export function PetDetailPage({ role }) {
         )}
       </ConfirmDialog>
 
-      {location.state?.revisionSaved && isOwner && (
-        <p role="status" className="rounded-control border border-border bg-surface-alt px-4 py-3 text-sm text-fg">
-          {t('revision.saved')}
-        </p>
-      )}
-      {photoWarning && isOwner && (
-        <p role="alert" className="rounded-control border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-fg">
-          {t('detail.photoWarning', { message: photoWarning })}
-        </p>
-      )}
-      {/* The case header environment: the breadcrumb, the name and the
-          photograph share one tinted ground — amber for a lost report, teal
-          for a found one — which fades out before the details below it. It is
-          a field, not a boxed hero. */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute inset-x-0 -top-8 -z-10 h-[34rem] overflow-hidden',
-          isFound ? 'case-ground-found' : 'case-ground-lost',
-        )}
+      {/* ------------------------------------------------ the case's controls */}
+      {/* Coordinators and administrators: their workflow (publication,
+          revisions, review hints) in one quiet band above the case, never the
+          public's call to action. For the reporter the same panels appear
+          only when they have something to say (a pending review, a revision);
+          otherwise the band is empty and not drawn. */}
+      <section
+        aria-label={isStaffOrAdmin ? t('detail.coordinatorBand') : undefined}
+        className={cn('border-b border-brand/10 has-[[data-detail-actions]:empty]:hidden', isStaffOrAdmin ? 'bg-surface-alt' : 'bg-surface')}
       >
-        <RadarOrnament tone={isFound ? 'teal' : 'amber'} size={520} className="-top-24 -right-40" />
-      </span>
-      <PatternVeil className="-top-8 h-[26rem]" />
-
-      {/* This page composes its own header rather than using PageHeader: the
-          type and status badges belong directly under the name, which is the
-          first thing anyone needs to read here. */}
-      <title>{`${heading} · Paws&Found`}</title>
-
-      {/* A committed case header rather than a name with two badges under it.
-          The band is the report's own colour — amber for a lost pet, teal for
-          a found one — so the page announces which kind of case this is before
-          a word is read, and the plea sits opposite the name where the
-          reference design puts the case reference.
-          
-          There is no case ID in the schema, so that line carries what we do
-          have. It says "last updated" rather than "reported" because the
-          detail endpoint does not return created_at — labelling the incident
-          date as the filing date would have been a plausible-looking lie, and
-          `updated_at` is both real and the more useful of the two on a case
-          somebody is deciding whether to act on. */}
-      <div className="flex flex-col gap-5 pb-2">
-        <Breadcrumb
-          items={[
-            { label: t('nav.home'), to: '/' },
-            { label: t('nav.explore'), to: '/explore' },
-            { label: heading },
-          ]}
-        />
-
-        <div
-          className={cn(
-            'relative isolate overflow-hidden rounded-environment border p-3 sm:p-5',
-            isFound ? 'border-found/20 bg-found-soft/60' : 'border-lost/20 bg-lost-soft/60',
-          )}
-        >
-          <RouteOrnament
-            tone={isFound ? 'teal' : 'amber'}
-            size={460}
-            strength={2.6}
-            className="-top-6 right-4 hidden lg:block"
-          />
-
-          {/* UX pass (2026-11-08): photo-led. The pet's photograph leads the
-              page, beside the facts somebody checks first: what kind of
-              case, which animal, when and where. It used to start below. */}
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-8">
-            <PhotoGallery photos={report.photos} petLabel={heading} />
-
-            <div className="flex min-w-0 flex-col gap-3 px-1 pb-1 lg:px-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <ReportTypeBadge reportType={report.reportType} />
-                {isPublished && <StatusBadge status={report.status} />}
-                <PublicationBadge publication={report.publicationStatus} />
-              </div>
-
-              <h1 className="text-[2.25rem] leading-[1.05] font-semibold tracking-tight text-balance text-fg sm:text-[2.75rem]">
-                {heading}
-              </h1>
-
-              {(report.breed || report.species) && (
-                <p className="text-lg text-fg-muted">
-                  {[speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')}
-                </p>
-              )}
-
-              <ul className="flex flex-col gap-1.5 text-fg">
-                <li className="flex items-center gap-2">
-                  <CalendarDays size={17} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-                  <span>
-                    {isFound ? t('detail.foundOn') : t('detail.lastSeen')}{' '}
-                    <strong className="font-semibold">{formatDate(report.incidentDate)}</strong>
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <MapPin size={17} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-                  <span>{report.location.city}, {report.location.province}</span>
-                </li>
-              </ul>
-
-              <p className={cn('text-base font-semibold', isFound ? 'text-found' : 'text-lost')}>
-                {isFound
-                  ? t('detail.helpFound', { name: report.petName ?? t('detail.thisPet') })
-                  : t('detail.helpLost', { name: report.petName ?? t('detail.them') })}
-              </p>
-              <p className="text-sm text-fg-muted">
-                {t('detail.lastUpdated', { date: formatDate(report.updatedAt) })}
-              </p>
-            </div>
+        <Container className={cn(PAGE, 'flex flex-col gap-3 pt-12 pb-6')}>
+          {isStaffOrAdmin && <p className="text-sm font-semibold text-brand-hover">{t('detail.coordinatorBand')}</p>}
+          <div className="grid gap-4 empty:hidden lg:grid-cols-2" data-detail-actions>
+            <PublicationPanel
+              report={report}
+              viewer={currentUser}
+              // Keyed to the report, so it never follows somebody to another one.
+              notice={publicationNotice?.reportId === report.id ? publicationNotice.message : null}
+              onChanged={(message) => {
+                setPublicationNotice({ reportId: report.id, message })
+                reload()
+              }}
+            />
+            {/* Changes to a published report waiting for a Pet Coordinator (V2
+                Phase 1). Only the reporter, coordinators and administrators are
+                sent a revision, so for anybody else this renders nothing. */}
+            <RevisionPanel
+              report={report}
+              viewer={currentUser}
+              notice={revisionNotice?.reportId === report.id ? revisionNotice.message : null}
+              onChanged={(message) => {
+                setRevisionNotice({ reportId: report.id, message })
+                reload()
+              }}
+            />
+            {aiMode !== 'off' && currentUser?.role === 'staff' && report.publicationStatus === 'pending_review' && (
+              <TriagePanel report={report} />
+            )}
           </div>
-        </div>
-      </div>
+        </Container>
+      </section>
 
-      {/* UX pass: what somebody can DO on this page (decide, revise, mark
-          returned, report a sighting) comes first in the page's order, so on a
-          phone it follows the header instead of sitting eight screens down.
-          On a wide screen the grid puts it at the top of the right column. */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-8">
-        <div className="flex flex-col gap-4 empty:hidden lg:col-start-2 lg:row-start-1" data-detail-actions>
-          {/* The page's one primary action, at the top where a primary action
-              belongs.
+      {/* ------------------------------------------------------ the opening */}
+      <section className="relative isolate overflow-hidden" aria-labelledby="case-name">
+        <CaseEnvironment tone={tone} />
 
-              It used to have none. Somebody arriving here because they think
-              they have seen this animal found a summary, a description and a
-              Share button, and nothing that said what to do next — the whole
-              point of the page had no affordance.
+        <Container className={cn(PAGE, 'flex flex-col gap-5 pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pb-24')}>
+          {location.state?.revisionSaved && isOwner && (
+            <p role="status" className="rounded-control bg-panel/80 px-4 py-3 text-sm text-fg ring-1 ring-border">
+              {t('revision.saved')}
+            </p>
+          )}
+          {photoWarning && isOwner && (
+            <p role="alert" className="rounded-control border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-fg">
+              {t('detail.photoWarning', { message: photoWarning })}
+            </p>
+          )}
 
-              What it offers is the thing the system actually does. There is no
-              messaging feature, so there is no "Contact reporter" button to
-              give: filing the opposite kind of report is what puts these two
-              cases in front of the matching algorithm and a coordinator. That
-              is the real path, so it is the one on the button. */}
-          <PublicationPanel
-            report={report}
-            viewer={currentUser}
-            // Keyed to the report, so it never follows somebody to another one.
-            notice={publicationNotice?.reportId === report.id ? publicationNotice.message : null}
-            onChanged={(message) => {
-              setPublicationNotice({ reportId: report.id, message })
-              reload()
-            }}
+          <Breadcrumb
+            items={[
+              { label: t('nav.home'), to: '/' },
+              { label: t('nav.explore'), to: '/explore' },
+              { label: heading },
+            ]}
           />
 
-          {/* Changes to a published report waiting for a Pet Coordinator (V2
-              Phase 1). Only the reporter, coordinators and administrators are
-              sent a revision, so for anybody else this renders nothing. */}
-          <RevisionPanel
-            report={report}
-            viewer={currentUser}
-            notice={revisionNotice?.reportId === report.id ? revisionNotice.message : null}
-            onChanged={(message) => {
-              setRevisionNotice({ reportId: report.id, message })
-              reload()
-            }}
-          />
+          <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <div className="lg:pt-2">
+              <CaseGallery photos={report.photos} petLabel={heading} />
+            </div>
 
-          {isPublished && !isOwner && report.status !== REPORT_STATUSES.CLOSED && (
-            <NextStepCard report={report} />
-          )}
+            <div className="flex min-w-0 flex-col gap-6 sm:pt-2">
+              <div className="flex min-w-0 flex-col gap-4">
+                {!isPublished && <NotPublicNotice publication={report.publicationStatus} />}
 
-          {/* V2 Phase 3. Review hints for a coordinator deciding on a new
-              report; possible visual matches for the reporter, coordinators
-              and administrators once it is published. The server checks
-              who may see them; these conditions only avoid empty cards. */}
-          {aiMode !== 'off' && currentUser?.role === 'staff' && report.publicationStatus === 'pending_review' && (
-            <TriagePanel report={report} />
-          )}
-          {isPublished && isOwner && report.status !== REPORT_STATUSES.CLOSED && (
-            <Card>
-              <CardHeader titleAs="h2" title={t('detail.yourReport')} />
-              <CardBody className="flex flex-col gap-2">
-                {report.status !== REPORT_STATUSES.RETURNED && (
-                  <Button onClick={() => openFinish('returned')} fullWidth>
-                    <Check size={16} aria-hidden="true" />
-                    {isFound ? t('detail.markReturnedOwner') : t('detail.markReturned')}
-                  </Button>
-                )}
-                <Button variant="secondary" fullWidth onClick={() => openFinish('closed')}>
-                  {t('detail.closeThis')}
-                </Button>
-                <p className="text-sm text-fg-muted">
-                  {t('detail.closeNote')}{' '}
-                  {t('detail.editOnMyReports')}
-                </p>
-              </CardBody>
-            </Card>
-          )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <ReportTypeBadge reportType={report.reportType} />
+                  {isPublished && report.status !== REPORT_STATUSES.ACTIVE && <StatusBadge status={report.status} />}
+                </div>
 
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-
-          <section className="flex flex-col gap-3">
-            <h2 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-fg">
-              <MessageSquare size={22} className="shrink-0 text-brand" aria-hidden="true" />
-              {isFound ? t('detail.finderSaid') : t('detail.whatHappened')}
-            </h2>
-            <p className="text-lg leading-relaxed text-fg-muted">{report.description}</p>
-          </section>
-
-          <section className="flex flex-col gap-4">
-            <h2 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-fg">
-              <PawPrint size={22} className="shrink-0 text-brand" aria-hidden="true" />
-              {t('reportForm.steps.details')}
-            </h2>
-
-            {/* Chips rather than a definition list: these are short facts, and
-                a wall of label/value rows buries the one that matters. Each
-                carries its own label for screen readers. */}
-            <ul className="flex flex-wrap gap-2">
-              {[
-                [t('reportForm.details.species'), speciesLabel(report.species)],
-                [t('reportForm.details.breed'), report.breed],
-                [t('reportForm.details.size'), PET_SIZE_LABELS[report.size]],
-                [t('reportForm.details.sex'), PET_SEX_LABELS[report.sex]],
-                [t('reportForm.details.mainColour'), colourLabel(report.primaryColor)],
-                [t('reportForm.details.otherColour'), colourLabel(report.secondaryColor)],
-                isFound && [t('reportForm.review.collar'), collarLabel(report.hasCollar)],
-              ]
-                .filter((row) => row && row[1])
-                .map(([label, value]) => (
-                  <li
-                    key={label}
-                    className="rounded-pill border border-border bg-panel px-3.5 py-1.5 text-sm font-semibold text-fg shadow-card"
+                <div>
+                  <h1
+                    id="case-name"
+                    className={cn(
+                      'flex items-start gap-2 leading-[0.95] font-bold tracking-[-0.035em] text-balance text-fg',
+                      // A long name ("Dog (name unknown)") steps down a size.
+                      heading.length > 12 ? 'text-[2.5rem] sm:text-[3rem] xl:text-[3.5rem]' : 'text-[3rem] sm:text-[3.75rem] xl:text-[4.75rem]',
+                    )}
                   >
-                    <span className="sr-only">{label}: </span>
-                    {value}
-                  </li>
-                ))}
-            </ul>
+                    {heading}
+                    {showPublicCta && (
+                      <span className="relative mt-1 shrink-0">
+                        <Spark className={cn('w-7 sm:w-9', isFound ? 'text-brand' : 'text-accent')} />
+                        <NameRoute kind={isFound ? 'found' : 'lost'} />
+                      </span>
+                    )}
+                  </h1>
+                  {kindLine && <p className="mt-3 text-lg text-fg">{kindLine}</p>}
+                  {lookLine && <p className="text-lg text-fg-muted">{lookLine}</p>}
+                </div>
 
-            {report.distinctiveMarkings && (
-              <div className="rounded-card border border-border bg-accent-soft/60 p-5">
-                <h3 className="flex items-center gap-2 font-semibold text-fg">
-                  <Star size={17} className="shrink-0 text-accent-hover" aria-hidden="true" />
-                  {t('reportForm.details.features')}
-                </h3>
-                <p className="mt-1.5 text-fg-muted">{report.distinctiveMarkings}</p>
+                {showPublicCta && (
+                  <p className={cn('text-xl font-bold', isFound ? 'text-found' : 'text-lost')}>
+                    <span
+                      className={cn(
+                        'box-decoration-clone px-1',
+                        isFound
+                          ? 'bg-[linear-gradient(transparent_52%,var(--color-seafoam-strong)_52%)]'
+                          : 'bg-[linear-gradient(transparent_52%,var(--color-accent-soft)_52%)]',
+                      )}
+                    >
+                      {isFound
+                        ? t('detail.helpFound', { name: report.petName ?? t('detail.thisPet') })
+                        : t('detail.helpLost', { name: report.petName ?? t('detail.them') })}
+                    </span>
+                  </p>
+                )}
               </div>
-            )}
 
-            {isFound && report.condition && (
-              <div className="rounded-card border border-border bg-panel p-5 shadow-card">
-                <h3 className="flex items-center gap-2 font-semibold text-fg">
-                  <Heart size={17} className="shrink-0 text-brand" aria-hidden="true" />
-                  {t('detail.conditionFound')}
-                </h3>
-                <p className="mt-1.5 text-fg-muted">{report.condition}</p>
-              </div>
-            )}
-          </section>
+              <div className="flex min-w-0 flex-col gap-6">
+                {(report.distinctiveMarkings || wearsCollar) && (
+                  <LookFor markings={report.distinctiveMarkings} collar={wearsCollar} found={isFound} />
+                )}
 
-          <PossibleMatches report={report} matches={matches} counterparts={counterparts} />
-
-          {/* Visual matches beside the possible matches: one place for "who
-              might this be" instead of three headings across the page. */}
-          {aiMode !== 'off' && isPublished && (isOwner || ['staff', 'admin'].includes(currentUser?.role)) && (
-            <VisualMatchesPanel report={report} />
-          )}
-
-
-          <section className="flex flex-col gap-4">
-            <h2 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-fg">
-              <MapPin size={22} className="shrink-0 text-brand" aria-hidden="true" />
-              {isFound ? t('detail.whereFound') : t('reportForm.review.whereLost')}
-            </h2>
-
-            {/* The map leads edge to edge here rather than sitting inside a
-                padded card — on a lost-pet page the area is the thing people
-                actually study, and a boxed-in map reads as an afterthought. */}
-            <div className="overflow-hidden rounded-card border border-border bg-panel shadow-card">
-              {/* The circle makes the imprecision visible: this is the area the
-                  reporter described, not an address. */}
-              <ReportMap reports={mapReports} showApproximateArea height="h-80 sm:h-96" />
-
-              <div className="flex flex-col gap-4 border-t border-border p-5">
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin
-                      size={18}
-                      className="mt-0.5 shrink-0 text-brand"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="text-sm text-fg-muted">{t('detail.area')}</p>
-                      <p className="font-semibold text-fg">{report.location.label}</p>
-                      <p className="text-sm text-fg-muted">
-                        {report.location.city}, {report.location.province}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <CalendarDays
-                      size={18}
-                      className="mt-0.5 shrink-0 text-brand"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="text-sm text-fg-muted">{isFound ? t('detail.foundOn') : t('detail.lastSeen')}</p>
-                      <p className="font-semibold text-fg">{formatDate(report.incidentDate)}</p>
-                    </div>
-                  </div>
-
-                  {report.incidentTime && (
-                    <div className="flex items-start gap-2.5">
-                      <Clock size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                      <div>
-                        <p className="text-sm text-fg-muted">{t('detail.around')}</p>
-                        <p className="font-semibold text-fg">{formatTime12Hour(report.incidentTime)}</p>
-                      </div>
-                    </div>
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-semibold text-fg-muted">{isFound ? t('detail.foundNear') : t('detail.seenNear')}</p>
+                  <p className="flex items-start gap-2 text-lg leading-snug font-semibold text-fg">
+                    <MapPin size={18} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
+                    {report.location.label || report.location.city}
+                  </p>
+                  {report.location.label && (
+                    <p className="pl-[1.625rem] text-fg-muted">
+                      {report.location.city}, {report.location.province}
+                    </p>
+                  )}
+                  <p className="mt-1 flex items-start gap-2 text-fg">
+                    <CalendarDays size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                    {when}
+                  </p>
+                  {reportedWhen && (
+                    <p className="pl-[1.625rem] text-sm text-fg-muted">{t('detail.reportedWhen', { when: reportedWhen })}</p>
                   )}
                 </div>
 
-                <p className="border-t border-border pt-4 text-sm text-fg-muted">
-                  {t('detail.circle')}
-                </p>
+                {/* The public's next step (the phone has it in a bar instead). */}
+                {showPublicCta && (
+                  <div className="hidden flex-col gap-3 lg:flex">
+                    <p className="text-lg font-semibold text-fg">
+                      {isFound ? t('detail.yoursTitle') : t('detail.seenTitle', { name: report.petName ?? t('detail.thisPet') })}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button as={Link} to={ctaTo} size="lg">
+                        <CtaIcon size={18} aria-hidden="true" />
+                        {ctaLabel}
+                      </Button>
+                      <Button variant="secondary" onClick={shareLink}>
+                        <LinkIcon size={16} aria-hidden="true" />
+                        {copied ? t('detail.copied') : t('detail.share')}
+                      </Button>
+                    </div>
+                    <p className="max-w-md text-sm text-fg-muted">{isFound ? t('detail.yoursBody') : t('detail.seenBody')}</p>
+                  </div>
+                )}
+
+                {isOwner && (
+                  <div className="flex flex-col gap-3 border-t border-fg/10 pt-4">
+                    <h2 className="font-semibold text-fg">{t('detail.yourReport')}</h2>
+                    <div className="flex flex-wrap gap-2">
+                      {canReturn && (
+                        <Button onClick={() => openFinish('returned')}>
+                          <Check size={16} aria-hidden="true" />
+                          {isFound ? t('detail.markReturnedOwner') : t('detail.markReturned')}
+                        </Button>
+                      )}
+                      {canEdit && (
+                        <Button as={Link} to={`/dashboard/reports/${report.id}/edit`} variant="secondary">
+                          <Pencil size={16} aria-hidden="true" />
+                          {t('common.edit')}
+                        </Button>
+                      )}
+                      {matches.length > 0 && (
+                        <Button as="a" href="#matches" variant="secondary">
+                          {t('detail.viewMatches', { count: matches.length })}
+                        </Button>
+                      )}
+                      {canClose && (
+                        <Button variant="ghost" onClick={() => openFinish('closed')}>
+                          {t('detail.closeThis')}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {isPublished && isResolved && (
+                  <p className="flex items-start gap-2.5 text-lg font-semibold text-fg">
+                    <Check size={20} className="mt-1 shrink-0 text-success" aria-hidden="true" />
+                    {report.status === REPORT_STATUSES.RETURNED ? t('detail.returnedNote') : t('detail.closedNote')}
+                  </p>
+                )}
               </div>
             </div>
-          </section>
+          </div>
+        </Container>
+      </section>
 
-          <Card>
-            <CardHeader
-              titleAs="h2"
-              title={<HeadingWithIcon icon={History}>{t('detail.history')}</HeadingWithIcon>}
-              subtitle={t('detail.historyHint')}
-            />
-            <CardBody>
-              <Timeline entries={report.statusHistory} actorNames={actorNames} />
-            </CardBody>
-          </Card>
-        </div>
+      {/* -------------------------------------------------------- the story */}
+      <section aria-labelledby="story-heading">
+        <Container className={cn(PAGE, 'grid gap-8 pt-4 pb-10 sm:pb-14 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-20 lg:pt-6 lg:pb-20')}>
+          <div>
+            <h2 id="story-heading" className="text-[1.75rem] font-bold tracking-tight text-fg">
+              {isFound ? t('detail.finderSaid') : t('detail.whatHappened')}
+            </h2>
+            <p className="mt-4 max-w-[65ch] leading-relaxed text-fg">{report.description}</p>
+          </div>
 
-        {/* Supporting facts and sharing, beside the report on a wide screen
-            and after it on a phone. Sticky with a height cap so its last card
-            never sits out of reach below the fold. */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
-          {/* The summary is the quieter surface beside the report: tinted, so
-              the photographs and the description stay the white ones. */}
-          <Card tone="layer">
-            <CardHeader titleAs="h2" title={<HeadingWithIcon icon={ClipboardList}>{t('detail.summary')}</HeadingWithIcon>} />
-            <CardBody className="flex flex-col gap-4">
-              {/* A `dl` may contain `dt`/`dd` directly, or wrapped one level
-                  deep in a `div` — not two. The icon used to force a second
-                  wrapper, which left the terms and definitions outside any
-                  list as far as assistive technology was concerned. A grid
-                  puts the icon, the term and the definition on one level and
-                  keeps the layout identical. */}
-              <dl className="flex flex-col gap-3 text-sm">
-                <div className="grid grid-cols-[auto_1fr] items-start gap-x-2.5">
-                  <CalendarDays
-                    size={16}
-                    className="row-span-2 mt-0.5 shrink-0 text-fg-subtle"
-                    aria-hidden="true"
-                  />
-                  <dt className="text-fg-muted">{isFound ? t('detail.foundOn') : t('detail.lastSeen')}</dt>
-                  <dd className="font-semibold text-fg">{formatDate(report.incidentDate)}</dd>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-start gap-x-2.5">
-                  <MapPin
-                    size={16}
-                    className="row-span-2 mt-0.5 shrink-0 text-fg-subtle"
-                    aria-hidden="true"
-                  />
-                  <dt className="text-fg-muted">{t('detail.area')}</dt>
-                  <dd className="font-semibold text-fg">
-                    {report.location.city}, {report.location.province}
-                  </dd>
-                </div>
-
-                <div className="grid grid-cols-[auto_1fr] items-start gap-x-2.5">
-                  <UserRound
-                    size={16}
-                    className="row-span-2 mt-0.5 shrink-0 text-fg-subtle"
-                    aria-hidden="true"
-                  />
-                  <dt className="text-fg-muted">{t('detail.reportedBy')}</dt>
-                  <dd className="font-semibold text-fg">{reporter.full_name}</dd>
-                </div>
-              </dl>
-
-              <div className="flex flex-col gap-3 border-t border-border pt-4 text-sm">
-
+          <div className="flex flex-col gap-6 border-t border-border pt-6 text-sm lg:border-t-0 lg:border-l lg:pt-1 lg:pl-8">
+            {isFound && report.condition && (
+              <div>
+                <h3 className="font-semibold text-fg-muted">{t('detail.conditionFound')}</h3>
+                <p className="mt-1 text-base text-fg">{report.condition}</p>
+              </div>
+            )}
+            {reviewingElsewhere && (
+              <div>
+                <h3 className="font-semibold text-fg-muted">{t('detail.possibleMatches')}</h3>
+                <p className="mt-1 flex items-start gap-2 text-base text-fg">
+                  <Search size={17} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                  {t('detail.reviewingMatch')}
+                </p>
+              </div>
+            )}
+            <div>
+              <h3 className="font-semibold text-fg-muted">{t('detail.reportedBy')}</h3>
+              <p className="mt-1 text-base font-semibold text-fg">{reporter.full_name}</p>
               {/* No phone number, ever (Correction 3): the API does not send
                   one, and nothing here would show it if it did. */}
               {report.contactPreferences.showEmail && (
-                <a
-                  href={`mailto:${reporter.email}`}
-                  className="flex items-center gap-2 break-all text-brand hover:underline"
-                >
-                  <Mail size={16} aria-hidden="true" />
+                <a href={`mailto:${reporter.email}`} className="mt-1 block break-all text-brand-hover hover:underline">
                   {reporter.email}
                 </a>
               )}
+              <p className="mt-1 text-fg-muted">
+                {report.contactPreferences.allowPlatformContact
+                  ? t('detail.viaCoordinator')
+                  : !report.contactPreferences.showEmail && t('detail.noContact')}
+              </p>
+            </div>
+          </div>
+        </Container>
+      </section>
 
-              {report.contactPreferences.allowPlatformContact ? (
-                <p className="flex items-start gap-2 text-fg-muted">
-                  <MessageSquare
-                    size={16}
-                    className="mt-0.5 shrink-0 text-fg-subtle"
-                    aria-hidden="true"
-                  />
-                  {t('detail.viaCoordinator')}
-                </p>
-              ) : (
-                !report.contactPreferences.showEmail && (
-                  <p className="text-fg-muted">
-                    {t('detail.noContact')}
-                  </p>
-                )
-              )}
+      {/* ------------------------------------------------------- the place */}
+      <section aria-labelledby="where-heading" className="relative isolate overflow-hidden bg-seafoam">
+        <svg aria-hidden="true" viewBox="0 0 1200 400" fill="none" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 size-full">
+          {['M0 300C200 250 380 320 600 270S980 180 1200 220', 'M0 120C240 80 420 160 640 110S1000 40 1200 70', 'M0 380C260 350 520 390 760 360S1060 320 1200 340'].map((d) => (
+            <path key={d} d={d} className="stroke-brand/10" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+        <Container className={cn(PAGE, 'grid gap-6 py-10 sm:gap-8 sm:py-14 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.35fr)] lg:items-center lg:gap-14 lg:py-20')}>
+          <div className="flex flex-col gap-2">
+            <h2 id="where-heading" className="text-[1.75rem] font-bold tracking-tight text-fg">
+              {isFound ? t('detail.whereFound') : t('reportForm.review.whereLost')}
+            </h2>
+            <p className="mt-2 hidden text-xl font-semibold text-fg sm:block">{report.location.label || report.location.city}</p>
+            <p className="hidden text-fg-muted sm:block">
+              {report.location.city}, {report.location.province}
+            </p>
+            <p className="hidden text-fg sm:block">{when}</p>
+            <p className="flex max-w-sm items-start gap-2.5 text-sm text-fg-muted sm:mt-4">
+              <ShieldCheck size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-fg">{t('detail.approxArea')}</strong> {t('detail.circle')}
+              </span>
+            </p>
+          </div>
+          {/* The circle makes the imprecision visible: this is the area the
+              reporter described, rounded on the server, not an address. */}
+          <ReportMap reports={mapReports} showApproximateArea height="h-72 sm:h-80 lg:h-[24rem]" className="rounded-environment shadow-card" />
+        </Container>
+      </section>
+
+      {/* -------------------------------------------- the possible matches */}
+      {showMatches && (
+        <section id="matches" aria-labelledby="matches-heading" className="scroll-mt-24 bg-warm-band">
+          <Container className={cn(PAGE, 'flex flex-col gap-6 py-14 lg:py-20')}>
+            <div className="max-w-2xl">
+              <h2 id="matches-heading" className="text-[1.75rem] font-bold tracking-tight text-fg">
+                {t('detail.possibleMatches')}
+              </h2>
+              {matches.length > 0 && <p className="mt-2 text-fg-muted">{t('detail.possibleMatchesBody')}</p>}
+            </div>
+
+            {matches.length > 0 && (
+              <>
+                <HandoverNotice />
+                <ul className="flex flex-col divide-y divide-border-strong/50 border-y border-border-strong/50">
+                  {matches.map((match, index) => (
+                    <PossibleMatchRow
+                      key={match.id}
+                      report={report}
+                      match={match}
+                      counterpart={counterparts[index]}
+                      visual={visualById[counterparts[index]?.id]}
+                    />
+                  ))}
+                </ul>
+                {report.status === REPORT_STATUSES.RETURNED && <p className="text-sm text-success">{t('detail.reunited')}</p>}
+              </>
+            )}
+
+            {showVisual && <VisualMatchesPanel report={report} bare hidePaired onLoaded={setVisualCandidates} />}
+          </Container>
+        </section>
+      )}
+
+      {/* ------------------------------------------------------ the record */}
+      <section aria-label={t('detail.record')}>
+        <Container className={cn(PAGE, 'flex flex-col gap-6 py-12 lg:py-16')}>
+          {report.statusHistory.length > 0 && (
+            // Native disclosure (Modern Web Guidance: accordion). Open for the
+            // reporter and coordinators, who work with it; closed for others.
+            <details open={isOwner || isStaffOrAdmin} className="group max-w-3xl border-y border-border">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold text-fg [&::-webkit-details-marker]:hidden">
+                {t('detail.history')}
+                <span aria-hidden="true" className="text-fg-muted transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="pb-6">
+                <p className="mb-4 text-sm text-fg-muted">{t('detail.historyHint')}</p>
+                <Timeline entries={report.statusHistory} actorNames={actorNames} />
               </div>
-            </CardBody>
-          </Card>
+            </details>
+          )}
 
           {isPublished && (
-          <Card>
-            <CardHeader titleAs="h2" title={<HeadingWithIcon icon={Link2}>{t('detail.actions')}</HeadingWithIcon>} />
-            <CardBody className="flex flex-col gap-2">
-              <Button variant="secondary" fullWidth onClick={shareLink}>
-                <LinkIcon size={16} aria-hidden="true" />
-                {copied ? t('detail.copied') : t('detail.share')}
-              </Button>
-              <p className="-mt-1 text-sm text-fg-muted">
-                {t('detail.shareNote', { name: report.petName ?? t('detail.thisReport') })}
-              </p>
-
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              {!showPublicCta && (
+                <Button variant="secondary" size="sm" onClick={shareLink}>
+                  <LinkIcon size={15} aria-hidden="true" />
+                  {copied ? t('detail.copied') : t('detail.share')}
+                </Button>
+              )}
               {role ? (
-                <Button variant="ghost" fullWidth onClick={() => setIsFlagOpen(true)}>
-                  <Flag size={16} aria-hidden="true" />
+                <Button variant="ghost" size="sm" onClick={() => setIsFlagOpen(true)}>
+                  <Flag size={15} aria-hidden="true" />
                   {t('flag.title')}
                 </Button>
               ) : (
-                <p className="text-sm text-fg-muted">
+                <p className="text-fg-muted">
                   <Rich
                     k="detail.signInToFlag"
-                    tags={{
-                      link: (text) => (
-                        <Link to="/login" className="text-brand underline">
-                          {text}
-                        </Link>
-                      ),
-                    }}
+                    tags={{ link: (text) => <Link to="/login" className="text-brand underline">{text}</Link> }}
                   />
                 </p>
               )}
-            </CardBody>
-          </Card>
+              <span className="text-fg-muted">{t('detail.lastUpdated', { date: formatDate(report.updatedAt) })}</span>
+            </div>
           )}
-        </aside>
-      </div>
+        </Container>
 
-      {currentUser && (
-        <FlagReportDialog
-          isOpen={isFlagOpen}
-          onClose={() => setIsFlagOpen(false)}
-          reportId={report.id}
-        />
-      )}
-    </Container>
-  )
-}
+      </section>
 
-/**
- * What a guest sees instead of a report.
- *
- * The card or pin they followed showed a photo, the kind of pet, the area and
- * the date. The rest — description, markings, all the photos, the case
- * history, the reporter's name and any contact details they chose to share —
- * is for signed-in members, so the people and pets involved are not laid out
- * for anyone who happens past. Enforced by the API, not by this page.
- */
-function SignInGate({ from }) {
-  return (
-    <Container width="prose" className="flex flex-col gap-6">
-      <PageHeader title={t('detail.gateTitle')} />
-      <EmptyState
-        icon={Lock}
-        title={t('detail.gateHeading')}
-        description={t('detail.gateBody')}
-        action={
-          <div className="flex flex-wrap justify-center gap-3">
-            {/* `from` is what LoginPage returns to after a successful sign-in. */}
-            <Button as={Link} to="/login" state={{ from }}>
-              {t('auth.login.title')}
+      {/* Phones and tablets: the public's next step stays in reach. Sticky
+          inside the page's wrapper, so it never covers the footer, and clear
+          of the home indicator. */}
+      {showPublicCta && (
+        <div className="sticky bottom-0 z-30 border-t border-border bg-panel/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-2">
+            <Button as={Link} to={ctaTo} className="flex-1">
+              <CtaIcon size={17} aria-hidden="true" />
+              {ctaLabel}
             </Button>
-            <Button as={Link} to="/register" variant="secondary">
-              {t('auth.register.title')}
+            <Button variant="secondary" onClick={shareLink} aria-label={t('detail.share')} className="shrink-0 px-3.5">
+              {copied ? <Check size={17} aria-hidden="true" /> : <LinkIcon size={17} aria-hidden="true" />}
             </Button>
           </div>
-        }
-      />
-      <Link
-        to="/explore"
-        className="self-center text-sm font-semibold text-brand hover:underline"
-      >
-        {t('detail.backToAll')}
-      </Link>
-    </Container>
-  )
-}
-
-/** Large photo with thumbnails, or the shared placeholder when there are none. */
-function PhotoGallery({ photos, petLabel }) {
-  const ordered = [...photos].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [isFullscreen, setIsFullscreen] = useState(false)
-  const active = ordered[activeIndex]
-  const altText = active?.alt ?? t('detail.noPhotoAbout', { name: petLabel })
-
-  return (
-    <div className="flex flex-col gap-3">
-      {/* Capped height: at full column width a 4:3 photo is tall enough to
-          push the pet's details below the fold on a laptop. The full frame is
-          a click away — identifying a pet means looking at scars, collars and
-          coat patterns, which a cropped thumbnail hides. */}
-      <div className="group/photo relative">
-        <button
-          type="button"
-          onClick={() => setIsFullscreen(true)}
-          className="block w-full cursor-zoom-in"
-        >
-          {/* The whole photograph, never a crop. The frame is capped at 384px,
-              which at column width made it about 2.2:1, and `object-cover`
-              then cut 39% off the height of a 4:3 photo — usually the head.
-              Now it is contained, and the gap either side is filled with a
-              soft, blurred copy of the same photo rather than empty bars. */}
-          <span className="relative block aspect-4/3 max-h-96 w-full overflow-hidden rounded-card bg-sunken shadow-raised">
-            {active?.url && (
-              <img
-                src={active.url}
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl"
-              />
-            )}
-            <img
-              src={active?.url ?? photoPlaceholder}
-              alt={altText}
-              className="relative size-full object-contain"
-            />
-          </span>
-          <span className="sr-only">{t('matching.viewFullPhoto')}</span>
-        </button>
-
-        {/* A hint that the photograph opens, without a caption over the pet:
-            the corner control firms up and the image dims very slightly under
-            the pointer. */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-card bg-fg/0 transition-colors duration-200 group-hover/photo:bg-fg/6"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-3 right-3 flex size-9 items-center justify-center rounded-control bg-panel/80 text-fg shadow-card backdrop-blur-sm transition-all duration-200 group-hover/photo:bg-panel group-hover/photo:shadow-raised"
-        >
-          <Maximize2 size={16} />
-        </span>
-
-        {/* Only when there is something to count. A report filed without a
-            photograph shows the placeholder, and the counter read "1 / 0". */}
-        {ordered.length > 0 && (
-          <span className="pointer-events-none absolute bottom-3 left-3 rounded-pill bg-fg/70 px-2.5 py-1 text-xs font-semibold text-fg-inverted">
-            {activeIndex + 1} / {ordered.length}
-          </span>
-        )}
-      </div>
-
-      {ordered.length > 1 && (
-        <ul className="flex flex-wrap gap-2">
-          {ordered.map((photo, index) => (
-            <li key={photo.id}>
-              <button
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-current={index === activeIndex ? 'true' : undefined}
-                className={
-                  index === activeIndex
-                    ? 'rounded-control ring-2 ring-brand'
-                    : 'rounded-control opacity-70 hover:opacity-100'
-                }
-              >
-                <img
-                  src={photo.url ?? photoPlaceholder}
-                  alt=""
-                  className="size-16 rounded-control object-cover"
-                />
-                <span className="sr-only">{t('detail.showPhoto', { number: index + 1 })}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        </div>
       )}
 
-      <PhotoLightbox
-        isOpen={isFullscreen}
-        onClose={() => setIsFullscreen(false)}
-        src={active?.url ?? photoPlaceholder}
-        alt={altText}
-        index={activeIndex}
-        total={ordered.length}
-        onStep={(step) =>
-          setActiveIndex((current) => (current + step + ordered.length) % ordered.length)
-        }
-      />
+      {currentUser && <FlagReportDialog isOpen={isFlagOpen} onClose={() => setIsFlagOpen(false)} reportId={report.id} />}
     </div>
   )
 }
 
 /**
- * Reports that could be the same animal.
- *
- * Wording rule (CLAUDE.md §6.5): these are always *possible* matches. The
- * comparison and verification workflow is Phase 7 — this only surfaces that a
- * suggestion exists and links to the other report. Staff notes are never shown.
+ * "Look for": the reporter's own words about what sets this animal apart,
+ * exactly as written (never split or reworded), and a collar when one was
+ * recorded. The strongest recognition clue, so it sits in the opening.
  */
-function PossibleMatches({ report, matches, counterparts }) {
-  if (matches.length === 0) return null
-
+function LookFor({ markings, collar, found }) {
   return (
-    <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="flex items-center gap-2.5 text-lg font-semibold text-fg">
-          <Heart size={18} className="shrink-0 text-brand" aria-hidden="true" />
-          {t('detail.possibleMatches')}
-        </h2>
-        <p className="text-sm text-fg-muted">{t('detail.possibleMatchesBody')}</p>
-        <HandoverNotice className="mt-2" />
+    <section aria-labelledby="look-for" className="relative pt-3">
+      <h2
+        id="look-for"
+        className="absolute top-0 left-4 z-10 inline-flex -rotate-2 items-center gap-1.5 rounded-pill bg-brand-hover px-3 py-1 text-xs font-bold tracking-[0.08em] text-fg-inverted uppercase shadow-card"
+      >
+        <Search size={13} aria-hidden="true" />
+        {t('detail.lookFor')}
+      </h2>
+      <div className={cn('rounded-[1.6rem_0.9rem_1.6rem_0.8rem] px-5 pt-6 pb-4', found ? 'bg-seafoam-strong/60' : 'bg-accent-soft')}>
+        {markings && <p className="text-lg leading-snug font-medium text-fg">{markings}</p>}
+        {collar && (
+          <span className={cn('inline-flex rounded-pill bg-panel px-3 py-1 text-sm font-semibold text-fg ring-1 ring-border-strong', markings && 'mt-3')}>
+            {t('detail.wearsCollar')}
+          </span>
+        )}
       </div>
-
-      {/* UX pass: one row per pairing, the full side-by-side card on demand.
-          The card itself ran two phone screens per match on this page. */}
-      <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-panel shadow-card">
-        {matches.map((match, index) => (
-          <PossibleMatchRow key={match.id} report={report} match={match} counterpart={counterparts[index]} />
-        ))}
-      </ul>
-
-      {report.status === REPORT_STATUSES.RETURNED && (
-        <p className="text-sm text-success">{t('detail.reunited')}</p>
-      )}
     </section>
   )
 }
 
-/** A pairing in one line: the other pet, the score, where it stands; the comparison opens in place. */
-function PossibleMatchRow({ report, match, counterpart }) {
+/** A short amber (or teal) spark beside the name, as in the mockup. */
+function Spark({ className }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" className={className}>
+      <path d="M8 28 18 22M14 8l6 10M30 10l-4 12" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/**
+ * A report that is not public, for its reporter or a coordinator. Muted, not
+ * alarming, but never passing for a live listing.
+ */
+function NotPublicNotice({ publication }) {
+  return (
+    <p className="flex items-start gap-2.5 rounded-control border-l-4 border-fg-muted bg-panel/80 px-4 py-3 font-semibold text-fg">
+      <Lock size={18} className="mt-0.5 shrink-0 text-fg-muted" aria-hidden="true" />
+      {t(`detail.notPublic.${publication}`)}
+    </p>
+  )
+}
+
+/**
+ * What a guest sees instead of a report: the same family of page, and
+ * nothing of the report in it. The card or pin they followed showed a photo,
+ * the kind of pet, the area and the date; the rest is for signed-in members
+ * (enforced by the API, which answers 401 here).
+ */
+function SignInGate({ from }) {
+  return (
+    <section className="relative isolate -mt-8 flex min-h-[calc(100dvh-9rem)] items-center overflow-hidden">
+      <GateEnvironment />
+      <title>{`${t('detail.gateTitle')} · Paws&Found`}</title>
+      <Container className={cn(PAGE, 'py-16')}>
+        <div className="max-w-xl">
+          <h1 className="text-[2.5rem] leading-tight font-bold tracking-tight text-fg sm:text-[3.25rem]">{t('detail.gateTitle')}</h1>
+          <p className="mt-3 text-lg font-semibold text-fg">{t('detail.gateHeading')}</p>
+          <p className="mt-2 text-fg-muted">{t('detail.gateBody')}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {/* `from` is what LoginPage returns to after a successful sign-in. */}
+            <Button as={Link} to="/login" state={{ from }} size="lg">
+              {t('auth.login.title')}
+            </Button>
+            <Button as={Link} to="/register" variant="secondary" size="lg">
+              {t('auth.register.title')}
+            </Button>
+          </div>
+          <Link to="/explore" className="mt-6 inline-block text-sm font-semibold text-brand-hover hover:underline">
+            {t('detail.backToAll')}
+          </Link>
+        </div>
+      </Container>
+    </section>
+  )
+}
+
+/**
+ * One pairing as a photographic spread: this pet and the other, side by
+ * side, then the two numbers kept apart and named the same way everywhere:
+ * the match score (the rules) and, when it was computed, the visual
+ * similarity with what it was based on. The full comparison opens in place.
+ * Always "possible": a Pet Coordinator verifies before anything is arranged.
+ */
+function PossibleMatchRow({ report, match, counterpart, visual }) {
   const [open, setOpen] = useState(false)
   const isLost = report.reportType === REPORT_TYPES.LOST
+  const own = report.photos?.find((item) => item.isPrimary) ?? report.photos?.[0]
   const photo = counterpart?.photos?.find((item) => item.isPrimary) ?? counterpart?.photos?.[0]
   // The same words the full card uses: a withdrawn pairing says so, and a
   // ruled-out one is marked as history (ui_regressions WITHDRAWN-2, HISTORY-3).
@@ -955,25 +817,36 @@ function PossibleMatchRow({ report, match, counterpart }) {
     || [t(`labels.reportType.${counterpart?.reportType ?? 'found'}`), speciesLabel(counterpart?.species)].filter(Boolean).join(' · ')
 
   return (
-    <li className="flex flex-col gap-3 p-3 sm:p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <img
-          src={photo?.url ?? photoPlaceholder}
-          alt=""
-          className="size-16 shrink-0 rounded-control object-cover sm:size-20"
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          {isHistory && <span className="text-xs font-normal text-fg-muted">{t('matching.earlierPairing')}</span>}
-          <Link to={`/pet/${counterpart?.id}`} className="truncate font-semibold text-fg hover:text-brand hover:underline">
+    <li className="flex flex-col gap-4 py-6">
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div className="flex shrink-0 items-center" aria-hidden="true">
+          <img src={own?.url ?? photoPlaceholder} alt="" loading="lazy" className="size-20 rounded-card object-cover shadow-card ring-4 ring-warm-band sm:size-28" />
+          <span className="z-10 -mx-3 flex size-8 items-center justify-center rounded-full bg-panel text-fg-muted shadow-card">
+            <ArrowLeftRight size={15} />
+          </span>
+          <img src={photo?.url ?? photoPlaceholder} alt="" loading="lazy" className="size-20 rounded-card object-cover shadow-raised ring-4 ring-warm-band sm:size-28" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {isHistory && <span className="text-xs text-fg-muted">{t('matching.earlierPairing')}</span>}
+          <Link to={`/pet/${counterpart?.id}`} className="truncate text-lg font-semibold text-fg hover:text-brand-hover hover:underline">
             {name}
           </Link>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold text-fg tabular-nums">{match.score}%</span>
-            <span className="text-fg-muted">{isHistory ? t('matching.compatibilityWhenPaired') : t('matching.compatibility')}</span>
-            {statusLabel && (
-              <span className="rounded-pill bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-fg">{statusLabel}</span>
+          <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <div>
+              <dt className="text-fg-muted">{isHistory ? t('matching.compatibilityWhenPaired') : t('visual.traditional')}</dt>
+              <dd className="font-semibold text-fg tabular-nums">{t('visual.outOf', { score: match.score })}</dd>
+            </div>
+            {visual && (
+              <div>
+                <dt className="text-fg-muted">{t('visual.similarity')}</dt>
+                <dd className="font-semibold text-fg tabular-nums">
+                  {visual.visual_similarity}%
+                  <span className="ml-2 text-xs font-normal text-fg-muted">{t(`visual.basis.${visual.visual_basis}`)}</span>
+                </dd>
+              </div>
             )}
-          </div>
+          </dl>
+          {statusLabel && <span className="w-fit rounded-pill bg-panel px-2.5 py-0.5 text-xs font-semibold text-fg ring-1 ring-border">{statusLabel}</span>}
         </div>
         <Button type="button" size="sm" variant="secondary" className="w-full sm:w-auto" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
           {open ? t('visual.hide') : t('visual.compare')}
@@ -981,97 +854,26 @@ function PossibleMatchRow({ report, match, counterpart }) {
       </div>
       {isHistory && !open && <HistoricalNote />}
       {open && counterpart && (
-        <MatchCard
-          match={match}
-          lostReport={isLost ? report : counterpart}
-          foundReport={isLost ? counterpart : report}
-        />
+        <MatchCard match={match} lostReport={isLost ? report : counterpart} foundReport={isLost ? counterpart : report} />
       )}
+      {visual && <p className="text-xs text-fg-muted">{t('visual.notIdentity')}</p>}
     </li>
   )
 }
 
 function DetailSkeleton() {
   return (
-    <Container className="flex flex-col gap-6">
+    <Container className={cn(PAGE, 'flex flex-col gap-6')}>
       <span className="sr-only">{t('detail.loading')}</span>
-      <LoadingSkeleton className="h-8 w-64" />
-      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
-        <div className="flex-1 flex-col gap-4">
-          <LoadingSkeleton className="mb-4 aspect-4/3 w-full" />
-          <LoadingSkeleton lines={4} />
-        </div>
-        <div className="lg:w-80">
+      <LoadingSkeleton className="h-5 w-56" />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+        <LoadingSkeleton className="aspect-4/3 w-full rounded-[1.75rem]" />
+        <div className="flex flex-col gap-4">
+          <LoadingSkeleton className="h-6 w-24" />
+          <LoadingSkeleton className="h-16 w-3/4" />
           <LoadingSkeleton lines={5} />
         </div>
       </div>
     </Container>
-  )
-}
-
-function collarLabel(value) {
-  if (value === true || value === 'yes') return t('common.yes')
-  if (value === false || value === 'no') return t('common.no')
-  return t('common.notSure')
-}
-
-/**
- * A card heading with its icon. The icon is decorative — every heading still
- * reads correctly with images off or to a screen reader.
- */
-function HeadingWithIcon({ icon: Icon, children }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <Icon size={18} className="shrink-0 text-brand" aria-hidden="true" />
-      {children}
-    </span>
-  )
-}
-
-/**
- * What to do about this report, for somebody who did not file it.
- *
- * The wording depends on which way round the case is, because the useful next
- * step is the opposite of whatever this report is:
- *
- *   * a LOST report — you may have seen the animal, so file a found report;
- *   * a FOUND report — it may be yours, so file a lost report.
- *
- * Either way the new report is compared against this one automatically, which
- * is the honest version of "get in touch": the system has no messaging, and a
- * button that implied it did would be a button that does nothing.
- */
-function NextStepCard({ report }) {
-  const isLost = report.reportType === REPORT_TYPES.LOST
-  const name = report.petName ?? t('detail.thisPet')
-
-  return (
-    <Card>
-      <CardBody className="flex flex-col gap-3">
-        <h2 className="font-semibold text-fg">
-          {isLost ? t('detail.seenTitle', { name }) : t('detail.yoursTitle')}
-        </h2>
-
-        <p className="text-sm text-fg-muted">
-          {isLost
-            ? t('detail.seenBody')
-            : t('detail.yoursBody')}
-        </p>
-
-        <Button as={Link} to={isLost ? '/report/found' : '/report/lost'} fullWidth>
-          {isLost ? (
-            <>
-              <HandHeart size={16} aria-hidden="true" />
-              {t('nav.reportFound')}
-            </>
-          ) : (
-            <>
-              <SearchX size={16} aria-hidden="true" />
-              {t('nav.reportLost')}
-            </>
-          )}
-        </Button>
-      </CardBody>
-    </Card>
   )
 }

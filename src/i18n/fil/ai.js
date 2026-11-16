@@ -77,7 +77,7 @@ export const visual = {
   badge: 'Posibleng kahawig na tugma',
   alreadyPaired: 'Posibleng Tugma na',
   similarity: 'Pagkakahawig sa larawan',
-  traditional: 'Karaniwang match score',
+  traditional: 'Match score',
   outOf: '{score} / 100',
   basis: {
     ai_embedding: 'paghahambing ng larawan ng AI',
