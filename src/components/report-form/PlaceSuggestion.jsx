@@ -47,25 +47,32 @@ export function PlaceSuggestion({ values, onChange }) {
 
   if (!values.cityCode) {
     return (
-      <div role="status" className="flex flex-col gap-2 rounded-control border border-border bg-surface-alt px-3 py-2 text-sm text-fg" data-place-suggestion="suggest">
-        <p className="flex items-start gap-1.5">
-          <MapPinned size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+      <div role="status" className="flex flex-wrap items-center gap-3 rounded-card bg-seafoam px-4 py-3 text-fg" data-place-suggestion="suggest">
+        <p className="flex min-w-0 flex-1 basis-60 items-start gap-2">
+          <MapPinned size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
           {t('reportForm.placeSuggest.pinIn', { city: place.cityName, area: place.areaName })}
         </p>
-        <div><Button size="sm" variant="secondary" onClick={use}>{t('reportForm.placeSuggest.use', { city: place.cityName })}</Button></div>
+        <Button size="sm" onClick={use}>{t('reportForm.placeSuggest.use', { city: place.cityName })}</Button>
       </div>
     )
   }
 
   if (kept === pin) return null
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-control border border-lost/40 bg-accent-soft px-3 py-2 text-sm text-fg" data-place-suggestion="mismatch">
-      <p className="flex items-start gap-1.5">
-        <MapPinned size={16} className="mt-0.5 shrink-0 text-lost" aria-hidden="true" />
-        {t('reportForm.placeSuggest.mismatch', { chosen: values.city || t('reportForm.placeSuggest.theChosenCity'), city: place.cityName })}
-      </p>
+    // A decision, not an error (Guided Journey, 2026-11-16): which place is
+    // right is the reporter's call, and nothing changes until they make it.
+    <div role="alert" className="flex flex-col gap-3 rounded-card bg-accent-soft/80 px-4 py-4 text-fg ring-1 ring-accent/40" data-place-suggestion="mismatch">
+      <div className="flex items-start gap-2.5">
+        <MapPinned size={20} className="mt-0.5 shrink-0 text-lost" aria-hidden="true" />
+        <div>
+          <p className="font-semibold">{t('reportForm.journey.mismatchTitle')}</p>
+          <p className="text-sm">
+            {t('reportForm.placeSuggest.mismatch', { chosen: values.city || t('reportForm.placeSuggest.theChosenCity'), city: place.cityName })}
+          </p>
+        </div>
+      </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="secondary" onClick={use}>{t('reportForm.placeSuggest.use', { city: place.cityName })}</Button>
+        <Button size="sm" variant="accent" onClick={use}>{t('reportForm.placeSuggest.use', { city: place.cityName })}</Button>
         <Button size="sm" variant="secondary" onClick={() => setKept(pin)}>
           {t('reportForm.placeSuggest.keep', { city: values.city || t('reportForm.placeSuggest.theChosenCity') })}
         </Button>

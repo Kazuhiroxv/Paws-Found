@@ -327,6 +327,23 @@ async function signInThroughTheForm(target, email) {
   await signIn(page, 'noel.aguilar@example.com')
   await page.goto(BASE + '/report/found', { waitUntil: 'networkidle2' })
   await pause(1000)
+  // Through Photos and The pet (Guided Journey) to Look for, which has text
+  // fields: the pet's answers are tap choices and lists.
+  const press = (label) => page.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t)?.click(), label)
+  await press('Continue')
+  await pause(800)
+  await page.evaluate(() => {
+    for (const [name, value] of [['species', 'dog'], ['size', 'medium'], ['sex', 'unknown']]) {
+      document.querySelector(`[data-choice="${name}"] input[value="${value}"]`)?.click()
+    }
+    const colour = [...document.querySelectorAll('label')].find((l) => l.textContent.trim().startsWith('Main colour'))
+    const select = colour && document.getElementById(colour.htmlFor)
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'Brown')
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await pause(300)
+  await press('Continue')
+  await pause(800)
   const typedInto = await page.evaluate((mark) => {
     const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
     const setArea = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set

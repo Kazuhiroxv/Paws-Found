@@ -41,7 +41,12 @@ export const PHOTO_RULES = {
 }
 
 // Each label is read when shown, in the language showing (Correction 7).
-export const STEPS = ['details', 'incident', 'photos', 'review'].map((id) => ({
+//
+// The Guided Journey (2026-11-16, Kyle and Elara): photos first, because they
+// are the strongest recognition clue; then the pet, what makes it
+// recognisable, where and when, the story and how to reach the reporter, and
+// the review. The rules are the same ones as before, only grouped by step.
+export const STEPS = ['photos', 'pet', 'lookFor', 'place', 'story', 'review'].map((id) => ({
   id,
   get label() {
     return t(`reportForm.steps.${id}`)
@@ -243,7 +248,7 @@ export function validateStep(stepId, values) {
   const errors = {}
   const isFound = values.reportType === REPORT_TYPES.FOUND
 
-  if (stepId === 'details') {
+  if (stepId === 'pet') {
     const nameProblem = petNameProblem(values.petName, !isFound)
     if (!isFound && nameProblem) errors.petName = nameProblem
     if (required(values.species)) errors.species = t('reportForm.errors.species')
@@ -252,24 +257,27 @@ export function validateStep(stepId, values) {
     if (values.species === OTHER_SPECIES && required(values.breed)) {
       errors.breed = t('reportForm.errors.otherKind')
     }
-    if (isFound && !COLLAR_ANSWERS.includes(values.hasCollar)) {
-      errors.hasCollar = t('reportForm.errors.collar')
-    }
     if (required(values.size)) errors.size = t('reportForm.errors.size')
     if (!SEX_ANSWERS.includes(values.sex)) errors.sex = t('reportForm.errors.sex')
     if (required(values.primaryColor)) {
       errors.primaryColor = t('reportForm.errors.colour')
     }
+  }
 
+  if (stepId === 'lookFor') {
+    if (isFound && !COLLAR_ANSWERS.includes(values.hasCollar)) {
+      errors.hasCollar = t('reportForm.errors.collar')
+    }
     // "At least one useful characteristic": colour alone matches hundreds of
-    // animals, so a report needs a breed or a distinguishing feature too.
+    // animals, so a report needs a breed (asked on the step before) or a
+    // distinguishing feature too.
     if (required(values.breed) && required(values.distinctiveMarkings)) {
       errors.distinctiveMarkings =
         t('reportForm.errors.identify')
     }
   }
 
-  if (stepId === 'incident') {
+  if (stepId === 'place') {
     if (required(values.incidentDate)) {
       errors.incidentDate = isFound ? t('reportForm.errors.dateFound') : t('reportForm.errors.dateLost')
     } else {
@@ -295,7 +303,9 @@ export function validateStep(stepId, values) {
     }
     if (required(values.areaCode)) errors.province = t('reportForm.errors.area')
     if (required(values.cityCode)) errors.city = t('reportForm.errors.city')
+  }
 
+  if (stepId === 'story') {
     const problem = descriptionProblem(values.description)
     if (problem) errors.description = problem
 

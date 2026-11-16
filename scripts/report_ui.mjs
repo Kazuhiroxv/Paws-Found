@@ -62,7 +62,23 @@ async function fieldByLabel(page, label) {
     return found ? (found.control ?? document.getElementById(found.htmlFor)) : null
   }, label)
 }
+
+// Guided Journey (2026-11-16): species, size, sex and the collar are tap
+// choices (radio groups, `data-choice`), not selects.
+const CHOICES = { Species: 'species', Size: 'size', Sex: 'sex', 'Was it wearing a collar?': 'hasCollar' }
+async function chooseRadio(page, name, value) {
+  const ok = await page.evaluate((n, v) => {
+    const input = document.querySelector(`[data-choice="${n}"] input[value="${v}"]`)
+    input?.click()
+    return Boolean(input)
+  }, name, value)
+  if (!ok) throw new Error(`No ${name} choice "${value}"`)
+}
+// Only where the page has the tap choices: Explore's Size filter is still a list.
+const hasChoice = (page, name) => page.evaluate((n) => Boolean(document.querySelector(`[data-choice="${n}"]`)), name)
+const checkedChoice = (page, name) => page.evaluate((n) => document.querySelector(`[data-choice="${n}"] input:checked`)?.value ?? null, name)
 async function setField(page, label, value) {
+  if (CHOICES[label] && (await hasChoice(page, CHOICES[label]))) return chooseRadio(page, CHOICES[label], value)
   const handle = await fieldByLabel(page, label)
   const ok = await page.evaluate((el, v) => {
     if (!el) return false
@@ -74,7 +90,10 @@ async function setField(page, label, value) {
   }, handle, value)
   if (!ok) throw new Error(`No field labelled "${label}"`)
 }
-const fieldInfo = async (page, label) => page.evaluate((el) => el && ({
+const fieldInfo = async (page, label) => CHOICES[label] && (await hasChoice(page, CHOICES[label]))
+  ? page.evaluate((n) => ({ value: document.querySelector(`[data-choice="${n}"] input:checked`)?.value ?? '', disabled: false,
+    options: [...document.querySelectorAll(`[data-choice="${n}"] label`)].map((l) => l.textContent.trim()) }), CHOICES[label])
+  : page.evaluate((el) => el && ({
   value: el.value, disabled: el.disabled, options: el.options ? [...el.options].map((o) => o.textContent.trim()) : null,
 }), await fieldByLabel(page, label))
 const clickButton = (page, text) => page.evaluate((t) => {
@@ -138,7 +157,50 @@ for (const { tag, width, device } of [
   await signIn(page, 'maria.santos@example.com')
   await page.goto(BASE + '/report/lost', { waitUntil: 'networkidle2' })
 
-  // ---- step 1
+  // ---- step 1: photos (first since the Guided Journey)
+  const rules = await text(page)
+  check(`PHOTO-1-${tag}`, `${tag}px: the rules are stated before choosing: optional, 5, types, 5 MB, main photo`,
+    rules.includes('Optional') && rules.includes('Up to 5 photos') && rules.includes('JPEG, PNG or WebP')
+      && rules.includes('5 MB') && rules.includes('main photo') && rules.includes('0 of 5 photos added'))
+  const input = await page.$('#report-photos')
+  await input.uploadFile(photo(1), photo(2))
+  await pause(600)
+  const two = await page.evaluate(() => ({
+    count: document.querySelector('[data-photo-count]')?.textContent.trim(),
+    badges: [...document.querySelectorAll('li span')].filter((s) => s.textContent.trim() === 'Main photo').length,
+  }))
+  check(`PHOTO-2-${tag}`, `${tag}px: "2 of 5 photos added", and one is marked "Main photo" in words`,
+    two.count === '2 of 5 photos added.' && two.badges === 1, JSON.stringify(two))
+  await clickButton(page, 'Make main photo')
+  await pause(300)
+  const moved = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('li')].filter((li) => li.querySelector('img'))
+    return items.map((li) => li.innerText.includes('Main photo'))
+  })
+  check(`PHOTO-3-${tag}`, `${tag}px: "Make main photo" moves the mark`, JSON.stringify(moved) === '[false,true]',
+    JSON.stringify(moved))
+  await (await page.$('#report-photos')).uploadFile(photo(3), photo(4), photo(5), photo(6))
+  await pause(600)
+  const full = await page.evaluate(() => ({
+    count: document.querySelector('[data-photo-count]')?.textContent.trim(),
+    error: document.body.innerText.includes('You can add up to 5 photos.'),
+  }))
+  check(`PHOTO-4-${tag}`, `${tag}px: a sixth photo is refused, and the count says it is the most`,
+    full.count.startsWith('5 of 5') && full.error, JSON.stringify(full))
+  const bad = join(folder, 'notes.txt')
+  writeFileSync(bad, 'not an image')
+  // Its text is "Remove photo 1" to a screen reader; the visible word is "Remove".
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Remove\s*photo/.test(b.textContent.trim()))?.click())
+  await pause(200)
+  await (await page.$('#report-photos')).uploadFile(bad)
+  await pause(400)
+  check(`PHOTO-5-${tag}`, `${tag}px: a file that is not an image is refused by name`,
+    (await text(page)).includes('notes.txt is not a JPEG, PNG or WebP image.'))
+
+  await clickButton(page, 'Continue')
+  await pause(900)
+
+  // ---- step 2: the pet
   await setField(page, 'Pet name', 'A')
   await clickButton(page, 'Continue')
   await pause(400)
@@ -164,8 +226,10 @@ for (const { tag, width, device } of [
   await setField(page, 'Main colour', 'Tricolour')
   await clickButton(page, 'Continue')
   await pause(900)
+  await clickButton(page, 'Continue')   // look for -> where & when
+  await pause(900)
 
-  // ---- step 2: place
+  // ---- step 4: where & when
   // The map first, while no city is chosen: since V2 Phase 2C choosing a
   // city moves the map to it, so the whole-country view is only seen before.
   // Not lower than 85%: on a touch screen Chrome snaps a tap near the bottom
@@ -227,15 +291,10 @@ for (const { tag, width, device } of [
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
   check(`MAP-6-${tag}`, `${tag}px: the step fits the width (no sideways scrolling)`, pageWidth)
 
-  // ---- time and description
+  // ---- time
   await setField(page, 'Date last seen', '2026-09-30')
   await setField(page, 'Hour', '1')
   await setField(page, 'Where your pet', 'Near the Poblacion market')
-  await setField(page, 'Description', '   Brown   dog   ')
-  await pause(200)
-  const counter = await page.evaluate(() => document.querySelector('[data-description-count]')?.textContent)
-  check(`RD-UI-${tag}`, `${tag}px: the description counts towards 30, spaces in a row once`,
-    counter === '9 / 30 minimum', counter)
   await clickButton(page, 'Continue')
   await pause(500)
   const refused = await text(page)
@@ -243,57 +302,24 @@ for (const { tag, width, device } of [
     refused.includes('Choose the hour, the minutes and AM or PM'))
   await setField(page, 'Minutes', '05')
   await setField(page, 'AM or PM', 'PM')
-  await setField(page, 'Description', 'Beagle, very large for the breed, friendly but scared of motorbikes.')
+  await clickButton(page, 'Continue')   // -> story & contact
+  await pause(900)
+
+  // ---- step 5: story and contact
+  await setField(page, 'What happened', '   Brown   dog   ')
+  await pause(200)
+  const counter = await page.evaluate(() => document.querySelector('[data-description-count]')?.textContent)
+  check(`RD-UI-${tag}`, `${tag}px: the description counts towards 30, spaces in a row once`,
+    counter === '9 / 30 minimum', counter)
+  await setField(page, 'What happened', 'Beagle, very large for the breed, friendly but scared of motorbikes.')
 
   // ---- contact
   const contact = await page.evaluate(() => [...document.querySelectorAll('label')].map((l) => l.textContent))
   check(`CONTACT-UI-${tag}`, `${tag}px: the form has no "show my phone number" option`,
     !contact.some((l) => /phone/i.test(l)) && (await text(page)).includes('phone number is never shown'))
-  await clickButton(page, 'Continue')
+  await clickButton(page, 'Continue')   // -> review
   await pause(900)
 
-  // ---- photos
-  const rules = await text(page)
-  check(`PHOTO-1-${tag}`, `${tag}px: the rules are stated before choosing: optional, 5, types, 5 MB, main photo`,
-    rules.includes('Optional') && rules.includes('Up to 5 photos') && rules.includes('JPEG, PNG or WebP')
-      && rules.includes('5 MB') && rules.includes('main photo') && rules.includes('0 of 5 photos added'))
-  const input = await page.$('#report-photos')
-  await input.uploadFile(photo(1), photo(2))
-  await pause(600)
-  const two = await page.evaluate(() => ({
-    count: document.querySelector('[data-photo-count]')?.textContent.trim(),
-    badges: [...document.querySelectorAll('li span')].filter((s) => s.textContent.trim() === 'Main photo').length,
-  }))
-  check(`PHOTO-2-${tag}`, `${tag}px: "2 of 5 photos added", and one is marked "Main photo" in words`,
-    two.count === '2 of 5 photos added.' && two.badges === 1, JSON.stringify(two))
-  await clickButton(page, 'Make main photo')
-  await pause(300)
-  const moved = await page.evaluate(() => {
-    const items = [...document.querySelectorAll('li')].filter((li) => li.querySelector('img'))
-    return items.map((li) => li.innerText.includes('Main photo'))
-  })
-  check(`PHOTO-3-${tag}`, `${tag}px: "Make main photo" moves the mark`, JSON.stringify(moved) === '[false,true]',
-    JSON.stringify(moved))
-  await (await page.$('#report-photos')).uploadFile(photo(3), photo(4), photo(5), photo(6))
-  await pause(600)
-  const full = await page.evaluate(() => ({
-    count: document.querySelector('[data-photo-count]')?.textContent.trim(),
-    error: document.body.innerText.includes('You can add up to 5 photos.'),
-  }))
-  check(`PHOTO-4-${tag}`, `${tag}px: a sixth photo is refused, and the count says it is the most`,
-    full.count.startsWith('5 of 5') && full.error, JSON.stringify(full))
-  const bad = join(folder, 'notes.txt')
-  writeFileSync(bad, 'not an image')
-  // Its text is "Remove photo 1" to a screen reader; the visible word is "Remove".
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /^Remove\s*photo/.test(b.textContent.trim()))?.click())
-  await pause(200)
-  await (await page.$('#report-photos')).uploadFile(bad)
-  await pause(400)
-  check(`PHOTO-5-${tag}`, `${tag}px: a file that is not an image is refused by name`,
-    (await text(page)).includes('notes.txt is not a JPEG, PNG or WebP image.'))
-
-  await clickButton(page, 'Continue')
-  await pause(900)
   const review = await text(page)
   check(`RT-REVIEW-${tag}`, `${tag}px: the review shows the time with PM, and the chosen place`,
     review.includes('1:05 PM') && review.includes('City of Makati') && review.includes('Extra Large (XL)'))

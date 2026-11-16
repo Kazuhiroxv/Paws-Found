@@ -54,7 +54,23 @@ async function fieldByLabel(page, label) {
     return found ? (found.control ?? document.getElementById(found.htmlFor)) : null
   }, label)
 }
+
+// Guided Journey (2026-11-16): species, size, sex and the collar are tap
+// choices (radio groups, `data-choice`), not selects.
+const CHOICES = { Species: 'species', Size: 'size', Sex: 'sex', 'Was it wearing a collar?': 'hasCollar' }
+async function chooseRadio(page, name, value) {
+  const ok = await page.evaluate((n, v) => {
+    const input = document.querySelector(`[data-choice="${n}"] input[value="${v}"]`)
+    input?.click()
+    return Boolean(input)
+  }, name, value)
+  if (!ok) throw new Error(`No ${name} choice "${value}"`)
+}
+// Only where the page has the tap choices: Explore's Size filter is still a list.
+const hasChoice = (page, name) => page.evaluate((n) => Boolean(document.querySelector(`[data-choice="${n}"]`)), name)
+const checkedChoice = (page, name) => page.evaluate((n) => document.querySelector(`[data-choice="${n}"] input:checked`)?.value ?? null, name)
 async function setField(page, label, value) {
+  if (CHOICES[label] && (await hasChoice(page, CHOICES[label]))) return chooseRadio(page, CHOICES[label], value)
   const handle = await fieldByLabel(page, label)
   const ok = await page.evaluate((el, v) => {
     if (!el) return false
@@ -66,7 +82,8 @@ async function setField(page, label, value) {
   }, handle, value)
   if (!ok) throw new Error(`No field labelled "${label}"`)
 }
-const valueOf = async (page, label) => page.evaluate((el) => el?.value ?? null, await fieldByLabel(page, label))
+const valueOf = async (page, label) => (CHOICES[label] && (await hasChoice(page, CHOICES[label])) ? checkedChoice(page, CHOICES[label])
+  : page.evaluate((el) => el?.value ?? null, await fieldByLabel(page, label)))
 const clickButton = (page, text) => page.evaluate((t) => {
   const button = [...document.querySelectorAll('button, a')].find((b) => b.textContent.trim() === t && b.getClientRects().length)
   button?.click()
@@ -100,7 +117,14 @@ async function guestPage() {
   return { page, context }
 }
 
-/** Step one of the wizard, filled with a recognisable lost Shih Tzu. */
+/** From the Photos step (first since the Guided Journey) to The pet, with no photo. */
+async function toPetStep(page) {
+  await clickButton(page, 'Continue')
+  await pause(600)
+  await clickButton(page, 'Skip for now')
+  await pause(900)
+}
+/** The pet step, filled with a recognisable lost Shih Tzu. */
 async function fillPet(page, name) {
   await setField(page, 'Pet name', name)
   await setField(page, 'Species', 'dog')
@@ -111,22 +135,22 @@ async function fillPet(page, name) {
   await setField(page, 'Main colour', 'Brown')
   await setField(page, 'Other colour', 'White')
 }
-/** Steps two to four, then Submit for review. */
+/** The pet step onwards, then Submit for review. */
 async function finishAndSubmit(page) {
-  await clickButton(page, 'Continue')
+  await clickButton(page, 'Continue')          // the pet -> look for (the breed answers it)
+  await pause(900)
+  await clickButton(page, 'Continue')          // look for -> where & when
   await pause(900)
   await setField(page, 'Date last seen', '2026-09-29')
   await setField(page, 'Province or Metro Manila', '1300000000')
   await pause(900)
   await setField(page, 'City or municipality', '1380300000')
   await setField(page, 'Where your pet', 'Near the Poblacion market')
-  await setField(page, 'Description', 'Small brown Shih Tzu with a white chest, shy with strangers but comes to his name.')
-  await clickButton(page, 'Continue')
+  await clickButton(page, 'Continue')          // -> story & contact
   await pause(900)
-  await clickButton(page, 'Continue')
-  await pause(600)
-  await clickButton(page, 'Skip for now')
-  await pause(700)
+  await setField(page, 'What happened', 'Small brown Shih Tzu with a white chest, shy with strangers but comes to his name.')
+  await clickButton(page, 'Continue')          // -> review
+  await pause(900)
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await clickButton(page, 'Submit for review')
   await pause(3000)
@@ -155,6 +179,7 @@ let draftId
 {
   const { page, context } = await signedInPage('maria.santos@example.com')
   await page.goto(BASE + '/report/lost', { waitUntil: 'networkidle2' })
+  await toPetStep(page)
   check('DRAFT-UI-1', 'A report is started', Boolean(await fieldByLabel(page, 'Pet name')))
   await fillPet(page, NAME)
   check('DRAFT-UI-2', 'It is partly filled in — step one only, nothing about where or when', (await valueOf(page, 'Pet name')) === NAME)
@@ -178,6 +203,7 @@ let draftId
   await clickButton(page, 'Continue editing')
   await pause(2500)
   check('DRAFT-UI-6', 'Continue editing opens it in the report form', page.url().includes(`/report/lost?draft=${draftId}`), page.url())
+  await toPetStep(page)
   const restored = {
     name: await valueOf(page, 'Pet name'), species: await valueOf(page, 'Species'),
     breed: await valueOf(page, 'Breed'), colour: await valueOf(page, 'Main colour'), size: await valueOf(page, 'Size'),
@@ -211,6 +237,7 @@ let approvedId
   const { page, context } = await signedInPage('maria.santos@example.com')
   await page.goto(`${BASE}/report/lost?draft=${draftId}`, { waitUntil: 'networkidle2' })
   await pause(1500)
+  await toPetStep(page)
   await finishAndSubmit(page)
   const shown = await confirmationShown(page)
   check('SUBMIT-UI-820', '820px: "Submitted for review" is on screen and focused, and says a coordinator must approve it',
@@ -283,6 +310,7 @@ let rejectedId
 {
   const { page, context } = await signedInPage('maria.santos@example.com', { device: KnownDevices['iPhone 13'] })
   await page.goto(BASE + '/report/lost', { waitUntil: 'networkidle2' })
+  await toPetStep(page)
   await fillPet(page, 'Rejectbo')
   await finishAndSubmit(page)
   const shown = await confirmationShown(page)
@@ -322,13 +350,16 @@ let rejectedId
   check('REVIEW-UI-14', '...and was notified', (await text(page)).includes('Your report was not approved'))
   await page.goto(`${BASE}/dashboard/reports/${rejectedId}/edit`, { waitUntil: 'networkidle2' })
   await pause(1500)
-  await clickButton(page, 'Continue')
-  await pause(900)
+  // Photos -> the pet -> look for -> where & when (the Guided Journey's six steps).
+  for (let step = 0; step < 5 && !(await fieldByLabel(page, 'Where your pet').then((h) => h.evaluate((el) => Boolean(el)))); step++) {
+    await clickButton(page, 'Continue')
+    await pause(1200)
+  }
   await setField(page, 'Where your pet', 'At the corner of Poblacion market and J. P. Rizal Street')
-  await clickButton(page, 'Continue')
-  await pause(800)
-  await clickButton(page, 'Continue')
-  await pause(800)
+  for (let step = 0; step < 2; step++) {
+    await clickButton(page, 'Continue')
+    await pause(800)
+  }
   await clickButton(page, 'Save changes')
   await pause(2500)
   await clickButton(page, 'Submit for review again')

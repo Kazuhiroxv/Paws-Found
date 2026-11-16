@@ -71,16 +71,12 @@ async function askPawsData(page) {
 
 /** Type a Taglish sentence into the report assistant and ask for suggestions (V2 Phase 3). */
 async function showSuggestions(page) {
-  await page.evaluate(() => document.querySelector('section[aria-labelledby="ai-assist-title"] button[aria-expanded="false"]')?.click())
-  await new Promise((r) => setTimeout(r, 300))
-  await page.evaluate(() => {
-    const area = document.querySelector('section[aria-labelledby="ai-assist-title"] textarea')
-    Object.getOwnPropertyDescriptor(area.constructor.prototype, 'value').set.call(area,
-      'May nakita akong brown na aso malapit sa SM kaninang hapon.')
-    area.dispatchEvent(new Event('input', { bubbles: true }))
-  })
-  await new Promise((r) => setTimeout(r, 200))
-  await page.evaluate(() => [...document.querySelectorAll('section[aria-labelledby="ai-assist-title"] button')]
+  // Guided Journey (2026-11-16): the assistant reads the report's own main
+  // photo, on the Photos step.
+  const input = await page.$('#report-photos')
+  await input.uploadFile(`${process.cwd()}/src/assets/pet-005-bantay.jpg`)
+  await new Promise((r) => setTimeout(r, 600))
+  await page.evaluate(() => [...document.querySelectorAll('[data-ai-offer="photo"] button')]
     .find((b) => b.textContent.includes('Suggest'))?.click())
   await page.waitForSelector('[data-ai-suggestions]', { timeout: 8000 })
 }

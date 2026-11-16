@@ -28,6 +28,12 @@ export function VoiceInput({ onText }) {
   const [listening, setListening] = useState(false)
   const [problem, setProblem] = useState(null)
   const recognition = useRef(null)
+  // The latest callback: results arrive long after Speak was pressed, and the
+  // text they add to may have changed since (Guided Journey, 2026-11-16).
+  const onTextRef = useRef(onText)
+  useEffect(() => {
+    onTextRef.current = onText
+  }, [onText])
 
   useEffect(() => () => recognition.current?.abort(), [])
 
@@ -44,7 +50,7 @@ export function VoiceInput({ onText }) {
     r.onresult = (event) => {
       const heard = Array.from(event.results).slice(event.resultIndex)
         .filter((result) => result.isFinal).map((result) => result[0].transcript).join(' ').trim()
-      if (heard) onText(heard)
+      if (heard) onTextRef.current(heard)
     }
     r.onerror = (event) => {
       setProblem(event.error === 'not-allowed' || event.error === 'service-not-allowed'

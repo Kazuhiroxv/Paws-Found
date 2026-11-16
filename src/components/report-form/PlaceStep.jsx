@@ -1,13 +1,12 @@
 import { useCallback, useState } from 'react'
-import { Checkbox, Input, Select, Textarea } from '@/components/ui'
+import { Input, Select } from '@/components/ui'
 import { LocationPicker } from '@/components/LazyMaps'
 import { PlaceSuggestion } from './PlaceSuggestion'
 import { areaHint, areaLabel, REPORT_TYPES } from '@/constants'
 import { referenceService } from '@/services'
 import { useAsync } from '@/hooks/useAsync'
 import { timeFrom12Hour, timeTo12Hour, todayAsInputValue } from '@/utils/date'
-import { cn } from '@/utils/cn'
-import { DESCRIPTION_MIN, LIMITS, descriptionLength } from './reportFormModel'
+import { LIMITS } from './reportFormModel'
 import { t } from '@/i18n'
 
 const loadAreas = () => referenceService.getAreas()
@@ -16,15 +15,19 @@ const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1))
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'))
 
 /**
- * Step 2 — when and where, plus how the reporter can be contacted.
+ * Step 4 — where and when (Guided Journey, 2026-11-16, after the mockup).
  *
  * The place is chosen, not typed (Correction 3): a province, then a city or
- * municipality in it, both from the Philippine Standard Geographic Code via
- * the API. Three different things are asked for and kept apart: the place
- * (chosen), the spot in the reporter's own words (typed), and an optional pin
- * (clicked). None of them changes another.
+ * municipality in it, from the Philippine Standard Geographic Code via the
+ * API. Three things are asked for and kept apart: the place (chosen), the spot
+ * in the reporter's own words (typed), and an optional pin (clicked). None of
+ * them changes another; a pin in a different city is offered as a choice
+ * (PlaceSuggestion), never applied on its own.
+ *
+ * From 1024px the fields sit beside the map, which is the step's stage, on a
+ * seafoam ground with contour lines; below that the map follows the fields.
  */
-export function LocationDateStep({ values, errors, onChange }) {
+export function PlaceStep({ values, errors, onChange }) {
   const isFound = values.reportType === REPORT_TYPES.FOUND
   // Form -> map (V2 Phase 2C): the chosen city's centre, to move the map
   // there. It is where to look, not a pin: nothing is placed for the reporter.
@@ -33,93 +36,64 @@ export function LocationDateStep({ values, errors, onChange }) {
   const focus = cities?.find((city) => city.code === values.cityCode)?.center ?? null
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
+      <div className="flex flex-col gap-5">
+        <PlaceFields values={values} errors={errors} onChange={onChange} />
+
         <Input
-          label={isFound ? t('reportForm.place.dateFound') : t('reportForm.place.dateLost')}
-          type="date"
+          label={isFound ? t('reportForm.place.whereFound') : t('reportForm.place.whereLost')}
           required
-          value={values.incidentDate}
-          onChange={(event) => onChange('incidentDate', event.target.value)}
-          error={errors.incidentDate}
-          max={todayAsInputValue()}
+          value={values.locationLabel}
+          onChange={(event) => onChange('locationLabel', event.target.value)}
+          error={errors.locationLabel}
+          maxLength={LIMITS.locationLabel}
+          placeholder={t('reportForm.place.wherePlaceholder')}
+          hint={t('reportForm.place.whereHint')}
         />
 
-        <TimeOfDayField
-          value={values.incidentTime}
-          error={errors.incidentTime}
-          onChange={(time, isIncomplete) => {
-            onChange('incidentTime', time)
-            onChange('incidentTimeIncomplete', isIncomplete)
-          }}
-        />
       </div>
 
-      <PlaceFields values={values} errors={errors} onChange={onChange} />
-
-      <Input
-        label={isFound ? t('reportForm.place.whereFound') : t('reportForm.place.whereLost')}
-        required
-        value={values.locationLabel}
-        onChange={(event) => onChange('locationLabel', event.target.value)}
-        error={errors.locationLabel}
-        maxLength={LIMITS.locationLabel}
-        placeholder={t('reportForm.place.wherePlaceholder')}
-        hint={t('reportForm.place.whereHint')}
-      />
-
-      <LocationPicker
-        reportType={values.reportType}
-        lat={values.lat}
-        lng={values.lng}
-        focus={focus}
-        onChange={(lat, lng) => {
-          onChange('lat', lat)
-          onChange('lng', lng)
-        }}
-      />
-      <PlaceSuggestion values={values} onChange={onChange} />
-
-      <DescriptionField
-        isFound={isFound}
-        value={values.description}
-        error={errors.description}
-        onChange={(description) => onChange('description', description)}
-      />
-
-      <fieldset
-        className={cn(
-          'flex flex-col gap-3 rounded-card border p-4',
-          errors.contact ? 'border-danger' : 'border-border',
-        )}
-        aria-describedby={errors.contact ? 'contact-error' : undefined}
-        aria-invalid={errors.contact ? true : undefined}
-      >
-        <legend className="px-1 text-sm font-semibold text-fg">
-          {t('reportForm.place.reachTitle')} <span className="text-danger" aria-hidden="true">*</span>
-        </legend>
-
-        <p className="text-sm text-fg-muted">
-          {t('reportForm.place.reachBody')}
-        </p>
-
-        <Checkbox
-          label={t('reportForm.place.viaCoordinator')}
-          checked={values.allowPlatformContact}
-          onChange={(event) => onChange('allowPlatformContact', event.target.checked)}
+      {/* The map stage: seafoam ground, contour lines, the map on top. */}
+      <div className="relative isolate -mx-2 flex flex-col gap-3 rounded-[1.8rem] bg-seafoam p-3 sm:mx-0 sm:p-4">
+        <svg aria-hidden="true" viewBox="0 0 400 300" fill="none" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 size-full">
+          {['M0 240C80 210 150 250 230 220S350 170 400 190', 'M0 70C90 40 170 90 250 60S360 20 400 30', 'M0 150C70 130 140 170 210 140S330 110 400 125'].map((d) => (
+            <path key={d} d={d} className="stroke-brand/15" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+        <LocationPicker
+          reportType={values.reportType}
+          lat={values.lat}
+          lng={values.lng}
+          focus={focus}
+          label={isFound ? t('reportForm.journey.pinChipFound') : t('reportForm.journey.pinChipLost')}
+          onChange={(lat, lng) => {
+            onChange('lat', lat)
+            onChange('lng', lng)
+          }}
         />
-        <Checkbox
-          label={t('reportForm.place.showEmail')}
-          checked={values.showEmail}
-          onChange={(event) => onChange('showEmail', event.target.checked)}
-        />
+        <PlaceSuggestion values={values} onChange={onChange} />
+      </div>
 
-        {errors.contact && (
-          <p id="contact-error" className="text-sm font-semibold text-danger">
-            {errors.contact}
-          </p>
-        )}
-      </fieldset>
+      {/* When: under both columns, so the three-part time is not squeezed. */}
+      <div className="grid gap-5 border-t border-border pt-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:col-span-2 lg:grid-cols-[16rem_22rem]">
+          <Input
+            label={isFound ? t('reportForm.place.dateFound') : t('reportForm.place.dateLost')}
+            type="date"
+            required
+            value={values.incidentDate}
+            onChange={(event) => onChange('incidentDate', event.target.value)}
+            error={errors.incidentDate}
+            max={todayAsInputValue()}
+          />
+          <TimeOfDayField
+            value={values.incidentTime}
+            error={errors.incidentTime}
+            onChange={(time, isIncomplete) => {
+              onChange('incidentTime', time)
+              onChange('incidentTimeIncomplete', isIncomplete)
+            }}
+          />
+        </div>
     </div>
   )
 }
@@ -141,7 +115,7 @@ function PlaceFields({ values, errors, onChange }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
         <Select
           label={areaLabel()}
           required
@@ -252,40 +226,5 @@ function TimeOfDayField({ value, error, onChange }) {
         </p>
       )}
     </fieldset>
-  )
-}
-
-/**
- * The description, with a running count towards the minimum, so "too short"
- * is visible while typing rather than discovered at Continue. Spaces in a row
- * count once, the same as the server counts them.
- */
-function DescriptionField({ isFound, value, error, onChange }) {
-  const length = descriptionLength(value)
-  const enough = length >= DESCRIPTION_MIN
-
-  return (
-    <Textarea
-      label={t('reportForm.place.description')}
-      required
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      error={error}
-      maxLength={LIMITS.description}
-      rows={4}
-      placeholder={
-        isFound
-          ? t('reportForm.place.descriptionFound')
-          : t('reportForm.place.descriptionLost')
-      }
-      hint={
-        <>
-          {t('reportForm.place.descriptionHint')}{' '}
-          <span className={cn('font-semibold', enough ? 'text-fg' : 'text-fg-muted')} data-description-count>
-            {t(enough ? 'reportForm.place.countEnough' : 'reportForm.place.count', { length, min: DESCRIPTION_MIN })}
-          </span>
-        </>
-      }
-    />
   )
 }

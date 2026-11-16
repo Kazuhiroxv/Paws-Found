@@ -58,7 +58,23 @@ async function fieldByLabel(page, label) {
 }
 
 /** Set a field's value the way React notices: through the native setter. */
+
+// Guided Journey (2026-11-16): species, size, sex and the collar are tap
+// choices (radio groups, `data-choice`), not selects.
+const CHOICES = { Species: 'species', Size: 'size', Sex: 'sex', 'Was it wearing a collar?': 'hasCollar' }
+async function chooseRadio(page, name, value) {
+  const ok = await page.evaluate((n, v) => {
+    const input = document.querySelector(`[data-choice="${n}"] input[value="${v}"]`)
+    input?.click()
+    return Boolean(input)
+  }, name, value)
+  if (!ok) throw new Error(`No ${name} choice "${value}"`)
+}
+// Only where the page has the tap choices: Explore's Size filter is still a list.
+const hasChoice = (page, name) => page.evaluate((n) => Boolean(document.querySelector(`[data-choice="${n}"]`)), name)
+const checkedChoice = (page, name) => page.evaluate((n) => document.querySelector(`[data-choice="${n}"] input:checked`)?.value ?? null, name)
 async function setField(page, label, value) {
+  if (CHOICES[label] && (await hasChoice(page, CHOICES[label]))) return chooseRadio(page, CHOICES[label], value)
   const handle = await fieldByLabel(page, label)
   const ok = await page.evaluate((el, v) => {
     if (!el) return false
@@ -73,6 +89,15 @@ async function setField(page, label, value) {
 
 /** Choose a <select> option by its visible text. */
 async function chooseOption(page, label, optionText) {
+  if (CHOICES[label] && (await hasChoice(page, CHOICES[label]))) {
+    const ok = await page.evaluate((n, t) => {
+      const option = [...document.querySelectorAll(`[data-choice="${n}"] label`)].find((l) => l.textContent.trim() === t)
+      option?.click()
+      return Boolean(option)
+    }, CHOICES[label], optionText)
+    if (!ok) throw new Error(`No option "${optionText}" in "${label}"`)
+    return
+  }
   const handle = await fieldByLabel(page, label)
   const value = await page.evaluate((el, t) => [...(el?.options ?? [])].find((o) => o.textContent.trim() === t)?.value ?? null, handle, optionText)
   if (value === null) throw new Error(`No option "${optionText}" in "${label}"`)
@@ -204,7 +229,11 @@ async function fileFoundReport(width) {
   await page.goto(BASE + '/report/found', { waitUntil: 'networkidle2' })
   await pause(600)
 
-  // A refused Continue, pressed from the bottom of step one.
+  // Photos first (Guided Journey): none, for a finder. On to the pet.
+  await clickButton(page, 'Continue')
+  await pause(700)
+
+  // A refused Continue, pressed from the bottom of the pet step.
   await scrollToBottom(page)
   await pause(200)
   await clickButton(page, 'Continue')
@@ -215,20 +244,23 @@ async function fileFoundReport(width) {
     refusedOk && (await inViewport(page, refused)),
     await page.evaluate((el) => `${el?.tagName} invalid=${el?.getAttribute('aria-invalid')}`, refused))
 
-  // Step one: the pet.
-  // Breed and colour are chosen from lists since Correction 3, and the
-  // breed list arrives after the species is chosen.
+  // The pet. Breed and colour are chosen from lists since Correction 3, and
+  // the breed list arrives after the species is chosen.
   await chooseOption(page, 'Species', 'Dog')
   await pause(700)
   await chooseOption(page, 'Breed', 'Aspin (Philippine Native Dog)')
   await chooseOption(page, 'Size', 'Medium')
   await chooseOption(page, 'Sex', 'Unknown')
   await chooseOption(page, 'Main colour', 'Brown')
+  await clickButton(page, 'Continue')
+  await pause(600)
+
+  // Look for: the collar.
   await chooseOption(page, 'Was it wearing a collar?', 'Not sure')
   await clickButton(page, 'Continue')
   await pause(600)
 
-  // Step two: where and when.
+  // Where and when.
   const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
   await setField(page, 'Date found', yesterday)
   await setField(page, 'Where you found the pet', 'Near the covered court')
@@ -236,13 +268,15 @@ async function fileFoundReport(width) {
   await chooseOption(page, 'Province', 'Metro Manila')
   await pause(800)
   await chooseOption(page, 'City or municipality', 'City of Makati')
-  await setField(page, 'Description', 'Friendly brown dog wearing a red collar, waiting by the gate.')
   await clickButton(page, 'Continue')
   await pause(600)
 
-  // Photos: none. Then the review step, submitted from its bottom.
+  // The story.
+  await setField(page, 'What happened', 'Friendly brown dog wearing a red collar, waiting by the gate.')
   await clickButton(page, 'Continue')
   await pause(800)
+
+  // The review step, submitted from its bottom.
   await scrollToBottom(page)
   await pause(300)
   // "Submit for review" since Correction 4: a coordinator approves it first.

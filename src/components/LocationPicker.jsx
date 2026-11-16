@@ -35,7 +35,7 @@ import { t } from '@/i18n'
  * @param {number|null} props.lng
  * @param {(lat: number|null, lng: number|null) => void} props.onChange
  */
-export function LocationPicker({ reportType, lat, lng, onChange, focus = null }) {
+export function LocationPicker({ reportType, lat, lng, onChange, focus = null, label = null }) {
   const hasPin = lat != null && lng != null
   const [outside, setOutside] = useState(false)
 
@@ -49,33 +49,28 @@ export function LocationPicker({ reportType, lat, lng, onChange, focus = null })
   }
 
   return (
+    // Guided Journey (2026-11-16): the map is the step's stage, with its
+    // instruction on the map itself and Remove pin over its corner.
     <div className="flex flex-col gap-2" data-location-picker>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-fg">{t('map.pinTitle')}</p>
+      <div className="relative h-72 overflow-hidden rounded-[1.4rem] shadow-card ring-1 ring-brand/15 sm:h-80 lg:h-[26rem]">
+        <p className="pointer-events-none absolute top-3 left-3 z-[500] inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-pill bg-panel/95 px-3.5 py-1.5 text-sm font-semibold text-fg shadow-card">
+          <MapPin size={15} className="shrink-0 text-brand" aria-hidden="true" />
+          {label ?? t('map.pinTitle')}
+        </p>
         {/* Removing the pin throws away where the pet was, so it looks like the
-            destructive action it is: a pale red fill, red text and a red border,
-            stronger on hover. Clearly not harmless, and clearly milder than the
-            solid red of Suspend or "Not the same pet". The classes are marked
-            important (!) because cn() only joins classes and the button's own
-            colours otherwise won. */}
+            destructive action it is. The classes are marked important (!)
+            because cn() only joins classes and the button's own colours won. */}
         {hasPin && (
           <Button
             variant="secondary"
             size="sm"
             onClick={() => onChange(null, null)}
-            className="border-danger/50 bg-danger-soft! text-danger-hover! hover:border-danger! hover:bg-danger/15!"
+            className="absolute right-3 bottom-3 z-[500] border-danger/50 bg-danger-soft! text-danger-hover! shadow-card hover:border-danger! hover:bg-danger/15!"
           >
             <X size={14} aria-hidden="true" />
             {t('map.removePin')}
           </Button>
         )}
-      </div>
-
-      <p className="text-sm text-fg-muted">
-        {t('map.pinHelp')}
-      </p>
-
-      <div className="h-64 overflow-hidden rounded-card border border-border sm:h-72">
         <MapContainer
           {...(hasPin ? { center: [lat, lng], zoom: 15 } : { bounds: PH_VIEW })}
           maxBounds={PH_MAX_BOUNDS}
@@ -112,8 +107,8 @@ export function LocationPicker({ reportType, lat, lng, onChange, focus = null })
         </p>
       )}
 
-      <p className="flex items-center gap-1.5 text-sm text-fg-muted">
-        <MapPin size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+      <p className="text-sm text-fg-muted">{t('map.pinHelp')}</p>
+      <p className="text-sm font-semibold text-fg">
         {hasPin
           ? t('map.pinned', { lat: lat.toFixed(3), lng: lng.toFixed(3), radius: APPROXIMATE_RADIUS_M })
           : t('map.noPin')}

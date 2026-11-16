@@ -295,7 +295,12 @@ try {
     // I18N-09, I18N-05: the wizard, a half-filled form, and a switch.
     await switchTo(page, 'en')
     await open(page, '/report/lost')
-    check('I18N-09a', 'the report wizard, in English', (await text(page)).includes(en.reportForm.steps.details))
+    check('I18N-09a', 'the report wizard, in English', (await text(page)).includes(en.reportForm.steps.photos))
+    // Photos come first (Guided Journey): on to the pet, without one.
+    await clickText(page, en.common.continue, 'button')
+    await pause(500)
+    await clickText(page, en.reportForm.noPhoto.skip, 'button')
+    await pause(800)
     const sent = []
     const listen = (request) => {
       if (request.url().includes('/api/') && !['GET', 'HEAD', 'OPTIONS'].includes(request.method()) && !request.url().includes('page-view')) {
@@ -305,20 +310,18 @@ try {
     page.on('request', listen)
     const draftsBefore = sql(`SELECT COUNT(*) FROM report_drafts`)
     await page.type('input[maxlength="40"]', 'Bantay Switch')
-    await page.type('textarea[maxlength="300"]', 'White patch on the chest')
     await clickText(page, en.common.continue, 'button')
     await pause(400)
     const enError = await text(page)
     await switchTo(page, 'fil')
     const after = await page.evaluate(() => ({
       name: document.querySelector('input[maxlength="40"]')?.value,
-      features: document.querySelector('textarea[maxlength="300"]')?.value,
       url: window.location.pathname,
     }))
     const filText = await text(page)
-    check('I18N-09', 'the report wizard, in Filipino', filText.includes(fil.reportForm.steps.details) && filText.includes(fil.reportForm.details.petName))
+    check('I18N-09', 'the report wizard, in Filipino', filText.includes(fil.reportForm.steps.pet) && filText.includes(fil.reportForm.details.petName))
     check('I18N-05', 'switching keeps what was typed, and the page',
-      after.name === 'Bantay Switch' && after.features === 'White patch on the chest' && after.url === '/report/lost', JSON.stringify(after))
+      after.name === 'Bantay Switch' && after.url === '/report/lost', JSON.stringify(after))
     check('I18N-05', 'the messages beside the fields come back in Filipino',
       enError.includes(en.reportForm.errors.species) && filText.includes(fil.reportForm.errors.species))
     check('I18N-05', 'switching sent nothing: no submission, no draft', sent.length === 0 && sql(`SELECT COUNT(*) FROM report_drafts`) === draftsBefore, sent.join(', '))

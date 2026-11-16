@@ -1,20 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, CircleCheck, Save, X } from 'lucide-react'
-import { Button, Card, CardBody, CardFooter, RequiredNote } from '@/components/ui'
+import { ArrowLeft, ArrowRight, Check, Eye, PawPrint, Save, X } from 'lucide-react'
+import { Button, Modal, RequiredNote } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { REPORT_TYPE_LABELS, REPORT_TYPES, speciesLabel } from '@/constants'
 import { categoryService, userService, petService } from '@/services'
 import { useAsync } from '@/hooks/useAsync'
 import { cn } from '@/utils/cn'
 import { revealFirstInvalid, useRevealWhen } from '@/utils/reveal'
-import { PetDetailsStep } from './PetDetailsStep'
-import { AiAssistPanel } from './AiAssistPanel'
 import { useAiMode } from '@/hooks/useAiMode'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
-import { LocationDateStep } from './LocationDateStep'
+import { AiOffer } from './AiOffer'
+import { JourneyRoute } from './JourneyRoute'
+import { STEP_ICONS } from './stepIcons'
+import { LookForStep } from './LookForStep'
+import { PetStep } from './PetStep'
 import { PhotosStep } from './PhotosStep'
+import { PlaceStep } from './PlaceStep'
+import { ReportPreview } from './ReportPreview'
 import { ReviewStep } from './ReviewStep'
+import { StoryStep } from './StoryStep'
 import {
   STEPS,
   createEmptyValues,
@@ -25,6 +30,7 @@ import {
 import { t } from '@/i18n'
 import { useLanguage } from '@/i18n/useLanguage'
 import { errorText } from '@/i18n/apiErrors'
+import { Rich } from '@/i18n/Rich'
 
 const loadActiveCategories = () => categoryService.getActiveCategories()
 
@@ -34,7 +40,7 @@ const loadActiveCategories = () => categoryService.getActiveCategories()
  * Photographs are optional — a finder often has no chance to take one — and
  * the review step only repeats what has already been entered.
  */
-const STEPS_WITH_REQUIRED_FIELDS = ['details', 'incident']
+const STEPS_WITH_REQUIRED_FIELDS = ['pet', 'place', 'story']
 
 /** The contact checkboxes, which are validated as one group. */
 const CONTACT_FIELDS = ['allowPlatformContact', 'showEmail']
@@ -105,6 +111,8 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   const [submitError, setSubmitError] = useState(null)
   const [photoWarning, setPhotoWarning] = useState(null)
   const [createdReport, setCreatedReport] = useState(null)
+  // Phones and tablets: the live preview opens as a sheet.
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
   // Species come from the managed category list, not a hard-coded constant, so
   // a category an administrator adds is immediately fileable against.
@@ -112,10 +120,11 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
 
   // The five seeded kinds in the language showing; one an administrator
   // added keeps its stored name (Correction 7).
-  const speciesOptions = (categories ?? []).map((category) => ({
-    value: category.id,
-    label: speciesLabel(category.id, category.label),
-  }))
+  const speciesOptions = (categories ?? [])
+    .map((category) => ({ value: category.id, label: speciesLabel(category.id, category.label) }))
+    // The common kinds first (Guided Journey: they are tap choices now), any
+    // kind an administrator added after them, and Other always last.
+    .sort((a, b) => speciesRank(a.value) - speciesRank(b.value) || a.label.localeCompare(b.label))
 
   // The messages beside the fields are written when a step is checked. When
   // the language changes while some are showing, the same fields are checked
@@ -333,170 +342,202 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   }
 
   if (createdReport) {
-    return <SubmissionSuccess report={createdReport} photoWarning={photoWarning} />
+    return <SubmissionSuccess report={createdReport} values={values} photoWarning={photoWarning} />
   }
+
+  const isLost = values.reportType === REPORT_TYPES.LOST
+  const isReview = step.id === 'review'
+  const StepIcon = STEP_ICONS[step.id]
+  // The assistant, where it helps: on a new report, never when AI is off.
+  const offerAi = !isEditing && aiMode !== 'off'
+  // On the dark action band, a found report's main button is seafoam (teal on
+  // deep teal would vanish); a lost report's is amber.
+  const mainButton = cn('px-6', !isLost && 'border-transparent bg-seafoam-strong! text-brand-deep! hover:bg-seafoam!')
 
   return (
     // onKeyDown on the wrapper rather than on each field: one rule, in one
     // place, for every control the wizard will ever contain.
-    <div ref={formAreaRef} className="flex flex-col gap-4 sm:gap-7" onKeyDown={handleKeyDown}>
-      {/* Full width, above both columns: the progress belongs to the whole
-          task, not to the column the fields happen to be in. */}
-      <Stepper steps={STEPS} currentIndex={stepIndex} />
+    //
+    // The Guided Journey (2026-11-16, Kyle and Elara's mockup): the route
+    // across the top, the step on the left and the report taking shape on
+    // the right, and the actions in a deep-teal band that stays in reach.
+    <div ref={formAreaRef} className="flex flex-col gap-5 sm:gap-7" onKeyDown={handleKeyDown}>
+      <JourneyRoute steps={STEPS} currentIndex={stepIndex} lost={isLost} />
 
-      {/* The second column only when there is guidance to put in it: the edit
-          page has none, and an empty 20rem column squeezed its form. */}
-      <div className={cn('grid items-start gap-8 lg:gap-10', guidance && 'lg:grid-cols-[minmax(0,1fr)_20rem]')}>
-      <Card>
-        <div className="border-b border-border px-4 py-4 sm:px-6 sm:py-5">
-          {/* Read out, not shown: the progress rail just above already says it. */}
-          <p className="sr-only">
-            {t('reportForm.stepOf', { step: stepIndex + 1, total: STEPS.length })}
-          </p>
+      <div className={cn('grid items-start gap-6 lg:gap-8', !isReview && 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}>
+        <section aria-labelledby="step-heading" className="min-w-0 rounded-[1.75rem] bg-panel/95 p-5 shadow-card ring-1 ring-black/5 sm:p-8 lg:p-10">
+          {/* Read out, not shown: the route above already says it. */}
+          <p className="sr-only">{t('reportForm.stepOf', { step: stepIndex + 1, total: STEPS.length })}</p>
           <h2
+            id="step-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="text-2xl font-semibold tracking-tight text-fg outline-none"
+            className="flex items-start gap-3 text-[1.625rem] leading-tight font-bold tracking-tight text-balance text-fg outline-none sm:text-[2.25rem]"
           >
-            {step.label}
+            {StepIcon && (
+              <StepIcon
+                size={34}
+                strokeWidth={2.2}
+                className={cn('mt-0.5 hidden shrink-0 sm:block', isLost ? 'text-accent' : 'text-brand')}
+                aria-hidden="true"
+              />
+            )}
+            <span>
+              <Rich
+                k={stepHeadingKey(step.id, values)}
+                vars={{ name: values.petName.trim() }}
+                tags={{
+                  b: (text) => (
+                    <span className={cn('underline decoration-4 underline-offset-[0.2em]', isLost ? 'decoration-accent' : 'decoration-brand/50')}>
+                      {text}
+                    </span>
+                  ),
+                }}
+              />
+            </span>
           </h2>
-          {/* The step's purpose, on wider screens; on a phone the title is enough
-              and the fields come sooner (UX pass). */}
-          <p className="mt-1.5 hidden text-fg-muted sm:block">{t(`reportForm.hints.${step.id}`)}</p>
+          <p className="mt-2 max-w-2xl text-fg-muted sm:text-lg">{t(`reportForm.hints.${step.id}`)}</p>
+          {/* Only on the steps that actually have a required field. */}
+          {STEPS_WITH_REQUIRED_FIELDS.includes(step.id) && <RequiredNote className="mt-1 text-sm text-fg-muted" />}
 
-          {/* Only on the steps that actually have a required field. Saying it
-              above the photographs step, which has none, would teach the
-              reader to stop reading it. */}
-          {STEPS_WITH_REQUIRED_FIELDS.includes(step.id) && (
-            <RequiredNote className="mt-2 text-sm text-fg-muted" />
-          )}
-        </div>
+          <div className="mt-7 flex flex-col gap-6">
+            {step.id === 'photos' && (
+              <PhotosStep
+                values={values}
+                onChange={handleChange}
+                isEditing={isEditing}
+                aiOffer={offerAi && <AiOffer source="photo" values={values} onChange={handleChange} mode={aiMode} />}
+              />
+            )}
+            {step.id === 'pet' && <PetStep values={values} errors={errors} onChange={handleChange} speciesOptions={speciesOptions} />}
+            {step.id === 'lookFor' && <LookForStep values={values} errors={errors} onChange={handleChange} />}
+            {step.id === 'place' && <PlaceStep values={values} errors={errors} onChange={handleChange} />}
+            {step.id === 'story' && (
+              <StoryStep
+                values={values}
+                errors={errors}
+                onChange={handleChange}
+                aiOffer={offerAi && <AiOffer source="words" values={values} onChange={handleChange} mode={aiMode} />}
+              />
+            )}
+            {isReview && <ReviewStep values={values} onEditStep={(id) => goToStep(STEPS.findIndex((item) => item.id === id))} />}
 
-        <CardBody className="flex flex-col gap-6 px-6 py-6">
+            {Object.keys(errors).length > 0 && (
+              <p role="alert" className="text-sm font-semibold text-danger">
+                {/* "Check", not "fix" or "fill in": some of these are a date in
+                    the future or not enough to identify the pet, not blanks. */}
+                {t('reportForm.checkFields', { count: Object.keys(errors).length })}
+              </p>
+            )}
+            {!online && (
+              <p role="status" className="text-sm font-semibold text-fg" data-offline-form>
+                {t('reportForm.offline')}
+              </p>
+            )}
+            {submitError && (
+              <p role="alert" className="text-sm text-danger">
+                {t('reportForm.submitFailed', { message: errorText(submitError) })}
+              </p>
+            )}
+          </div>
 
-          {step.id === 'details' && !isEditing && aiMode !== 'off' && (
-            <AiAssistPanel values={values} onChange={handleChange} mode={aiMode} />
-          )}
-          {step.id === 'details' && (
-            <PetDetailsStep
-              values={values}
-              errors={errors}
-              onChange={handleChange}
-              speciesOptions={speciesOptions}
-            />
-          )}
-          {step.id === 'incident' && (
-            <LocationDateStep
-              values={values}
-              errors={errors}
-              onChange={handleChange}
-            />
-          )}
-          {step.id === 'photos' && <PhotosStep values={values} onChange={handleChange} />}
-          {step.id === 'review' && (
-            <ReviewStep
-              values={values}
-              onEditStep={(id) => goToStep(STEPS.findIndex((item) => item.id === id))}
-            />
-          )}
+          {guidance && <div className="mt-8 border-t border-border pt-4">{guidance}</div>}
+        </section>
 
-          {Object.keys(errors).length > 0 && (
-            <p role="alert" className="text-sm text-danger">
-              {/* "Check", not "fix" or "fill in": some of these are a date in
-                  the future or not enough to identify the pet, not blanks. */}
-              {t('reportForm.checkFields', { count: Object.keys(errors).length })}
-            </p>
-          )}
+        {/* The report taking shape, beside the step on a laptop. */}
+        {!isReview && (
+          <aside aria-labelledby="preview-heading" className="hidden rounded-[1.75rem] bg-panel/95 p-6 shadow-card ring-1 ring-black/5 lg:sticky lg:top-24 lg:block">
+            <PreviewHeading />
+            <div className="mt-4">
+              <ReportPreview values={values} />
+            </div>
+          </aside>
+        )}
+      </div>
 
-          {!online && (
-            <p role="status" className="text-sm font-semibold text-fg" data-offline-form>
-              {t('reportForm.offline')}
-            </p>
-          )}
-
-          {submitError && (
-            <p role="alert" className="text-sm text-danger">
-              {t('reportForm.submitFailed', { message: errorText(submitError) })}
-            </p>
-          )}
-        </CardBody>
-
-        {/* On a phone the actions stay at the bottom of the screen while the
-            step scrolls: Continue was nearly four screens down (UX pass). */}
-        <CardFooter className="sticky bottom-0 z-20 flex items-center justify-between gap-3 rounded-b-card bg-panel/95 px-4 shadow-[0_-6px_16px_-10px_rgb(0_0_0/0.25)] backdrop-blur-sm sm:px-6">
-          {/* Back steps through the wizard and was disabled at step one, which
-              left the first step with no way out but the browser's own Back
-              button. Somebody who opened this by mistake, or changed their
-              mind, needs a marked door — so Cancel takes the place Back cannot
-              fill, and asks first if anything has been typed. */}
+      {/* The actions: a deep-teal band that stays at the bottom of the screen
+          while a step scrolls (UX pass), with the route running through it.
+          Sticky inside the page's content, so it never covers the footer. */}
+      <div className="sticky bottom-0 z-30 -mx-4 sm:mx-0 sm:pb-3">
+        <div className="flex flex-wrap items-center gap-2 bg-brand-deep px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised sm:gap-3 sm:rounded-[1.5rem] sm:px-5 sm:pb-3">
           {stepIndex === 0 ? (
-            <Button variant="ghost" onClick={handleCancel} disabled={isSubmitting}>
+            <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting} className="border-transparent px-3.5 sm:px-5">
               <X size={16} aria-hidden="true" />
-              {t('common.cancel')}
+              {/* Icons on a phone, so the band stays one row; the words are still read out. */}
+              <span className="sr-only sm:not-sr-only">{t('common.cancel')}</span>
             </Button>
           ) : (
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => setStepIndex((index) => Math.max(index - 1, 0))}
               disabled={isSubmitting}
+              className="border-transparent px-3.5 sm:px-5"
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              {t('common.back')}
+              <span className="sr-only sm:not-sr-only">{t('common.back')}</span>
             </Button>
           )}
 
-          <div className="flex items-center gap-2 sm:flex-wrap">
-            {/* A new report can be put down and finished later (Correction
-                4). An edit saves the report itself, so it has no draft. */}
-            {!isEditing && (
-              <Button
-                variant="secondary"
-                onClick={handleSaveDraft}
-                disabled={isSubmitting || !online}
-                isLoading={draftState?.kind === 'saving'}
-              >
-                <Save size={16} aria-hidden="true" />
-                {/* An icon on a phone, so the action bar stays one row; the
-                    name is still read out. */}
-                <span className="sr-only sm:not-sr-only">{t('reportForm.saveDraft')}</span>
-              </Button>
-            )}
+          {/* The route, running through the band. */}
+          <span aria-hidden="true" className="mx-2 hidden flex-1 items-center gap-3 text-seafoam-strong/70 md:flex">
+            <span className="flex-1 border-t-2 border-dashed border-seafoam-strong/40" />
+            <PawPrint size={20} />
+            <span className="flex-1 border-t-2 border-dashed border-seafoam-strong/40" />
+          </span>
+          <span className="flex-1 md:hidden" />
 
-            {isLastStep ? (
-              <Button
-                variant={values.reportType === REPORT_TYPES.LOST ? 'accent' : 'primary'}
-                onClick={handleSubmit}
-                disabled={!online}
-                isLoading={isSubmitting}
-              >
-                <Check size={16} aria-hidden="true" />
-                {submitLabel(isEditing, isSubmitting)}
-              </Button>
-            ) : (
-              <Button onClick={handleNext}>
-                {t('common.continue')}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Button>
-            )}
-          </div>
+          {!isReview && (
+            <Button
+              variant="ghost"
+              onClick={() => setIsPreviewOpen(true)}
+              className="px-3 text-fg-inverted! hover:bg-fg-inverted/10! lg:hidden"
+              aria-label={t('reportForm.journey.preview')}
+            >
+              <Eye size={18} aria-hidden="true" />
+            </Button>
+          )}
+
+          {/* A new report can be put down and finished later (Correction 4). */}
+          {!isEditing && (
+            <Button
+              variant="ghost"
+              onClick={handleSaveDraft}
+              disabled={isSubmitting || !online}
+              isLoading={draftState?.kind === 'saving'}
+              className="px-3 text-fg-inverted! ring-1 ring-fg-inverted/40 hover:bg-fg-inverted/10! sm:px-5"
+            >
+              <Save size={16} aria-hidden="true" />
+              {/* An icon on a phone, so the band stays one row; the name is still read out. */}
+              <span className="sr-only sm:not-sr-only">{t('reportForm.saveDraft')}</span>
+            </Button>
+          )}
+
+          {isLastStep ? (
+            <Button variant={isLost ? 'accent' : 'secondary'} onClick={handleSubmit} disabled={!online} isLoading={isSubmitting} className={mainButton}>
+              <Check size={16} aria-hidden="true" />
+              {submitLabel(isEditing, isSubmitting)}
+            </Button>
+          ) : (
+            <Button variant={isLost ? 'accent' : 'secondary'} onClick={handleNext} className={mainButton}>
+              {t('common.continue')}
+              <ArrowRight size={16} aria-hidden="true" />
+            </Button>
+          )}
 
           {/* Announced, and in words: saved, or why not. */}
           <p
             role="status"
             data-draft-status={draftState?.kind ?? ''}
-            className={cn(
-              'w-full text-sm',
-              draftState?.kind === 'failed' ? 'text-danger' : 'text-fg-muted',
-              !draftState && 'sr-only',
-            )}
+            className={cn('w-full text-sm', draftState?.kind === 'failed' ? 'font-semibold text-accent-soft' : 'text-seafoam', !draftState && 'sr-only')}
           >
             {draftMessage(draftState)}
           </p>
-        </CardFooter>
-      </Card>
-
-      {guidance}
+        </div>
       </div>
+
+      <Modal isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} placement="sheet" title={t('reportForm.journey.previewTitle')}>
+        <ReportPreview values={values} />
+      </Modal>
 
       {/* Never says a photo makes the matching faster: matching compares the
           details, not the pictures. What a photo does is let people, and a
@@ -515,6 +556,52 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
       </ConfirmDialog>
     </div>
   )
+}
+
+/** The step's question, with the pet's name in it once the reporter has given one. */
+function stepHeadingKey(stepId, values) {
+  const named = values.reportType === REPORT_TYPES.LOST && values.petName.trim().length > 0
+  switch (stepId) {
+    case 'photos':
+      return 'reportForm.journey.photosHeading'
+    case 'pet':
+      return named ? 'reportForm.journey.petHeadingNamed' : 'reportForm.journey.petHeading'
+    case 'lookFor':
+      return named ? 'reportForm.journey.lookForHeadingNamed' : 'reportForm.journey.lookForHeading'
+    case 'place':
+      if (values.reportType === REPORT_TYPES.FOUND) return 'reportForm.journey.placeHeadingFound'
+      return named ? 'reportForm.journey.placeHeadingLostNamed' : 'reportForm.journey.placeHeadingLost'
+    case 'story':
+      return 'reportForm.journey.storyHeading'
+    default:
+      return 'reportForm.journey.reviewHeading'
+  }
+}
+
+/** The preview column's heading, as in the mockup. */
+function PreviewHeading() {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <h2 id="preview-heading" className="flex items-center gap-2 text-xl font-bold text-fg">
+          <Eye size={22} className="shrink-0 text-brand" aria-hidden="true" />
+          {t('reportForm.journey.previewTitle')}
+        </h2>
+        <p className="text-sm text-fg-muted">{t('reportForm.journey.previewIntro')}</p>
+      </div>
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-pill bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-hover">
+        <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+        {t('reportForm.journey.previewLive')}
+      </span>
+    </div>
+  )
+}
+
+const SPECIES_ORDER = ['dog', 'cat', 'bird', 'rabbit']
+function speciesRank(value) {
+  if (value === 'other') return 99
+  const index = SPECIES_ORDER.indexOf(value)
+  return index === -1 ? 50 : index
 }
 
 function submitLabel(isEditing, isSubmitting) {
@@ -573,134 +660,89 @@ export function NewReportForm({ reportType, guidance }) {
   return <ReportForm key={draft?.id ?? 'new'} reportType={reportType} draft={draft} guidance={guidance} />
 }
 
-/** One line of context per step, shown under its heading. */
-/** Four words under the step you are on, so the progress says what it wants. */
-
-
 /**
- * Progress indicator.
- *
- * An ordered list, so a screen reader gets "step 2 of 4" from the structure
- * rather than from colour. On mobile the labels drop away and only the numbered
- * markers remain — four labels do not fit at 390px without wrapping into an
- * unreadable stack.
+ * The journey's destination (Guided Journey, 2026-11-16): the route arrives
+ * at "Submitted", with the reporter's own photo and the plain next steps.
+ * Never "your report is now live" (Correction 4), and never a promise that
+ * the pet will be found or matched.
  */
-function Stepper({ steps, currentIndex }) {
-  return (
-    // A tinted rail, so the progress reads as the frame around the form
-    // rather than another row of content floating on the canvas.
-    <nav aria-label={t('reportForm.progress')} className="rounded-card border border-border bg-layer px-3 py-2.5 sm:px-6 sm:py-3">
-      <ol className="flex items-start">
-        {steps.map((step, index) => {
-          const isCurrent = index === currentIndex
-          const isDone = index < currentIndex
-
-          return (
-            <li key={step.id} className="flex flex-1 flex-col items-center gap-2">
-              <div className="flex w-full items-center">
-                {/* Connectors are decorative; the list order carries meaning. */}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-1 flex-1 rounded-pill',
-                    index === 0 && 'invisible',
-                    isDone || isCurrent ? 'bg-brand' : 'bg-border',
-                  )}
-                />
-
-                <span
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className={cn(
-                    'flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold transition-colors sm:size-11',
-                    isDone && 'border-brand bg-brand text-fg-inverted',
-                    // Filled, not outlined. An outlined circle beside a filled
-                    // "done" one reads as the weaker of the two, which is the
-                    // wrong way round: where you ARE matters more than where
-                    // you have been. The ring lifts it off the rail.
-                    isCurrent && 'border-brand bg-brand text-fg-inverted ring-4 ring-brand-soft',
-                    !isDone && !isCurrent && 'border-border bg-panel text-fg-muted',
-                  )}
-                >
-                  <span className="sr-only">{t('reportForm.stepOfSr', { step: index + 1, total: steps.length })}</span>
-                  {isDone ? <Check size={18} aria-hidden="true" /> : index + 1}
-                </span>
-
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-1 flex-1 rounded-pill',
-                    index === steps.length - 1 && 'invisible',
-                    isDone ? 'bg-brand' : 'bg-border',
-                  )}
-                />
-              </div>
-
-              <span className="hidden flex-col items-center gap-0.5 text-center sm:flex">
-                <span
-                  className={cn(
-                    'text-sm',
-                    isCurrent ? 'font-semibold text-fg' : 'text-fg-muted',
-                  )}
-                >
-                  {step.label}
-                </span>
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
-  )
-}
-
-function SubmissionSuccess({ report, photoWarning }) {
+function SubmissionSuccess({ report, values, photoWarning }) {
   const isLost = report.reportType === REPORT_TYPES.LOST
+  const photo = values.photos.find((item) => item.isPrimary) ?? values.photos[0]
+  const name = (isLost && values.petName.trim()) || t('common.nameUnknown', { species: speciesLabel(values.species) })
 
-  // This card replaces the whole wizard, and the Submit button was at the
-  // bottom of its longest step. Without this the window stayed down there,
-  // the confirmation sat above it out of sight, and it looked as though
-  // nothing had happened — which is what was seen at the defense.
+  // This replaces the whole wizard, and Submit was at the bottom of its
+  // longest step: without this the confirmation sat out of sight (defense).
   const confirmationRef = useRevealWhen(true)
 
   return (
-    <Card>
-      <CardBody
-        ref={confirmationRef}
-        tabIndex={-1}
-        className="flex scroll-mt-24 flex-col items-center gap-3 py-10 text-center outline-none"
-      >
-        <CircleCheck size={40} className="text-success" aria-hidden="true" />
+    <section
+      ref={confirmationRef}
+      tabIndex={-1}
+      aria-labelledby="submitted-heading"
+      className="relative isolate scroll-mt-24 overflow-hidden rounded-[1.75rem] bg-panel/95 p-6 shadow-card ring-1 ring-black/5 outline-none sm:p-10"
+    >
+      {/* The route, arrived. */}
+      <div aria-hidden="true" className="mb-8 flex items-center gap-3">
+        <span className="flex-1 border-t-2 border-dashed border-brand/50" />
+        <PawPrint size={20} className="text-brand/60" />
+        <span className="flex-1 border-t-2 border-dashed border-brand/50" />
+        <span className={cn('flex size-12 items-center justify-center rounded-full shadow-raised ring-4', isLost ? 'bg-accent text-fg ring-accent-soft' : 'bg-brand text-fg-inverted ring-brand-soft')}>
+          <Check size={24} strokeWidth={2.8} />
+        </span>
+      </div>
 
-        <h2 className="text-xl font-semibold text-fg">{t('reportForm.success.title')}</h2>
-
-        {/* The report saved; only the photographs did not. Said plainly, with
-            what to do about it, rather than hidden behind a generic error. */}
-        {photoWarning && (
-          <p
-            role="alert"
-            className="max-w-prose rounded-control border border-border bg-accent-soft px-3 py-2 text-sm text-fg"
-          >
-            {t('reportForm.success.photoWarning', { message: photoWarning })}
-          </p>
-        )}
-
-        {/* Never "your report is now live": it is not (Correction 4). */}
-        <p className="max-w-prose text-fg">
-          {t('reportForm.success.body')}
-        </p>
-        <p className="max-w-prose text-sm text-fg-muted">
-          {isLost ? t('reportForm.success.lost') : t('reportForm.success.found')}
-        </p>
-
-        <div className="mt-2 flex flex-wrap justify-center gap-2">
-          <Button as={Link} to={`/pet/${report.id}`}>
-            {t('reportForm.success.view')}
-          </Button>
-          <Button as={Link} to="/dashboard/reports" variant="secondary">
-            {t('reportForm.success.myReports')}
-          </Button>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
+        <div className="relative overflow-hidden rounded-[1.4rem] bg-surface-muted">
+          {photo?.url ? (
+            <>
+              <img src={photo.url} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" />
+              <img src={photo.url} alt={photo.alt || t('reportForm.review.photoAlt')} className="relative aspect-4/3 w-full object-contain" />
+            </>
+          ) : (
+            <p className="flex aspect-4/3 items-center justify-center text-fg-muted">{t('reportForm.journey.noPhotosYet')}</p>
+          )}
         </div>
-      </CardBody>
-    </Card>
+
+        <div className="flex flex-col gap-5">
+          <div>
+            <h2 id="submitted-heading" className="text-[2rem] leading-tight font-bold tracking-tight text-fg sm:text-[2.5rem]">
+              {t('reportForm.success.title')}
+            </h2>
+            <p className="mt-1 text-lg text-fg-muted">{name}</p>
+          </div>
+
+          {/* The report saved; only the photographs did not. Said plainly. */}
+          {photoWarning && (
+            <p role="alert" className="rounded-control bg-accent-soft px-3 py-2 text-sm text-fg">
+              {t('reportForm.success.photoWarning', { message: photoWarning })}
+            </p>
+          )}
+
+          <p className="text-fg">{t('reportForm.success.body')}</p>
+
+          <div>
+            <h3 className="font-semibold text-fg">{t('reportForm.journey.nextTitle')}</h3>
+            <ol className="mt-2 flex flex-col gap-2">
+              {[t('reportForm.journey.next1'), t('reportForm.journey.next2'), isLost ? t('reportForm.journey.next3Lost') : t('reportForm.journey.next3Found')].map((line, index) => (
+                <li key={line} className="flex items-start gap-3 text-fg">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand-hover">{index + 1}</span>
+                  <span className="pt-0.5">{line}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button as={Link} to={`/pet/${report.id}`} size="lg">
+              {t('reportForm.success.view')}
+            </Button>
+            <Button as={Link} to="/dashboard/reports" variant="secondary" size="lg">
+              {t('reportForm.success.myReports')}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
