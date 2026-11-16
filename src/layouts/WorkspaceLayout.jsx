@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/Sidebar'
 import { Container } from '@/components/ui'
 import { useAsync } from '@/hooks/useAsync'
 import { can } from '@/utils/permissions'
+import { cn } from '@/utils/cn'
 import { WorkspaceShell } from './WorkspaceShell'
 import { t } from '@/i18n'
 
@@ -39,7 +40,7 @@ import { t } from '@/i18n'
  * @param {Object|null} [props.user]       Required when `standalone`.
  * @param {() => void} [props.onSignOut]   Required when `standalone`.
  */
-export function WorkspaceLayout({ label, items, loadCounts, standalone = false, user, onSignOut }) {
+export function WorkspaceLayout({ label, items, loadCounts, standalone = false, user, onSignOut, mobileTabs = false }) {
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
 
@@ -89,8 +90,17 @@ export function WorkspaceLayout({ label, items, loadCounts, standalone = false, 
   }
 
   return (
-    <Container className="flex flex-col gap-6 lg:flex-row lg:gap-10">
-      <Sidebar label={label} items={visibleItems} counts={counts} />
+    <Container className={cn('relative isolate flex flex-col gap-6 lg:flex-row', mobileTabs ? 'max-w-[92rem]! lg:gap-8' : 'lg:gap-10')}>
+      {/* My Paws&Found (2026-11-16): hills behind the top of the customer's
+          canvas, as in the mockup. Decorative. */}
+      {mobileTabs && (
+        <svg aria-hidden="true" viewBox="0 0 900 220" preserveAspectRatio="none" className="pointer-events-none absolute -top-8 right-0 -z-10 hidden h-52 w-[62%] lg:block">
+          <path d="M120 0C220 60 330 90 470 78S700 30 900 70V0Z" className="fill-seafoam" />
+          <path d="M380 0C470 40 560 52 680 44S840 20 900 30V0Z" className="fill-seafoam-strong/70" />
+          <path d="M200 120C330 150 470 140 600 112S800 90 900 110" fill="none" className="stroke-accent/50" strokeWidth="2" strokeDasharray="4 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
+      <Sidebar label={label} items={visibleItems} counts={counts} mobileTabs={mobileTabs} />
 
       <div className="min-w-0 flex-1">
         <Suspense fallback={<RouteFallback />}>

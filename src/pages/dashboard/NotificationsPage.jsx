@@ -1,43 +1,52 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, Flag, Heart, House, RefreshCw, ShieldCheck, XCircle } from 'lucide-react'
 import { Button, EmptyState, LoadingSkeleton } from '@/components/ui'
 import { PageHeader } from '@/components/PageHeader'
 import { NOTIFICATION_TYPES } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
-import { notificationService, userService } from '@/services'
-import { formatRelativeTime, parseDateTime } from '@/utils/date'
+import { notificationService, petService, userService } from '@/services'
+import { formatRelativeTime } from '@/utils/date'
 import { cn } from '@/utils/cn'
 import emptyNoNotifications from '@/assets/empty-no-notifications.webp'
 import { t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
 
 /**
- * An icon and a tone per kind of event, so the list can be scanned without
- * reading every line. Three tones only — amber for a possible match, teal for
- * the verification steps, green for a pet home — and grey for everything
- * else. The title always says what happened, so colour is never the only cue.
+ * Importance, from the stored notification type (My Paws&Found, 2026-11-16):
+ * what asks something of the reader first, then what changed a case, then the
+ * routine updates. Only real types are listed; any other falls under updates.
  */
-const TYPE_STYLES = {
-  [NOTIFICATION_TYPES.MATCH_SUGGESTED]: [Heart, 'bg-accent-soft text-lost'],
-  [NOTIFICATION_TYPES.VERIFICATION_REQUESTED]: [ShieldCheck, 'bg-brand-soft text-brand-hover'],
-  [NOTIFICATION_TYPES.STAFF_REVIEWED]: [ShieldCheck, 'bg-brand-soft text-brand-hover'],
-  [NOTIFICATION_TYPES.MATCH_CONFIRMED]: [House, 'bg-success-soft text-success-ink'],
-  [NOTIFICATION_TYPES.PET_RETURNED]: [House, 'bg-success-soft text-success-ink'],
-  [NOTIFICATION_TYPES.MATCH_REJECTED]: [XCircle, 'bg-surface-muted text-fg-muted'],
-  [NOTIFICATION_TYPES.REPORT_UPDATED]: [RefreshCw, 'bg-surface-muted text-fg-muted'],
-  [NOTIFICATION_TYPES.STATUS_CHANGED]: [RefreshCw, 'bg-surface-muted text-fg-muted'],
-  [NOTIFICATION_TYPES.REPORT_FLAGGED]: [Flag, 'bg-surface-muted text-fg-muted'],
-  [NOTIFICATION_TYPES.REPORT_SUBMITTED]: [ShieldCheck, 'bg-surface-muted text-fg-muted'],
-  [NOTIFICATION_TYPES.REPORT_PUBLISHED]: [ShieldCheck, 'bg-success-soft text-success-ink'],
-  [NOTIFICATION_TYPES.REPORT_REJECTED]: [XCircle, 'bg-surface-muted text-fg-muted'],
-  [NOTIFICATION_TYPES.REPORT_REMOVED]: [Flag, 'bg-surface-muted text-fg-muted'],
+const IMPORTANCE = {
+  [NOTIFICATION_TYPES.VERIFICATION_REQUESTED]: 'action',
+  [NOTIFICATION_TYPES.STAFF_REVIEWED]: 'action',
+  [NOTIFICATION_TYPES.MATCH_SUGGESTED]: 'important',
+  [NOTIFICATION_TYPES.MATCH_CONFIRMED]: 'important',
+  [NOTIFICATION_TYPES.MATCH_REJECTED]: 'important',
+  [NOTIFICATION_TYPES.PET_RETURNED]: 'important',
+  [NOTIFICATION_TYPES.REPORT_PUBLISHED]: 'important',
+  [NOTIFICATION_TYPES.REPORT_REJECTED]: 'important',
+  [NOTIFICATION_TYPES.REPORT_REMOVED]: 'important',
+  revision_approved: 'important',
+  revision_rejected: 'important',
 }
+const GROUP_ORDER = ['action', 'important', 'updates']
+/** A quiet marker per group, beside the words that carry the meaning. */
+const MARKER = { action: 'bg-accent', important: 'bg-brand', updates: 'bg-border-strong' }
 
 async function loadNotifications() {
   const user = await userService.getCurrentUser()
-  const notifications = await notificationService.getNotifications(user.id)
-  return { user, notifications }
+  const [notifications, mine] = await Promise.all([
+    notificationService.getNotifications(user.id),
+    // The reader's own reports, for their photographs beside the updates
+    // about them (My Paws&Found). One list request; staff get theirs too.
+    petService.getReportsByUser(user.id).catch(() => []),
+  ])
+  const photoOf = {}
+  for (const report of mine) {
+    const photo = report.photos?.find((item) => item.isPrimary) ?? report.photos?.[0]
+    if (photo?.url) photoOf[report.id] = photo.url
+  }
+  return { user, notifications, photoOf }
 }
 
 /**
@@ -92,7 +101,7 @@ export function NotificationsPage({
     )
   }
 
-  const { user, notifications } = data
+  const { user, notifications, photoOf } = data
   const unreadCount = notifications.filter((item) => !item.isRead).length
   const visible = showUnreadOnly ? notifications.filter((item) => !item.isRead) : notifications
 
@@ -165,20 +174,18 @@ export function NotificationsPage({
           description={showUnreadOnly ? t('notifications.caughtUpBody') : t('notifications.noneBody')}
         />
       ) : (
-        // Grouped by age and packed into divided rows rather than a stack of
-        // separate cards. A notification list is read top to bottom in one
-        // pass; twelve bordered panels made that a scroll.
-        <div className="flex flex-col gap-6">
-          {groupByAge(visible).map((group) => (
-            <section key={group.key} className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-fg-muted">{t(`notifications.groups.${group.key}`)}</h2>
+        // Grouped by importance (My Paws&Found): what needs action, what
+        // changed a case, then updates; newest first inside each.
+        <div className="flex flex-col gap-8">
+          {groupByImportance(visible).map((group) => (
+            <section key={group.key} aria-labelledby={`group-${group.key}`} className="flex flex-col gap-2">
+              <h2 id={`group-${group.key}`} className={cn('flex items-center gap-2 text-lg font-bold tracking-tight', group.key === 'action' ? 'text-lost' : 'text-fg')}>
+                {t(`notifications.priority.${group.key}`)}
+                <span className="text-sm font-semibold text-fg-muted tabular-nums">{group.items.length}</span>
+              </h2>
 
-              <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-card border border-border bg-panel">
+              <ul className={cn('flex flex-col divide-y divide-border overflow-hidden rounded-[1.25rem] bg-panel ring-1', group.key === 'action' ? 'ring-accent/40' : 'ring-black/5')}>
                 {group.items.map((notification) => {
-                  const [Icon, tone] = TYPE_STYLES[notification.type] ?? [
-                    Bell,
-                    'bg-surface-muted text-fg-muted',
-                  ]
                   const unread = !notification.isRead
                   // Following one of its links is reading it: the same
                   // mark-as-read request the button sends, fired as you go.
@@ -203,14 +210,16 @@ export function NotificationsPage({
                           'bg-brand-soft/20 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-brand',
                       )}
                     >
-                      <span
-                        className={cn(
-                          'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control',
-                          tone,
-                        )}
-                      >
-                        <Icon size={17} aria-hidden="true" />
-                      </span>
+                      {photoOf[notification.reportId] ? (
+                        <span aria-hidden="true" className="relative shrink-0">
+                          <img src={photoOf[notification.reportId]} alt="" loading="lazy" className="size-14 rounded-[0.9rem] object-cover object-[50%_35%] sm:size-16" />
+                          <span className={cn('absolute -top-1 -left-1 size-3.5 rounded-full ring-2 ring-panel', MARKER[group.key])} />
+                        </span>
+                      ) : (
+                        <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center sm:size-16">
+                          <span className={cn('size-3 rounded-full', MARKER[group.key])} />
+                        </span>
+                      )}
 
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -246,6 +255,7 @@ export function NotificationsPage({
                               className="py-1 text-sm font-semibold text-brand hover:underline"
                             >
                               {t('map.viewReport')}
+                              <span className="sr-only">: {notification.title}</span>
                             </Link>
                           )}
                           {notification.matchId && (
@@ -255,6 +265,7 @@ export function NotificationsPage({
                               className="py-1 text-sm font-semibold text-brand hover:underline"
                             >
                               {t('notifications.seeMatch')}
+                              <span className="sr-only">: {notification.title}</span>
                             </Link>
                           )}
                           {unread && (
@@ -281,26 +292,12 @@ export function NotificationsPage({
   )
 }
 
-/**
- * Split a notification list into Today / This week / Earlier, keeping the
- * original newest-first order inside each group.
- *
- * Empty groups are dropped, so a quiet week does not render three headings
- * over one row.
- */
-function groupByAge(notifications, now = new Date()) {
-  const dayInMs = 24 * 60 * 60 * 1000
-  const groups = [
-    { key: 'today', items: [] },
-    { key: 'week', items: [] },
-    { key: 'earlier', items: [] },
-  ]
-
+/** Split the list by importance, keeping newest first; empty groups dropped. */
+function groupByImportance(notifications) {
+  const groups = GROUP_ORDER.map((key) => ({ key, items: [] }))
   for (const notification of notifications) {
-    const age = now.getTime() - parseDateTime(notification.createdAt).getTime()
-    const index = age < dayInMs ? 0 : age < 7 * dayInMs ? 1 : 2
-    groups[index].items.push(notification)
+    const key = IMPORTANCE[notification.type] ?? 'updates'
+    groups[GROUP_ORDER.indexOf(key)].items.push(notification)
   }
-
   return groups.filter((group) => group.items.length > 0)
 }

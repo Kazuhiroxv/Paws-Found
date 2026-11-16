@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
   CalendarDays,
@@ -8,6 +8,7 @@ import {
   FilePlus2,
   HandHeart,
   Heart,
+  Lock,
   MapPin,
   MoreHorizontal,
   PawPrint,
@@ -22,7 +23,7 @@ import { Button, EmptyState, LoadingSkeleton, Modal } from '@/components/ui'
 import { NavDropdown, NavDropdownItem } from '@/components/NavDropdown'
 import { PageHeader } from '@/components/PageHeader'
 import { ReportTypeBadge } from '@/components/ReportTypeBadge'
-import { PublicationBadge, StatusBadge } from '@/components/StatusBadge'
+import { caseState, lastRevisionNotApproved, publicationNote } from '@/components/customer/caseState'
 import { MATCH_STATUSES, PUBLICATION_STATUSES, REPORT_STATUSES, REPORT_TYPES, speciesLabel } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { matchService, petService, userService } from '@/services'
@@ -71,11 +72,23 @@ async function loadMyReports() {
     matchService.getMatchesForUser(user.id),
     petService.getDrafts(),
   ])
-  return { user, reports, matches, drafts }
+  // My Paws&Found (2026-11-16): the detail of the reports whose state the
+  // list cannot tell — a revision waiting or not approved on an open case,
+  // the coordinator's note on one not approved or removed.
+  const needDetail = reports.filter(
+    (report) =>
+      (report.publicationStatus === PUBLISHED && OPEN_STATUSES.includes(report.status)) ||
+      [PUBLICATION_STATUSES.REJECTED, PUBLICATION_STATUSES.REMOVED].includes(report.publicationStatus),
+  )
+  const details = await Promise.all(needDetail.map((report) => petService.getReportById(report.id)))
+  return { user, reports, matches, drafts, detailById: Object.fromEntries(details.map((report) => [report.id, report])) }
 }
 
 export function MyReportsPage() {
-  const [tab, setTab] = useState('open')
+  // The tab chosen by the reporter, or by `?tab=` in the address; otherwise
+  // the first group that asks something of them (see `defaultTab`).
+  const [params] = useSearchParams()
+  const [chosenTab, setTab] = useState(() => (TABS.some((item) => item.id === params.get('tab')) ? params.get('tab') : null))
   const [closing, setClosing] = useState(null)
   const [isClosingBusy, setIsClosingBusy] = useState(false)
   const [deletingDraft, setDeletingDraft] = useState(null)
@@ -139,7 +152,7 @@ export function MyReportsPage() {
     )
   }
 
-  const { reports, matches, drafts } = data
+  const { reports, matches, drafts, detailById } = data
   const published = reports.filter((report) => report.publicationStatus === PUBLISHED)
   const grouped = {
     drafts,
@@ -152,6 +165,8 @@ export function MyReportsPage() {
     removed: reports.filter((report) => report.publicationStatus === PUBLICATION_STATUSES.REMOVED),
   }
   const tabs = TABS.filter((item) => !item.onlyIfAny || grouped[item.id].length > 0)
+  // Unfinished drafts first, then reports in review, else the open cases.
+  const tab = chosenTab ?? (grouped.drafts.length ? 'drafts' : grouped.review.length ? 'review' : 'open')
   const visible = grouped[tab] ?? []
 
   const openMatchesFor = (reportId) =>
@@ -165,7 +180,9 @@ export function MyReportsPage() {
     <div className="flex flex-col gap-6">
       {header}
 
-      <div className="flex flex-wrap gap-1 border-b border-border" role="tablist">
+      {/* One line that scrolls sideways on a phone rather than wrapping; the
+          rule is drawn inside the row, under the active tab's underline. */}
+      <div className="-mx-4 flex gap-1 overflow-x-auto px-4 shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -175,10 +192,11 @@ export function MyReportsPage() {
             aria-selected={tab === item.id}
             aria-controls="reports-panel"
             onClick={() => setTab(item.id)}
+            onFocus={(event) => event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
             className={cn(
-              '-mb-px border-b-2 px-3 py-2 text-sm transition-colors',
+              'min-h-11 shrink-0 border-b-[3px] px-3.5 py-2 text-[0.95rem] whitespace-nowrap transition-colors focus-visible:-outline-offset-2',
               tab === item.id
-                ? 'border-brand font-semibold text-brand-hover'
+                ? 'border-brand-hover font-bold text-brand-deep'
                 : 'border-transparent text-fg-muted hover:text-fg',
             )}
           >
@@ -202,6 +220,7 @@ export function MyReportsPage() {
             {visible.map((report) => (
               <ReportCaseCard
                 key={report.id}
+                detail={detailById[report.id]}
                 report={report}
                 openMatches={openMatchesFor(report.id)}
                 onClose={() => setClosing(report)}
@@ -288,7 +307,7 @@ function NewReportMenu() {
  * to do. The whole card opens the report — the name is a stretched link — and
  * the buttons sit above that link so they stay separately clickable.
  */
-function ReportCaseCard({ report, openMatches, onClose }) {
+function ReportCaseCard({ report, detail, openMatches, onClose }) {
   const name = reportName(report)
   const isFound = report.reportType === REPORT_TYPES.FOUND
   const photo = report.photos.find((item) => item.isPrimary) ?? report.photos[0]
@@ -310,11 +329,30 @@ function ReportCaseCard({ report, openMatches, onClose }) {
     (isPublished && OPEN_STATUSES.includes(report.status)) ||
     report.publicationStatus === PUBLICATION_STATUSES.REJECTED
   const kind = [speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')
+  // One plain-language state (My Paws&Found), and what it means for them.
+  const state = caseState(report, { detail, matches: openMatches })
+  const refused = lastRevisionNotApproved(detail)
+  const explain = {
+    inReview: t('desk.item.inReviewBody'),
+    notApproved: t('myReports.rejected'),
+    removed: t('myReports.removed'),
+    changesWaiting: t('desk.item.changesWaitingBody'),
+    changesNotApproved: t('desk.item.changesNotApprovedBody'),
+    returned: isFound ? t('myReports.returnedOwner') : t('myReports.backHome'),
+  }[state.key]
+  const note = state.key === 'changesNotApproved' ? refused?.note : ['notApproved', 'removed'].includes(state.key) ? publicationNote(detail) : ''
+  const stateTone = {
+    action: 'bg-accent-soft text-lost',
+    info: 'bg-brand-soft text-brand-hover',
+    calm: 'bg-surface-muted text-fg',
+    resolved: 'bg-success-soft text-success-ink',
+    muted: 'bg-surface-muted text-fg-muted',
+  }[state.tone]
 
   const primary = firstMatch ? (
     <Button as={Link} to={`/dashboard/matches#match-${firstMatch.id}`} size="sm" className="relative">
       <Heart size={14} aria-hidden="true" />
-      {t('dashboard.reviewMatch')}
+      {state.key === 'matchAnswer' ? t('dashboard.reviewMatch') : t('desk.action.openMatch')}
     </Button>
   ) : (
     <Button as={Link} to={`/pet/${report.id}`} size="sm" className="relative">
@@ -327,9 +365,9 @@ function ReportCaseCard({ report, openMatches, onClose }) {
     <li>
       <article
         className={cn(
-          'card-interactive relative flex flex-col gap-4 rounded-card border bg-panel p-4 shadow-card sm:flex-row sm:items-start sm:gap-5',
+          'card-interactive relative flex flex-col gap-4 rounded-[1.5rem] bg-panel p-3 shadow-card sm:flex-row sm:items-center sm:gap-6 sm:p-4',
           'has-[.case-link:focus-visible]:ring-2 has-[.case-link:focus-visible]:ring-brand',
-          firstMatch ? 'border-accent/50' : 'border-border',
+          state.tone === 'action' ? 'ring-2 ring-accent/60' : 'ring-1 ring-black/5',
         )}
       >
         {/* Across the top on a phone, a 112px square beside the details from
@@ -338,18 +376,15 @@ function ReportCaseCard({ report, openMatches, onClose }) {
           src={photo?.url ?? photoPlaceholder}
           alt={photo ? photo.alt || '' : t('ui.noPhoto')}
           loading="lazy"
-          className="aspect-16/9 w-full shrink-0 rounded-control bg-surface-muted object-cover object-[50%_35%] sm:aspect-square sm:size-28"
+          className="aspect-16/9 w-full shrink-0 rounded-[1.1rem] bg-surface-muted object-cover object-[50%_35%] shadow-card sm:aspect-4/3 sm:w-56"
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <ReportTypeBadge reportType={report.reportType} size="sm" />
-            {/* Before publication there is no case to show a status for. */}
-            {isPublished && <StatusBadge status={report.status} variant="pill" />}
-            <PublicationBadge publication={report.publicationStatus} />
           </div>
 
-          <h2 className="text-lg font-semibold text-fg">
+          <h2 className="text-xl font-extrabold tracking-tight text-fg sm:text-2xl">
             <Link
               to={`/pet/${report.id}`}
               className="case-link rounded-control after:absolute after:inset-0 after:rounded-card focus-visible:outline-none"
@@ -358,46 +393,21 @@ function ReportCaseCard({ report, openMatches, onClose }) {
             </Link>
           </h2>
 
-          {kind && <p className="text-sm text-fg-muted">{kind}</p>}
+          <p className={cn('w-fit rounded-pill px-2.5 py-0.5 text-sm font-semibold', stateTone)}>{t(`cases.state.${state.key}`)}</p>
+          {explain && <p className="text-sm text-fg">{explain}</p>}
+          {note && <p className="text-sm text-fg">{t('desk.item.note', { note })}</p>}
 
-          <p className="flex items-center gap-1.5 text-sm text-fg-muted">
-            <MapPin size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-            {report.location.city}
-            {report.location.province && `, ${report.location.province}`}
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-sm text-fg-muted">
+            {kind && <span>{kind}</span>}
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+              {report.location.city}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
+              {isFound ? t('detail.foundOn') : t('detail.lastSeen')} {formatDate(report.incidentDate)}
+            </span>
           </p>
-
-          <p className="flex items-center gap-1.5 text-sm text-fg-muted">
-            <CalendarDays size={14} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-            {isFound ? t('detail.foundOn') : t('detail.lastSeen')} {formatDate(report.incidentDate)}
-          </p>
-
-          {openMatches.length > 0 && (
-            <p className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-control bg-accent-soft px-2.5 py-1 text-sm font-semibold text-lost">
-              <Heart size={14} aria-hidden="true" />
-              {t('myReports.matchesAvailable', { count: openMatches.length })}
-            </p>
-          )}
-          {report.publicationStatus === PUBLICATION_STATUSES.PENDING_REVIEW && (
-            <p className="mt-1 text-sm text-fg">
-              {t('myReports.pending')}
-            </p>
-          )}
-          {report.publicationStatus === PUBLICATION_STATUSES.REJECTED && (
-            <p className="mt-1 text-sm text-fg">
-              {t('myReports.rejected')}
-            </p>
-          )}
-          {report.publicationStatus === PUBLICATION_STATUSES.REMOVED && (
-            <p className="mt-1 text-sm text-fg">
-              {t('myReports.removed')}
-            </p>
-          )}
-          {isPublished && report.status === REPORT_STATUSES.RETURNED && (
-            <p className="mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-success-ink">
-              <CircleCheck size={14} aria-hidden="true" />
-              {isFound ? t('myReports.returnedOwner') : t('myReports.backHome')}
-            </p>
-          )}
         </div>
 
         {/* Actions. `relative` lifts them above the stretched link, without a
@@ -580,7 +590,7 @@ function DraftCard({ draft, onDelete }) {
 
   return (
     <li>
-      <article className="flex flex-col gap-3 rounded-card border border-dashed border-border-strong bg-panel p-4 sm:flex-row sm:items-center sm:gap-5">
+      <article className="flex flex-col gap-3 rounded-[1.25rem] border-2 border-dashed border-border-strong bg-panel/70 p-4 sm:flex-row sm:items-center sm:gap-5">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <ReportTypeBadge reportType={draft.reportType} size="sm" />
@@ -590,9 +600,11 @@ function DraftCard({ draft, onDelete }) {
           </div>
           <h2 className="text-lg font-semibold text-fg">{title}</h2>
           {kind && <p className="text-sm text-fg-muted">{kind}</p>}
-          <p className="text-sm text-fg-muted">
-            {t('myReports.saved', { date: formatDate(draft.updatedAt) })}
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+            <Lock size={14} className="shrink-0" aria-hidden="true" />
+            {t('desk.item.draftBody')}
           </p>
+          <p className="text-sm text-fg-muted">{t('desk.item.draftEdited', { date: formatDate(draft.updatedAt) })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           <Button as={Link} to={`/report/${draft.reportType}?draft=${draft.id}`} size="sm">

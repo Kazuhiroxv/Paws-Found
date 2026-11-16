@@ -119,11 +119,12 @@ export const editReport = {
 }
 
 export const myMatches = {
+  decideBody: 'Ikumpara ang dalawang larawan at mga detalye. Kung maaaring iisang alaga, sabihin ito at tutulong ang isang Pet Coordinator na patunayan ito.',
   description: 'Mga report na may kaparehong katangian ng sa iyo. Mungkahi ang posibleng tugma, hindi kumpirmasyon.',
   failed: 'Hindi ma-load ang mga tugma mo: {message}',
   none: 'Wala pang posibleng tugma',
   noneBody:
-    'Kapag may na-file na report na sapat ang pagkakatulad sa isa sa mga report mo, lalabas ito rito kasama ang paliwanag kung ano ang nagtutugma.',
+    'Ikinukumpara sa mga report mo ang bawat bagong nailathalang report. Kapag sapat ang pagkakatulad, lalabas ito rito kasama ang paliwanag kung ano ang nagtutugma.',
   seeReports: 'Tingnan ang mga report ko',
   stage: 'Yugto ng tugma',
   groups: {
@@ -169,6 +170,7 @@ export const myMatches = {
 }
 
 export const notifications = {
+  priority: { action: 'Kailangang aksyunan', important: 'Mahalaga', updates: 'Mga update' },
   description: 'Mga update sa mga report mo, mga posibleng tugma at mga kahilingan sa beripikasyon.',
   failed: 'Hindi ma-load ang mga abiso mo: {message}',
   show: 'Ipakita',
@@ -235,5 +237,87 @@ export const profile = {
     newLabel: 'Bagong email na hinihintay ma-verify',
     status: 'Status',
     statusValue: 'Hinihintay ang beripikasyon',
+  },
+}
+
+// My Paws&Found — the personal case desk (2026-11-16).
+export const desk = {
+  hi: 'Kumusta, {name}',
+  welcome: 'Maligayang pagdating, {name}',
+  lead: 'Narito ang nangyayari sa mga report mo.',
+  attentionTitle: 'Kailangan ang pansin mo',
+  attentionLead: 'Mga update at susunod na hakbang para sa mga report mo.',
+  updatesTitle: 'Ang kalagayan ng mga ito',
+  updatesLead: 'Walang naghihintay sa iyo. Kasalukuyang inaasikaso ang mga ito.',
+  nothingNeeded: 'Walang kailangang pansinin ngayon.',
+  casesTitle: 'Ang mga kaso mo',
+  casesLead: 'Mga report na pampubliko at bukas pa.',
+  noCases: 'Walang bukas na report ngayon.',
+  viewAllReports: 'Tingnan lahat ng report ko',
+  activityTitle: 'Mga kamakailang pangyayari',
+  noActivity: 'Wala pang nangyayari sa mga report mo.',
+  returnedTitle: 'Nakauwi na',
+  returnedOn: 'Naibalik noong {date}',
+  openCase: 'Buksan ang {name}',
+  tag: {
+    match: 'Posibleng tugma',
+    question: 'Tanong para sa iyo',
+    verification: 'Pagpapatunay',
+    report: 'Update sa report',
+    draft: 'Draft',
+  },
+  item: {
+    matchState: 'Kailangan ang sagot mo',
+    matchBody: 'May isang {kind} na report na kahawig ni {name} sa ilang detalye. Ikumpara ang mga ito at sabihin kung maaaring iisang alaga.',
+    questionState: 'May itinanong ang isang Pet Coordinator',
+    verificationState: 'Isinasagawa ang pagpapatunay',
+    verificationBody: 'Sinusuri ng isang Pet Coordinator ang posibleng tugmang ito. Aabisuhan ka kapag may pagbabago.',
+    notApprovedState: 'Hindi inaprubahan',
+    notApprovedBody: 'Hindi inaprubahan ng isang Pet Coordinator ang report na ito. I-edit ito at ipasa muli.',
+    changesNotApprovedState: 'Hindi inaprubahan ang mga pagbabago',
+    changesNotApprovedBody: 'Hindi inaprubahan ang pinakahuling mga pagbabago mo. Walang nagbago sa pampublikong report.',
+    changesWaitingState: 'Hinihintay ang pagsusuri ng mga pagbabago',
+    changesWaitingBody: 'Mananatili ang pampublikong report mo hangga\'t hindi pa nasusuri ng isang Pet Coordinator ang mga pagbabago.',
+    inReviewState: 'Naipasa para sa pagsusuri',
+    inReviewBody: 'Sinusuri ng isang Pet Coordinator ang report na ito. Hindi pa ito pampubliko.',
+    removedState: 'Inalis sa pampublikong view',
+    removedBody: 'Hindi na pampubliko ang report na ito.',
+    draftLost: 'Hindi pa tapos na report ng nawawalang alaga',
+    draftFound: 'Hindi pa tapos na report ng natagpuang alaga',
+    draftBody: 'Ikaw lang ang nakakakita ng draft na ito.',
+    draftEdited: 'Huling binago {date}',
+    note: 'Tala: {note}',
+  },
+  action: {
+    reviewMatch: 'Suriin ang tugma',
+    answer: 'Sumagot',
+    openMatch: 'Buksan ang tugma',
+    editResubmit: 'I-edit at ipasa muli',
+    editAgain: 'I-edit muli',
+    viewReport: 'Tingnan ang report',
+    continueDraft: 'Ituloy ang draft',
+  },
+  newTitle: 'May nawala o natagpuan kang alaga?',
+  newLead: 'Tinutulungan ng Paws&Found na magkita ang mga nawawalang alaga at ang mga naghahanap sa kanila. Magsimula sa isang report; ilang minuto lang ito.',
+  newSteps: [
+    'I-report ang alam mo: larawan, ang alaga, kung saan at kailan.',
+    'Susuriin ito ng isang Pet Coordinator bago maging pampubliko.',
+    'Kapag nailathala, ikukumpara ito sa mga report ng kabilang uri, at ipapaalam sa iyo ang anumang posibleng tugma.',
+  ],
+}
+
+export const cases = {
+  state: {
+    inReview: 'Naipasa · hindi pa pampubliko',
+    notApproved: 'Hindi inaprubahan',
+    removed: 'Inalis sa pampublikong view',
+    returned: 'Nakauwi na',
+    closed: 'Sarado',
+    matchAnswer: 'Posibleng tugma · kailangan ang sagot mo',
+    changesWaiting: 'Hinihintay ang pagsusuri ng mga pagbabago',
+    changesNotApproved: 'Hindi inaprubahan ang mga pagbabago',
+    matchChecking: 'Sinusuri ang posibleng tugma',
+    searching: 'Pampubliko · naghahanap ng tugma',
+    waitingOwner: 'Pampubliko · hinihintay ang may-ari',
   },
 }

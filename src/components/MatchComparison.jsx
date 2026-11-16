@@ -30,14 +30,23 @@ import { t } from '@/i18n'
  * @param {React.ReactNode} props.badge  The stage label for this page's reader.
  * @param {'h2'|'h3'} [props.headingAs]
  * @param {React.ReactNode} [props.children]
+ * @param {number} [props.mineId]  The owner's own report (My Paws&Found): the
+ *   sides are labelled "Your report" / "Possible match", the stage pill under
+ *   the score is left out (the page says the stage once), and the reasons are
+ *   folded behind "Why were these reports paired?".
+ * @param {{ visual_similarity: number, visual_basis: string }} [props.visual]
+ *   A visual similarity for this pair, when one was computed: shown beside the
+ *   match score, never merged with it.
  */
-export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 'h2', children }) {
+export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 'h2', children, mineId = null, visual = null }) {
+  const owner = mineId != null
+  const sideLabel = (report) => (owner ? (report.id === mineId ? t('matching.yourReport') : t('matching.theirReport')) : null)
   const aligned = match.signals.filter((signal) => signal.matched).length
   const isConfirmed = match.status === MATCH_STATUSES.CONFIRMED
   const isHistory = isRuledOut(match.status)
 
   return (
-    <article className="overflow-hidden rounded-card border border-border bg-panel shadow-card">
+    <article className={cn('overflow-hidden bg-panel', owner ? 'rounded-[1.75rem] shadow-card ring-1 ring-black/5' : 'rounded-card border border-border shadow-card')}>
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-5 py-4">
         <Heading className="text-lg font-semibold text-fg">
           <PairingName lost={lost} found={found} />
@@ -49,10 +58,16 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
         {/* Three columns from `md`; on a phone it stacks as lost, score, found,
             and each side keeps its LOST / FOUND badge. */}
         <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <PairSide report={lost} />
+          <PairSide report={lost} label={sideLabel(lost)} />
 
-          <div className="flex flex-col items-center gap-1 text-center md:w-40">
-            <span className="text-3xl font-semibold text-fg tabular-nums">{match.score}%</span>
+          <div className={cn('relative flex flex-col items-center gap-1 text-center md:w-44', owner && 'md:rounded-[1.5rem] md:bg-seafoam md:px-3 md:py-5')}>
+            {owner && (
+              <span aria-hidden="true" className="absolute top-1/2 -left-6 hidden w-6 border-t-2 border-dashed border-brand/40 md:block" />
+            )}
+            {owner && (
+              <span aria-hidden="true" className="absolute top-1/2 -right-6 hidden w-6 border-t-2 border-dashed border-brand/40 md:block" />
+            )}
+            <span className="text-3xl font-semibold text-fg tabular-nums">{t('visual.outOf', { score: match.score })}</span>
             <span className="text-sm font-semibold text-fg">
               {isHistory ? t('matching.compatibilityWhenPaired') : t('matching.compatibility')}
             </span>
@@ -62,9 +77,18 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
                 total: match.signals.length,
               })}
             </span>
+            {owner && <span className="text-xs text-fg-muted">{t('matching.scoreBasis')}</span>}
+            {visual && (
+              <span className="mt-2 flex flex-col items-center border-t border-border pt-2">
+                <span className="text-2xl font-semibold text-fg tabular-nums">{visual.visual_similarity}%</span>
+                <span className="text-sm font-semibold text-fg">{t('visual.similarity')}</span>
+                <span className="text-xs text-fg-muted">{t(`visual.basis.${visual.visual_basis}`)}</span>
+              </span>
+            )}
             <span
               className={cn(
                 'mt-1 rounded-pill px-2.5 py-0.5 text-xs font-semibold',
+                owner && 'hidden',
                 isConfirmed
                   ? 'bg-success-soft text-success-ink'
                   : isHistory
@@ -80,11 +104,22 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
             </span>
           </div>
 
-          <PairSide report={found} />
+          <PairSide report={found} label={sideLabel(found)} />
         </div>
+        {visual && <p className="text-xs text-fg-muted">{t('visual.notIdentity')}</p>}
 
         {isHistory && <HistoricalNote />}
-        <Evidence match={match} lost={lost} found={found} isHistory={isHistory} />
+        {owner ? (
+          // Folded for the owner: the photographs and the decision come first.
+          <details className="group rounded-card bg-surface-alt px-4 py-1">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand-hover">{t('matching.whyPairedQuestion')}</summary>
+            <div className="pb-3">
+              <Evidence match={match} lost={lost} found={found} isHistory={isHistory} hideHeading />
+            </div>
+          </details>
+        ) : (
+          <Evidence match={match} lost={lost} found={found} isHistory={isHistory} />
+        )}
 
         {children}
       </div>
@@ -151,7 +186,7 @@ export function PairingName({ lost, found }) {
   )
 }
 
-function PairSide({ report }) {
+function PairSide({ report, label = null }) {
   const [isOpen, setIsOpen] = useState(false)
   const photo = report.photos.find((item) => item.isPrimary) ?? report.photos[0]
   const alt = photo?.alt || t('matching.photoOf', { name: sideName(report).toLowerCase() })
@@ -207,6 +242,7 @@ function PairSide({ report }) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-1">
+        {label && <p className="text-sm font-bold tracking-tight text-fg-muted">{label}</p>}
         <ReportTypeBadge reportType={report.reportType} size="sm" className="self-start" />
         <Link to={`/pet/${report.id}`} className="font-semibold text-fg hover:underline">
           {sideName(report)}
@@ -242,14 +278,14 @@ const EVIDENCE_ORDER = ['species', 'breed', 'size', 'color', 'location', 'date',
  * two moments in one line ("Dog ↔ Other: aligns"). The report cards above
  * still show today's details.
  */
-function Evidence({ match, lost, found, isHistory = false }) {
+function Evidence({ match, lost, found, isHistory = false, hideHeading = false }) {
   const signals = [...match.signals].sort(
     (a, b) => EVIDENCE_ORDER.indexOf(a.key) - EVIDENCE_ORDER.indexOf(b.key),
   )
 
   return (
     <section aria-label={t('matching.evidence')} className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold text-fg">{t('matching.whyPaired')}</h3>
+      {!hideHeading && <h3 className="text-sm font-semibold text-fg">{t('matching.whyPaired')}</h3>}
       <ul className="divide-y divide-border rounded-card border border-border">
         {signals.map((signal) => {
           const values = isHistory ? null : compareValues(signal.key, lost, found)

@@ -119,11 +119,12 @@ export const editReport = {
 }
 
 export const myMatches = {
+  decideBody: 'Compare the two photographs and details. If it could be the same pet, say so and a Pet Coordinator will help verify it.',
   description: 'Reports that share characteristics with yours. A possible match is a suggestion, not a confirmation.',
   failed: 'Your matches could not be loaded: {message}',
   none: 'No possible matches yet',
   noneBody:
-    'When a report is filed that shares enough characteristics with one of yours, it will appear here with an explanation of what lines up.',
+    'Each newly published report is compared with yours. When one shares enough details, it appears here with an explanation of what lines up.',
   seeReports: 'See my reports',
   stage: 'Match stage',
   groups: {
@@ -169,6 +170,7 @@ export const myMatches = {
 }
 
 export const notifications = {
+  priority: { action: 'Needs action', important: 'Important', updates: 'Updates' },
   description: 'Updates on your reports, possible matches and verification requests.',
   failed: 'Your notifications could not be loaded: {message}',
   show: 'Show',
@@ -235,5 +237,87 @@ export const profile = {
     newLabel: 'New email awaiting verification',
     status: 'Status',
     statusValue: 'Pending verification',
+  },
+}
+
+// My Paws&Found — the personal case desk (2026-11-16).
+export const desk = {
+  hi: 'Hi {name}',
+  welcome: 'Welcome, {name}',
+  lead: 'Here is what is happening with your reports.',
+  attentionTitle: 'Needs your attention',
+  attentionLead: 'Updates and next steps for your reports.',
+  updatesTitle: 'Where things stand',
+  updatesLead: 'Nothing is waiting on you. These are in progress.',
+  nothingNeeded: 'Nothing needs your attention right now.',
+  casesTitle: 'Your cases',
+  casesLead: 'Reports that are public and still open.',
+  noCases: 'None of your reports are open right now.',
+  viewAllReports: 'View all my reports',
+  activityTitle: 'Recent activity',
+  noActivity: 'Nothing has happened on your reports yet.',
+  returnedTitle: 'Returned home',
+  returnedOn: 'Returned {date}',
+  openCase: 'Open {name}',
+  tag: {
+    match: 'Possible match',
+    question: 'Question for you',
+    verification: 'Verification',
+    report: 'Report update',
+    draft: 'Draft',
+  },
+  item: {
+    matchState: 'Your answer is needed',
+    matchBody: 'A {kind} report shares several details with {name}. Compare them and say whether it could be the same pet.',
+    questionState: 'A Pet Coordinator asked you something',
+    verificationState: 'Verification in progress',
+    verificationBody: 'A Pet Coordinator is checking this possible match. You will be notified when it changes.',
+    notApprovedState: 'Not approved',
+    notApprovedBody: 'A Pet Coordinator did not approve this report. Edit it and submit it again.',
+    changesNotApprovedState: 'Changes not approved',
+    changesNotApprovedBody: 'Your latest changes were not approved. The public report is unchanged.',
+    changesWaitingState: 'Changes waiting for review',
+    changesWaitingBody: 'Your public report stays as it is until a Pet Coordinator reviews your changes.',
+    inReviewState: 'Submitted for review',
+    inReviewBody: 'A Pet Coordinator is reviewing this report. It is not public yet.',
+    removedState: 'Removed from public view',
+    removedBody: 'This report is no longer public.',
+    draftLost: 'Unfinished lost-pet report',
+    draftFound: 'Unfinished found-pet report',
+    draftBody: 'Only you can see this draft.',
+    draftEdited: 'Last edited {date}',
+    note: 'Note: {note}',
+  },
+  action: {
+    reviewMatch: 'Review match',
+    answer: 'Answer',
+    openMatch: 'Open match',
+    editResubmit: 'Edit and resubmit',
+    editAgain: 'Edit again',
+    viewReport: 'View report',
+    continueDraft: 'Continue draft',
+  },
+  newTitle: 'Lost or found a pet?',
+  newLead: 'Paws&Found helps lost pets and the people looking for them find each other. Start with a report; it only takes a few minutes.',
+  newSteps: [
+    'Report what you know: a photo, the pet, where and when.',
+    'A Pet Coordinator reviews it before it is public.',
+    'Once published, it is compared with reports of the opposite kind, and any possible match comes to you.',
+  ],
+}
+
+export const cases = {
+  state: {
+    inReview: 'Submitted · not public yet',
+    notApproved: 'Not approved',
+    removed: 'Removed from public view',
+    returned: 'Returned home',
+    closed: 'Closed',
+    matchAnswer: 'Possible match · your answer needed',
+    changesWaiting: 'Changes waiting for review',
+    changesNotApproved: 'Changes not approved',
+    matchChecking: 'Possible match being checked',
+    searching: 'Public · looking for a match',
+    waitingOwner: 'Public · waiting for the owner',
   },
 }

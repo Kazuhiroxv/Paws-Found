@@ -222,6 +222,7 @@ export default function App() {
                   label={t('shell.workspace.myAccount')}
                   items={USER_NAV}
                   loadCounts={loadDashboardCounts}
+                  mobileTabs
                 />
               </RequireAccess>
             }

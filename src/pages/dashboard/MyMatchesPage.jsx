@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { MatchPairCard, StatusStrip } from '@/components/MatchComparison'
 import { MATCH_STATUSES, NOTIFICATION_TYPES } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
-import { matchService, notificationService, petService, userService } from '@/services'
+import { aiService, matchService, notificationService, petService, userService } from '@/services'
 import { PROVIDE_INFORMATION_MAX } from '@/services/matchService'
 import { cn } from '@/utils/cn'
 import emptyNoMatches from '@/assets/empty-no-matches.webp'
@@ -61,7 +61,18 @@ async function loadMatches() {
     }
   }
 
-  return { user, suggestions, byId, questions }
+  // Visual similarity for each pairing, where the existing visual-matches
+  // reply for the owner's own report already has one (My Paws&Found). No new
+  // request type: the same one Report Detail makes. If AI is off or the
+  // reply fails, the pairing simply shows its match score alone.
+  const ownIds = [...new Set(suggestions.map((item) => (byId[item.lostReportId]?.reporterId === user.id ? item.lostReportId : item.foundReportId)))]
+  const replies = await Promise.all(ownIds.map((id) => aiService.getVisualMatches(id).then((reply) => [id, reply]).catch(() => [id, null])))
+  const visual = {}
+  for (const [ownId, reply] of replies) {
+    for (const candidate of reply?.candidates ?? []) visual[`${ownId}:${candidate.report_id}`] = candidate
+  }
+
+  return { user, suggestions, byId, questions, visual }
 }
 
 export function MyMatchesPage() {
@@ -106,7 +117,7 @@ export function MyMatchesPage() {
     )
   }
 
-  const { user, suggestions, byId, questions } = data
+  const { user, suggestions, byId, questions, visual } = data
 
   if (suggestions.length === 0) {
     return (
@@ -214,6 +225,7 @@ export function MyMatchesPage() {
                   lost={byId[suggestion.lostReportId]}
                   found={byId[suggestion.foundReportId]}
                   userId={user.id}
+                  visual={visualFor(suggestion, byId, user.id, visual)}
                   question={questions[suggestion.id]}
                   isBusy={busyId === suggestion.id}
                   onRequestVerification={() =>
@@ -234,11 +246,19 @@ export function MyMatchesPage() {
  * One pairing, as the owner sees it: the shared comparison, with the owner's
  * own stage label and the owner's next step underneath.
  */
-function OwnerMatchCard({ match, lost, found, userId, question, isBusy, onRequestVerification, onDismiss }) {
+function visualFor(match, byId, userId, visual) {
+  const mineIsLost = Number(byId[match.lostReportId]?.reporterId) === Number(userId)
+  const [mine, other] = mineIsLost ? [match.lostReportId, match.foundReportId] : [match.foundReportId, match.lostReportId]
+  return visual[`${mine}:${other}`] ?? null
+}
+
+function OwnerMatchCard({ match, lost, found, userId, visual, question, isBusy, onRequestVerification, onDismiss }) {
   const iAmFinder = Number(found.reporterId) === Number(userId)
+  const mineId = iAmFinder ? found.id : lost.id
 
   return (
-    <MatchPairCard match={match} lost={lost} found={found} badge={<StageBadge status={match.status} />}>
+    // The stage is said once, in the panel underneath; the header names the pair.
+    <MatchPairCard match={match} lost={lost} found={found} mineId={mineId} visual={visual}>
       <StagePanel
         match={match}
         question={question}
@@ -248,20 +268,6 @@ function OwnerMatchCard({ match, lost, found, userId, question, isBusy, onReques
         onDismiss={onDismiss}
       />
     </MatchPairCard>
-  )
-}
-
-function StageBadge({ status }) {
-  const styles = {
-    [MATCH_STATUSES.SUGGESTED]: ['bg-accent-soft text-lost', t('myMatches.badge.suggested')],
-    [MATCH_STATUSES.VERIFICATION_REQUESTED]: ['bg-brand-soft text-brand-hover', t('myMatches.badge.verification')],
-    [MATCH_STATUSES.UNDER_REVIEW]: ['bg-brand-soft text-brand-hover', t('matching.moreInfoRequested')],
-    [MATCH_STATUSES.CONFIRMED]: ['bg-success-soft text-success-ink', t('myMatches.badge.confirmed')],
-  }
-  const [style, label] = styles[status] ?? ['bg-surface-muted text-fg-muted', status]
-
-  return (
-    <span className={cn('rounded-pill px-3 py-1 text-sm font-semibold', style)}>{label}</span>
   )
 }
 
@@ -331,17 +337,22 @@ function StagePanel({ match, question, iAmFinder, isBusy, onRequestVerification,
   // Suggested: the one stage where the owner decides what happens next.
   return (
     <div className="flex flex-col gap-3">
-      {suggestionNote}
-      {/* Said here, where the decision is, rather than only on the Help page.
-          Somebody about to claim a pet is about to be asked to prove it, and
-          the useful moment to mention that proof is private is before they
-          post it somewhere it is not. */}
-      <p className="flex items-start gap-2 rounded-control border border-border bg-sunken/70 p-3 text-sm text-fg-muted">
-        <ShieldAlert size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-        <span>
-          {t('myMatches.proofPrivate')}
-        </span>
-      </p>
+      {/* One guidance band (My Paws&Found): what is asked, that it is only
+          a suggestion, and that proof stays private — three notes before. */}
+      <section aria-labelledby={`guide-${match.id}`} className="rounded-[1.25rem] bg-warm-band p-4 ring-1 ring-accent/25 sm:p-5">
+        <h3 id={`guide-${match.id}`} className="text-lg font-bold text-fg">{t('desk.item.matchState')}</h3>
+        <p className="mt-1 text-fg">{t('myMatches.decideBody')}</p>
+        <ul className="mt-3 flex flex-col gap-1.5 text-sm text-fg-muted">
+          <li className="flex items-start gap-2">
+            <Info size={15} className="mt-0.5 shrink-0 text-accent-hover" aria-hidden="true" />
+            {t('matching.suggestionNote')}
+          </li>
+          <li className="flex items-start gap-2">
+            <ShieldAlert size={15} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+            {t('myMatches.proofPrivate')}
+          </li>
+        </ul>
+      </section>
       <div className="flex flex-wrap gap-2">
         <Button onClick={onRequestVerification} isLoading={isBusy}>
           {iAmFinder ? t('myMatches.samePet') : t('myMatches.myPet')}

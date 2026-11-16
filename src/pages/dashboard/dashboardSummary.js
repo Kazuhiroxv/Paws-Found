@@ -42,7 +42,10 @@ export async function loadDashboardCounts() {
 
   return {
     '/dashboard/reports': summary.openReports.length,
-    '/dashboard/matches': summary.openMatches.length,
+    // The pairings waiting on the reporter: the same number as the Possible
+    // Matches page's "Needs attention" tab (My Paws&Found, 2026-11-16). Ones a
+    // coordinator is checking are not counted as waiting on them.
+    '/dashboard/matches': summary.openMatches.filter((match) => match.status === MATCH_STATUSES.SUGGESTED).length,
     '/dashboard/notifications': summary.unread,
   }
 }

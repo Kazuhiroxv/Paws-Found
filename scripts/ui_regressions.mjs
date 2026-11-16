@@ -791,7 +791,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
     return card ? card.innerText : ''
   })
   check('HISTORY-1', 'Staff Ruled out: stored "dog" reason beside today\'s turtle, labelled Historical comparison',
-    edited === 200 && ruledOut.includes('Historical comparison.') && ruledOut.includes('compatibility when paired')
+    edited === 200 && ruledOut.includes('Historical comparison.') && ruledOut.includes('Match score when paired')
       && ruledOut.includes('Both reports describe a dog.') && /turtle/i.test(ruledOut),
     `PUT ${edited}`)
   const openCard = await staff.evaluate(async () => {
