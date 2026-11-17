@@ -157,7 +157,7 @@ function DeepCount({ count }) {
 }
 
 /** The deep-teal panel's foot: hills, a low sun and a dotted path. Decorative. */
-function SidebarLandscape() {
+export function SidebarLandscape() {
   return (
     <svg aria-hidden="true" viewBox="0 0 256 220" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-52 w-full lg:block">
       <circle cx="120" cy="150" r="46" className="fill-accent/70" />

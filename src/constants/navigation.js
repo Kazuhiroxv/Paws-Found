@@ -8,6 +8,7 @@ import {
   Heart,
   LayoutDashboard,
   ListChecks,
+  PencilLine,
   ChartColumn,
   ScrollText,
   ShieldCheck,
@@ -61,13 +62,16 @@ export const STAFF_NAV = [
   { to: '/staff', get label() { return t('nav.overview') }, icon: Gauge, end: true },
   // Correction 4: new reports wait here for a coordinator before publication.
   { to: '/staff/review', get label() { return t('nav.reportReview') }, icon: ClipboardCheck, get countLabel() { return t('nav.countWaiting') } },
+  // Operations Desk (2026-11-16): changes to published reports, their own
+  // queue rather than the foot of the New reports page.
+  { to: '/staff/revisions', get label() { return t('nav.revisionReview') }, icon: PencilLine, get countLabel() { return t('nav.countWaiting') } },
   // The badge counts Active + Possible Match reports: the open ones.
   { to: '/staff/reports', get label() { return t('nav.reportQueue') }, icon: FileText, get countLabel() { return t('nav.countOpen') } },
   { to: '/staff/matches', get label() { return t('nav.matchQueue') }, icon: Heart },
-  { to: '/staff/verification', get label() { return t('nav.verification') }, icon: ShieldCheck },
+  { to: '/staff/verification', get label() { return t('nav.ownershipVerification') }, icon: ShieldCheck },
   // V2 Phase 2: the Reporting & Analytics Center.
-  { to: '/staff/analytics', get label() { return t('nav.analytics') }, icon: ChartColumn },
   { to: '/staff/notifications', get label() { return t('nav.notifications') }, icon: Bell },
+  { to: '/staff/analytics', get label() { return t('nav.reportsAnalytics') }, icon: ChartColumn },
 ]
 
 /** Sidebar links for an Administrator. */

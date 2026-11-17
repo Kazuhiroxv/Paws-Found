@@ -50,6 +50,11 @@ const ProfilePage = page(dashboardPages, 'ProfilePage')
 const StaffOverviewPage = page(staffPages, 'StaffOverviewPage')
 const StaffReportsPage = page(staffPages, 'StaffReportsPage')
 const StaffReviewPage = page(staffPages, 'StaffReviewPage')
+const StaffRevisionsPage = page(staffPages, 'StaffRevisionsPage')
+const StaffReportReviewPage = page(staffPages, 'StaffReportReviewPage')
+const StaffRevisionReviewPage = page(staffPages, 'StaffRevisionReviewPage')
+const StaffMatchPage = page(staffPages, 'StaffMatchPage')
+const StaffVerificationCasePage = page(staffPages, 'StaffVerificationCasePage')
 const StaffMatchesPage = page(staffPages, 'StaffMatchesPage')
 const StaffVerificationPage = page(staffPages, 'StaffVerificationPage')
 
@@ -254,9 +259,14 @@ export default function App() {
           >
             <Route index element={<StaffOverviewPage />} />
             <Route path="review" element={<StaffReviewPage />} />
+            <Route path="review/:id" element={<StaffReportReviewPage />} />
+            <Route path="revisions" element={<StaffRevisionsPage />} />
+            <Route path="revisions/:id" element={<StaffRevisionReviewPage />} />
             <Route path="reports" element={<StaffReportsPage />} />
             <Route path="matches" element={<StaffMatchesPage />} />
+            <Route path="matches/:id" element={<StaffMatchPage />} />
             <Route path="verification" element={<StaffVerificationPage />} />
+            <Route path="verification/:id" element={<StaffVerificationCasePage />} />
             <Route path="analytics" element={<ReportingCenterPage user={user} />} />
             <Route
               path="notifications"

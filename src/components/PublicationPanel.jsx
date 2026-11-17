@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, EyeOff, Send, ShieldCheck, XCircle } from 'lucide-react'
-import { Button, Card, CardBody, CardHeader, Textarea } from '@/components/ui'
+import { Button, PanelFrame, Textarea } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PublicationBadge } from '@/components/StatusBadge'
 import { CAPABILITIES, PUBLICATION_STATUSES, ROLES } from '@/constants'
@@ -40,8 +40,9 @@ const EVENT_WORDS = {
  *   — a dictionary key, so it is said in the language showing (Correction 7);
  *   the page keeps it, because it reloads the report and remounts this panel.
  * @param {string|null} [props.notice]  What was just done, to say and reveal.
+ * @param {boolean} [props.bare]  No card: the Staff publication workbench gives the surface.
  */
-export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
+export function PublicationPanel({ report, viewer, onChanged, notice = null, bare = false }) {
   const [dialog, setDialog] = useState(null) // 'reject' | 'remove' | 'resubmit' | null
   const [note, setNote] = useState('')
   const [noteError, setNoteError] = useState(null)
@@ -100,9 +101,7 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
   }
 
   return (
-    <Card data-publication-panel={publication}>
-      <CardHeader titleAs="h2" title={t('publication.title')} />
-      <CardBody className="flex flex-col gap-3">
+    <PanelFrame bare={bare} title={t('publication.title')} bodyClassName="flex flex-col gap-3" data-publication-panel={publication}>
         <div className="flex flex-wrap items-center gap-2">
           {publication === PUBLICATION_STATUSES.PUBLISHED ? (
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success-ink">
@@ -204,7 +203,6 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
             </ol>
           </details>
         )}
-      </CardBody>
 
       <ConfirmDialog
         isOpen={dialog !== null}
@@ -254,6 +252,6 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null }) {
           </>
         )}
       </ConfirmDialog>
-    </Card>
+    </PanelFrame>
   )
 }

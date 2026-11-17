@@ -741,14 +741,11 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
       body: JSON.stringify({ status: 'returned', note: 'Came home on his own.' }) })).status
   }, API)
   const staff = await as('patricia.lim@example.com')
-  await staff.goto(BASE + '/staff/matches', { waitUntil: 'networkidle2' })
+  // Operations Desk (2026-11-16): the queue row opens the pairing's workbench,
+  // where its stage and outcome are said in full.
+  await staff.goto(BASE + '/staff/matches/1', { waitUntil: 'networkidle2' })
   await pause(1000)
-  await staff.evaluate(() => [...document.querySelectorAll('[role=tab], button')].find((t) => t.textContent.trim().startsWith('Ruled out'))?.click())
-  await pause(800)
-  const queue = await staff.evaluate(() => {
-    const card = [...document.querySelectorAll('li')].find((li) => li.innerText.includes('Milo'))
-    return card ? card.innerText : ''
-  })
+  const queue = await staff.evaluate(() => document.querySelector('main')?.innerText ?? document.body.innerText)
   check('WITHDRAWN-1', 'Staff Match Queue: the pairing reads Withdrawn, not ruled out by the reporter',
     finished === 200 && queue.includes('Withdrawn · a report was finished') && queue.includes('Nobody ruled it out')
       && !queue.includes('said this is not their pet'),
@@ -782,10 +779,8 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
     ? await send(staff, '/reports/2/revision', 'PATCH',
       { action: 'approve', revision_id: seen?.revision_id, edit_count: seen?.edit_count })
     : submitted
-  await staff.goto(BASE + '/staff/matches', { waitUntil: 'networkidle2' })
+  await staff.goto(BASE + '/staff/matches/1', { waitUntil: 'networkidle2' })
   await pause(1000)
-  await staff.evaluate(() => [...document.querySelectorAll('[role=tab], button')].find((t) => t.textContent.trim().startsWith('Ruled out'))?.click())
-  await pause(800)
   const ruledOut = await staff.evaluate(() => {
     const card = [...document.querySelectorAll('article')].find((a) => a.innerText.includes('Milo'))
     return card ? card.innerText : ''
@@ -794,12 +789,12 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
     edited === 200 && ruledOut.includes('Historical comparison.') && ruledOut.includes('Match score when paired')
       && ruledOut.includes('Both reports describe a dog.') && /turtle/i.test(ruledOut),
     `PUT ${edited}`)
-  const openCard = await staff.evaluate(async () => {
-    ;[...document.querySelectorAll('[role=tab], button')].find((t) => /^(Needs review|Suggested|Open)/.test(t.textContent.trim()))?.click()
-    await new Promise((r) => setTimeout(r, 800))
-    const card = document.querySelector('article')
-    return card ? card.innerText : ''
-  })
+  // An open pairing's workbench: the first suggested pairing the API lists.
+  const openId = await staff.evaluate(async (api) =>
+    ((await (await fetch(api + '/matches', { credentials: 'include' })).json()).data.find((m) => m.status === 'suggested') ?? {}).match_id, API)
+  await staff.goto(BASE + '/staff/matches/' + openId, { waitUntil: 'networkidle2' })
+  await pause(1000)
+  const openCard = await staff.evaluate(() => document.querySelector('article')?.innerText ?? '')
   check('HISTORY-2', 'An open pairing carries no historical label', openCard !== '' && !openCard.includes('Historical comparison'))
   await owner.goto(BASE + '/pet/1', { waitUntil: 'networkidle2' })
   await pause(1200)
@@ -828,10 +823,8 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': me.csrf_token ?? '' },
       body: JSON.stringify({ action: 'reject', note: 'Different ear shape.' }) })).status
   }, API)
-  await staff.goto(BASE + '/staff/matches', { waitUntil: 'networkidle2' })
+  await staff.goto(BASE + '/staff/matches/4', { waitUntil: 'networkidle2' })
   await pause(1000)
-  await staff.evaluate(() => [...document.querySelectorAll('[role=tab], button')].find((t) => t.textContent.trim().startsWith('Ruled out'))?.click())
-  await pause(700)
   await staff.evaluate(() =>
     [...document.getElementById('match-4').querySelectorAll('button')].find((b) => b.textContent.trim() === 'Reopen for review').click())
   await pause(500)
@@ -900,15 +893,18 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': me.csrf_token ?? '' },
       body: JSON.stringify({ action: 'dismiss' }) })).status
   }, API)
-  await staff.goto(BASE + '/staff/matches', { waitUntil: 'networkidle2' })
-  await pause(1000)
-  await staff.evaluate(() => [...document.querySelectorAll('[role=tab], button')].find((t) => t.textContent.trim().startsWith('Ruled out'))?.click())
-  await pause(800)
-  const reopenButtons = await staff.evaluate(() => {
-    const has = (id) => [...(document.getElementById(id)?.querySelectorAll('button') ?? [])]
-      .some((b) => b.textContent.trim() === 'Reopen for review')
-    return { dismissed: has('match-4'), withdrawn: has('match-1'), withdrawnShown: Boolean(document.getElementById('match-1')) }
-  })
+  const reopenOffered = async (id) => {
+    await staff.goto(BASE + '/staff/matches/' + id, { waitUntil: 'networkidle2' })
+    await pause(1000)
+    return staff.evaluate((id) => ({
+      shown: Boolean(document.getElementById('match-' + id)),
+      reopen: [...(document.getElementById('match-' + id)?.querySelectorAll('button') ?? [])]
+        .some((b) => b.textContent.trim() === 'Reopen for review'),
+    }), id)
+  }
+  const dismissedPage = await reopenOffered(4)
+  const withdrawnPage = await reopenOffered(1)
+  const reopenButtons = { dismissed: dismissedPage.reopen, withdrawn: withdrawnPage.reopen, withdrawnShown: withdrawnPage.shown }
   check('REOPEN-3', 'A reporter\'s "Not my pet" offers Reopen for review',
     dismissCode === 200 && reopenButtons.dismissed, `PATCH ${dismissCode}, ${JSON.stringify(reopenButtons)}`)
   check('REOPEN-4', 'A withdrawn pairing does not', reopenButtons.withdrawnShown && !reopenButtons.withdrawn,
@@ -967,6 +963,10 @@ if (/^(localhost|127\.0\.0\.1)$/.test(new URL(BASE).hostname)) {
   const staffExplore = await staffPage.evaluate(() => window.location.pathname)
   await staffPage.goto(BASE + '/staff', { waitUntil: 'networkidle2' })
   await pause(700)
+  // Operations Desk (2026-11-16): on a desktop the way back is in the account
+  // menu of the top bar, so open it first.
+  await staffPage.evaluate(() => document.querySelector('[aria-haspopup="true"]')?.click())
+  await pause(300)
   const staffBack = await staffPage.evaluate(() => document.body.innerText.includes('Back to the public site'))
   check('ADMIN-SITE-4', 'A Pet Coordinator is unaffected: Explore opens, and the rail keeps its way back',
     staffExplore === '/explore' && staffBack, `${staffExplore}, back link ${staffBack}`)

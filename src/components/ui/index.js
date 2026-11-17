@@ -7,7 +7,7 @@
  */
 
 export { Button } from './Button'
-export { Card, CardHeader, CardBody, CardFooter } from './Card'
+export { Card, CardHeader, CardBody, CardFooter, PanelFrame } from './Card'
 export { Checkbox } from './Checkbox'
 export { Container } from './Container'
 export { EmptyState } from './EmptyState'

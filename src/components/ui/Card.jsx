@@ -63,6 +63,28 @@ export function CardHeader({ title, subtitle, action, titleAs: Heading = 'h3', c
 
 // Passes anything else through — `ref` included, which React 19 hands to a
 // function component as an ordinary prop — so a page can focus a card body.
+/**
+ * A titled panel: a Card with its header and body, or — `bare` — the same
+ * heading and content with no card around them, for a page that already gives
+ * the panel its surface (the Staff workbenches' decision column).
+ */
+export function PanelFrame({ bare = false, title, bodyClassName, children, ...rest }) {
+  if (bare) {
+    return (
+      <section {...rest}>
+        <h2 className="text-lg font-bold text-fg">{title}</h2>
+        <div className={cn('mt-3', bodyClassName)}>{children}</div>
+      </section>
+    )
+  }
+  return (
+    <Card {...rest}>
+      <CardHeader titleAs="h2" title={title} />
+      <CardBody className={bodyClassName}>{children}</CardBody>
+    </Card>
+  )
+}
+
 export function CardBody({ className, children, ...rest }) {
   return (
     <div className={cn('px-5 py-5', className)} {...rest}>

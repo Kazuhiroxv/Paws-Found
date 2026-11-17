@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { CalendarDays, ChevronDown, ChevronUp, FileText, Heart, MapPin, PawPrint, Printer, Search } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ChevronDown, ChevronUp, MapPin, PawPrint, Printer, Search } from 'lucide-react'
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
-import { Button, EmptyState, LoadingSkeleton, Select } from '@/components/ui'
-import { PageHeader } from '@/components/PageHeader'
+import { Button, LoadingSkeleton, Select } from '@/components/ui'
 import { ReportTypeBadge } from '@/components/ReportTypeBadge'
-import { StatusBadge } from '@/components/StatusBadge'
 import { PrintReportList } from '@/components/PrintReportList'
 import {
+  MATCH_STATUSES,
+  MATCH_STATUSES_AWAITING_STAFF,
+  MATCH_STATUS_LABELS,
   REPORT_STATUSES,
   REPORT_STATUS_LABELS,
   REPORT_STATUS_ORDER,
@@ -21,55 +22,71 @@ import { cn } from '@/utils/cn'
 import { t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
 import { describeFilters } from '@/utils/filterDescriptions'
+import { StaffEmpty, StaffHeader } from './StaffHeader'
 
 /**
- * Queue tabs.
- *
- * These are the four real report statuses, not the roadmap's "New / Pending
- * Review" — those describe a staff review state the data model does not have,
- * and inventing one to fill a tab would be the wrong way round. If the team
- * wants an explicit review state, it should be added deliberately.
+ * Status tabs: the four real report statuses (and All), not an invented
+ * "New / Pending Review" — reports waiting for publication have their own
+ * queue, New reports.
  */
-// Labels are read when the tabs render, in the language showing.
 const TABS = [
   { id: 'all', get label() { return t('staff.reports.all') } },
   ...REPORT_STATUS_ORDER.map((status) => ({ id: status, get label() { return REPORT_STATUS_LABELS[status] } })),
 ]
+
+/** Where a report's open pairing stands, and whose move it is (Operations Desk). */
+const MATCH_STATES = ['none', 'reporters', 'coordinator']
 
 async function loadQueue() {
   const [reports, matches] = await Promise.all([petService.getReports(), matchService.getMatches()])
   return { reports, matches }
 }
 
+/**
+ * Open cases (Operations Desk, 2026-11-16): the case library. Every published
+ * report, Active first, each with ONE case state — its open pairing's stage
+ * where it has one, otherwise its status — and whose move that is. A row
+ * opens the case.
+ *
+ * Search and filters narrow the list already loaded (the API's 50-per-request
+ * page): name, breed, colour, city or the report number; Lost/Found; kind of
+ * animal; where its pairing stands.
+ */
 export function StaffReportsPage() {
-  const [tab, setTab] = useState(REPORT_STATUSES.ACTIVE)
+  // The desk's search arrives as ?q=: searched across every status, so a
+  // result is never hidden behind the Active tab.
+  const [searchParams] = useSearchParams()
+  const searched = searchParams.get('q') ?? ''
+  const [tab, setTab] = useState(searched ? 'all' : REPORT_STATUSES.ACTIVE)
   // Most recently touched first — where a coordinator picks up from.
   const [sort, setSort] = useState({ key: 'updated', direction: 'desc' })
   const { data, error, isLoading } = useAsync(loadQueue)
-  // Narrowing within the loaded queue. The report list already came back in
-  // full (up to the API's 50-per-request cap), so this filters in the browser
-  // rather than asking the server again.
-  const [filters, setFilters] = useState({ text: '', type: '', species: '' })
+  const [filters, setFilters] = useState({ text: searched, type: '', species: '', match: '' })
+  // A new search from the top bar while this page is open replaces the text.
+  const [lastSearched, setLastSearched] = useState(searched)
+  if (searched !== lastSearched) {
+    setLastSearched(searched)
+    setFilters((current) => ({ ...current, text: searched }))
+    if (searched) setTab('all')
+  }
   const navigate = useNavigate()
-  // Print / Save as PDF (Correction 7): the queue exactly as it is narrowed.
+  // Print / Save as PDF (Correction 7): the list exactly as it is narrowed.
   const [printRows, setPrintRows] = useState(null)
   const endPrint = useCallback(() => setPrintRows(null), [])
 
-  // Clicking the active column flips it; clicking a new one starts ascending.
   const toggleSort = (key) =>
     setSort((current) =>
-      current.key === key
-        ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' }
-        : { key, direction: 'asc' },
+      current.key === key ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { key, direction: 'asc' },
     )
 
+  const openCount = data
+    ? data.reports.filter((report) => [REPORT_STATUSES.ACTIVE, REPORT_STATUSES.POSSIBLE_MATCH].includes(report.status)).length
+    : 0
+
   const header = (
-    <PageHeader
-      icon={FileText}
-      eyebrow={t('staff.eyebrow')}
+    <StaffHeader
       title={t('staff.reports.title')}
-      description={t('staff.reports.description')}
-      breadcrumb={[{ label: t('shell.workspace.staff'), to: '/staff' }, { label: t('staff.reports.title') }]}
+      workload={data && t('staff.reports.workload', { count: openCount, total: data.reports.length })}
     />
   )
 
@@ -94,42 +111,52 @@ export function StaffReportsPage() {
   }
 
   const { reports, matches } = data
+
+  // A report's open pairing: one waiting on a coordinator before one waiting
+  // on the reporters.
+  const openPairOf = (reportId) => {
+    const open = matches.filter(
+      (match) =>
+        (match.lostReportId === reportId || match.foundReportId === reportId) &&
+        [...MATCH_STATUSES_AWAITING_STAFF, MATCH_STATUSES.SUGGESTED].includes(match.status),
+    )
+    return open.find((match) => MATCH_STATUSES_AWAITING_STAFF.includes(match.status)) ?? open[0] ?? null
+  }
+  const matchStateOf = (report) => {
+    const pair = openPairOf(report.id)
+    if (!pair) return 'none'
+    return MATCH_STATUSES_AWAITING_STAFF.includes(pair.status) ? 'coordinator' : 'reporters'
+  }
+
   const needle = filters.text.trim().toLowerCase()
+  // "12" or "#12": that report's number.
+  const reportNumber = /^#?\d+$/.test(needle) ? needle.replace('#', '') : null
   const matchesFilters = (report) =>
     (!filters.type || report.reportType === filters.type) &&
     (!filters.species || report.species === filters.species) &&
+    (!filters.match || matchStateOf(report) === filters.match) &&
     (!needle ||
+      (reportNumber !== null && String(report.id) === reportNumber) ||
       [report.petName, report.breed, speciesLabel(report.species), report.primaryColor, report.secondaryColor, report.location.city, report.location.label]
         .filter(Boolean)
         .some((value) => value.toLowerCase().includes(needle)))
   const filtered = reports.filter(matchesFilters)
-  const isFiltering = Boolean(needle || filters.type || filters.species)
+  const isFiltering = Boolean(needle || filters.type || filters.species || filters.match)
   const speciesOptions = [...new Set(reports.map((report) => report.species))].map((value) => ({
     value,
     label: speciesLabel(value),
   }))
 
   // Counts follow the filters, so a tab never promises rows it will not show.
-  const countFor = (id) =>
-    id === 'all' ? filtered.length : filtered.filter((report) => report.status === id).length
-
+  const countFor = (id) => (id === 'all' ? filtered.length : filtered.filter((report) => report.status === id).length)
   const visible = tab === 'all' ? filtered : filtered.filter((report) => report.status === tab)
 
-  const matchCountFor = (reportId) =>
-    matches.filter((match) => match.lostReportId === reportId || match.foundReportId === reportId)
-      .length
-
-  // What each sortable column compares on. Dates are ISO strings, so they sort
-  // correctly as text; status sorts by workflow order rather than alphabetically.
   const sortValues = {
     report: (report) => (report.petName ?? speciesLabel(report.species)).toLowerCase(),
     location: (report) => report.location.city.toLowerCase(),
-    date: (report) => report.incidentDate,
-    status: (report) => REPORT_STATUS_ORDER.indexOf(report.status),
-    match: (report) => matchCountFor(report.id),
+    state: (report) => REPORT_STATUS_ORDER.indexOf(report.status) * 3 + MATCH_STATES.indexOf(matchStateOf(report)),
     updated: (report) => report.updatedAt,
   }
-
   const readValue = sortValues[sort.key]
   const sorted = [...visible].sort((a, b) => {
     const left = readValue(a)
@@ -137,110 +164,91 @@ export function StaffReportsPage() {
     if (left === right) return 0
     return (left < right ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1)
   })
-
   const headerProps = { sort, onSort: toggleSort }
+  const caseState = (report) => describeCase(report, openPairOf(report.id))
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {header}
 
-      {/* The queue summary and the queue filter are the same control.
-          
-          These were a strip of small text tabs with the count tucked beside
-          the word — legible, but they read as navigation rather than as the
-          state of the queue. The reference design puts a row of counts at the
-          top of a workspace, so the counts became the tabs: the number leads,
-          the word explains it, and choosing one still filters the table.
-          
-          Splitting them into a display row plus a separate tab strip would
-          have printed every number on the page twice. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" role="tablist">
-        {TABS.map((item) => {
-          const isCurrent = tab === item.id
+      {/* Search first and widest; the filters beside it; print at the end. */}
+      <div className="flex flex-col gap-3 rounded-[1.5rem] bg-seafoam p-3 sm:p-4">
+        <div className="grid gap-2.5 lg:grid-cols-[minmax(15rem,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)_auto]">
+          <label className="relative">
+            <span className="sr-only">{t('staff.desk.searchLabel')}</span>
+            <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
+            <input
+              type="search"
+              value={filters.text}
+              onChange={(event) => setFilters((f) => ({ ...f, text: event.target.value }))}
+              placeholder={t('staff.reports.placeholder')}
+              className="h-11 w-full rounded-pill border border-border-strong bg-panel pr-4 pl-10 text-sm text-fg placeholder:text-fg-muted"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:contents">
+            <Select
+              label={t('print.type')}
+              hideLabel
+              value={filters.type}
+              onChange={(event) => setFilters((f) => ({ ...f, type: event.target.value }))}
+              options={[
+                { value: '', label: t('home.lostAndFound') },
+                { value: REPORT_TYPES.LOST, label: t('staff.reports.lostOnly') },
+                { value: REPORT_TYPES.FOUND, label: t('staff.reports.foundOnly') },
+              ]}
+            />
+            <Select
+              label={t('filters.species')}
+              hideLabel
+              value={filters.species}
+              onChange={(event) => setFilters((f) => ({ ...f, species: event.target.value }))}
+              options={[{ value: '', label: t('filters.anySpecies') }, ...speciesOptions]}
+            />
+            <Select
+              label={t('staff.reports.matchFilter')}
+              hideLabel
+              value={filters.match}
+              onChange={(event) => setFilters((f) => ({ ...f, match: event.target.value }))}
+              options={[
+                { value: '', label: t('staff.reports.anyPairing') },
+                ...MATCH_STATES.map((value) => ({ value, label: t(`staff.reports.pairing.${value}`) })),
+              ]}
+            />
+          </div>
+          <Button
+            variant="secondary"
+            onClick={() => setPrintRows(sorted)}
+            disabled={sorted.length === 0}
+            data-print-trigger=""
+            className="h-11 justify-self-start rounded-pill"
+          >
+            <Printer size={16} aria-hidden="true" />
+            {t('print.button')}
+          </Button>
+        </div>
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isCurrent}
-              onClick={() => setTab(item.id)}
-              className={cn(
-                'flex flex-col items-start gap-0.5 rounded-card border px-4 py-3 text-left transition-colors',
-                isCurrent
-                  ? 'border-brand/40 bg-brand-soft'
-                  : 'border-border bg-panel hover:border-border-strong',
-              )}
-            >
-              <span
+        {/* Status: one line that scrolls sideways on a phone. */}
+        <div className="-mx-3 flex gap-1 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist" aria-label={t('filters.status')}>
+          {TABS.map((item) => {
+            const isCurrent = tab === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isCurrent}
+                onClick={() => setTab(item.id)}
                 className={cn(
-                  'text-2xl leading-none font-semibold tabular-nums',
-                  isCurrent ? 'text-brand-hover' : 'text-fg',
-                )}
-              >
-                {countFor(item.id)}
-              </span>
-              <span
-                className={cn(
-                  'text-sm',
-                  isCurrent ? 'font-semibold text-brand-hover' : 'text-fg-muted',
+                  'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-pill px-3.5 text-sm whitespace-nowrap transition-colors',
+                  isCurrent ? 'bg-brand-deep font-bold text-fg-inverted' : 'text-fg hover:bg-panel/70',
                 )}
               >
                 {item.label}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Utility row: search and two filters over the loaded queue. */}
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12.5rem]">
-        <label className="relative">
-          <span className="sr-only">{t('explore.searchLabel')}</span>
-          <Search
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={filters.text}
-            onChange={(event) => setFilters((f) => ({ ...f, text: event.target.value }))}
-            placeholder={t('staff.reports.placeholder')}
-            className="h-10 w-full rounded-control border border-border-strong bg-panel pr-3 pl-9 text-sm text-fg placeholder:text-fg-muted"
-          />
-        </label>
-        <Select
-          label={t('print.type')}
-          hideLabel
-          value={filters.type}
-          onChange={(event) => setFilters((f) => ({ ...f, type: event.target.value }))}
-          options={[
-            { value: '', label: t('home.lostAndFound') },
-            { value: REPORT_TYPES.LOST, label: t('staff.reports.lostOnly') },
-            { value: REPORT_TYPES.FOUND, label: t('staff.reports.foundOnly') },
-          ]}
-        />
-        <Select
-          label={t('filters.species')}
-          hideLabel
-          value={filters.species}
-          onChange={(event) => setFilters((f) => ({ ...f, species: event.target.value }))}
-          options={[{ value: '', label: t('filters.anySpecies') }, ...speciesOptions]}
-        />
-      </div>
-
-      <div className="flex justify-end">
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => setPrintRows(sorted)}
-          disabled={sorted.length === 0}
-          data-print-trigger=""
-        >
-          <Printer size={16} aria-hidden="true" />
-          {t('print.button')}
-        </Button>
+                <span className={cn('text-xs font-bold tabular-nums', isCurrent ? 'text-seafoam' : 'text-fg-muted')}>{countFor(item.id)}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {printRows && (
@@ -256,103 +264,81 @@ export function StaffReportsPage() {
       )}
 
       {visible.length === 0 ? (
-        <EmptyState
-          icon={PawPrint}
-          title={isFiltering ? t('staff.reports.noMatch') : t('staff.reports.empty')}
-          description={isFiltering ? t('staff.reports.noMatchBody') : t('staff.reports.emptyBody')}
-          action={
-            isFiltering && (
-              <Button variant="secondary" onClick={() => setFilters({ text: '', type: '', species: '' })}>
-                {t('staff.reports.clear')}
-              </Button>
-            )
-          }
-        />
+        <div className="flex flex-col items-start gap-3">
+          <StaffEmpty
+            icon={PawPrint}
+            title={isFiltering ? t('staff.reports.noMatch') : t('staff.reports.empty')}
+            body={isFiltering ? t('staff.reports.noMatchBody') : t('staff.reports.emptyBody')}
+          />
+          {isFiltering && (
+            <Button variant="secondary" className="rounded-pill" onClick={() => setFilters({ text: '', type: '', species: '', match: '' })}>
+              {t('staff.reports.clear')}
+            </Button>
+          )}
+        </div>
       ) : (
         <>
-          {/* Phones and tablets: one case card per report, most important
-              fields first. No squeezed table and no sideways scrolling. The
-              well behind them groups the queue without another border. */}
-          <ul className="flex flex-col gap-3 rounded-card bg-sunken/60 p-3 lg:hidden">
+          {/* Below a laptop: one compact photographic row per case. */}
+          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:hidden">
             {sorted.map((report) => (
-              <QueueCard key={report.id} report={report} matchCount={matchCountFor(report.id)} />
+              <CaseRow key={report.id} report={report} state={caseState(report)} />
             ))}
           </ul>
 
-          {/* Laptops and wider: a management table a coordinator can scan and
-              sort. The row opens the report; the name is its keyboard link. */}
-          <div className="hidden rounded-card bg-sunken/60 p-3 lg:block">
-            <div className="rounded-card border border-border bg-panel">
+          {/* Laptops and wider: a table to scan and sort. The row opens the
+              case; the name is its keyboard link. */}
+          <div className="hidden overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:block">
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 z-10 border-b border-border bg-surface-muted text-fg shadow-[0_1px_0_var(--color-border)] [&>tr>th:first-child]:rounded-tl-card [&>tr>th:last-child]:rounded-tr-card">
+              <caption className="sr-only">{t('staff.reports.title')}</caption>
+              <thead className="border-b border-border bg-surface text-fg-muted">
                 <tr>
-                  <th scope="col" className="w-16 py-2.5 pl-4">
+                  <th scope="col" className="w-20 py-3 pl-5">
                     <span className="sr-only">{t('ui.photo')}</span>
                   </th>
                   <SortableHeader label={t('staff.reports.colReport')} sortKey="report" {...headerProps} />
                   <SortableHeader label={t('home.location')} sortKey="location" {...headerProps} />
-                  <SortableHeader label={t('staff.reports.colIncident')} sortKey="date" {...headerProps} />
-                  <SortableHeader label={t('filters.status')} sortKey="status" {...headerProps} />
-                  <SortableHeader label={t('staff.reports.colMatches')} sortKey="match" {...headerProps} />
-                  <SortableHeader label={t('staff.reports.colUpdated')} sortKey="updated" className="pr-4" {...headerProps} />
+                  <SortableHeader label={t('staff.reports.colState')} sortKey="state" {...headerProps} />
+                  <SortableHeader label={t('staff.reports.colUpdated')} sortKey="updated" className="pr-5" {...headerProps} />
                 </tr>
               </thead>
-
-              <tbody className="divide-y divide-border [&>tr:last-child>td:first-child]:rounded-bl-card [&>tr:last-child>td:last-child]:rounded-br-card">
+              <tbody className="divide-y divide-border">
                 {sorted.map((report) => {
-                  const matchCount = matchCountFor(report.id)
-
+                  const state = caseState(report)
                   return (
                     <tr
                       key={report.id}
                       onClick={(event) => {
-                        // A click on the name or the match link does its own thing.
                         if (event.target.closest('a')) return
                         navigate(`/pet/${report.id}`)
                       }}
                       className="cursor-pointer align-middle transition-colors hover:bg-surface has-[a:focus-visible]:bg-surface"
                     >
-                      <td className="py-3 pl-4">
-                        <Thumb report={report} className="size-11" />
+                      <td className="py-2.5 pl-5">
+                        <Thumb report={report} className="h-12 w-16" />
                       </td>
-
-                      <td className="px-2 py-3">
-                        <div className="flex min-w-0 flex-col gap-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <ReportTypeBadge reportType={report.reportType} size="sm" />
-                            <Link to={`/pet/${report.id}`} className="font-semibold text-fg hover:underline">
-                              {reportName(report)}
-                            </Link>
-                          </div>
-                          <span className="text-fg-muted">
-                            {[speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')}
-                          </span>
+                      <td className="px-3 py-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <ReportTypeBadge reportType={report.reportType} size="sm" />
+                          <Link to={`/pet/${report.id}`} className="font-bold text-fg hover:underline">
+                            {reportName(report)}
+                          </Link>
+                          <span className="text-fg-muted tabular-nums">#{report.id}</span>
                         </div>
+                        <p className="mt-0.5 text-fg-muted">
+                          {[speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')} ·{' '}
+                          {t(report.reportType === REPORT_TYPES.FOUND ? 'matching.foundOn' : 'matching.lastSeenOn', { date: formatDate(report.incidentDate) })}
+                        </p>
                       </td>
-
-                      <td className="px-2 py-3 text-fg-muted">{report.location.city}</td>
-
-                      <td className="px-2 py-3 whitespace-nowrap text-fg-muted">
-                        {formatDate(report.incidentDate)}
+                      <td className="px-3 py-2.5 text-fg">{report.location.city}</td>
+                      <td className="px-3 py-2.5">
+                        <CaseState state={state} />
                       </td>
-
-                      <td className="px-2 py-3">
-                        <StatusBadge status={report.status} variant="pill" />
-                      </td>
-
-                      <td className="px-2 py-3">
-                        <MatchLink count={matchCount} />
-                      </td>
-
-                      <td className="py-3 pr-4 pl-2 whitespace-nowrap text-fg-muted">
-                        {formatRelativeTime(report.updatedAt)}
-                      </td>
+                      <td className="py-2.5 pr-5 pl-3 whitespace-nowrap text-fg-muted">{formatRelativeTime(report.updatedAt)}</td>
                     </tr>
                   )
                 })}
               </tbody>
             </table>
-            </div>
           </div>
         </>
       )}
@@ -360,73 +346,73 @@ export function StaffReportsPage() {
   )
 }
 
-/** A report as a compact case card, for narrower screens. */
-function QueueCard({ report, matchCount }) {
+const STATE_DOTS = {
+  coordinator: 'bg-accent',
+  reporters: 'bg-brand',
+  [REPORT_STATUSES.ACTIVE]: 'bg-brand',
+  [REPORT_STATUSES.POSSIBLE_MATCH]: 'bg-accent',
+  [REPORT_STATUSES.RETURNED]: 'bg-success',
+  [REPORT_STATUSES.CLOSED]: 'bg-border-strong',
+}
+
+/** One primary state per case: the open pairing's stage if any, else the status. */
+function describeCase(report, pair) {
+  if (pair) {
+    const stage =
+      pair.status === MATCH_STATUSES.UNDER_REVIEW ? t('matching.moreInfoRequested') : MATCH_STATUS_LABELS[pair.status]
+    const waitingOnStaff = MATCH_STATUSES_AWAITING_STAFF.includes(pair.status)
+    return {
+      dot: waitingOnStaff ? 'coordinator' : 'reporters',
+      label: stage,
+      detail: t(waitingOnStaff ? 'staff.reports.pairing.coordinator' : 'staff.reports.pairing.reporters'),
+    }
+  }
+  // No pairing: the status says it all; a second line on every row was noise.
+  return { dot: report.status, label: REPORT_STATUS_LABELS[report.status], detail: null }
+}
+
+function CaseState({ state }) {
   return (
-    <li className="relative flex gap-3 rounded-card border border-border bg-panel p-3 shadow-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
+    <span className="flex items-start gap-2">
+      <span aria-hidden="true" className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', STATE_DOTS[state.dot])} />
+      <span>
+        <span className="block font-semibold text-fg">{state.label}</span>
+        {state.detail && <span className="block text-fg-muted">{state.detail}</span>}
+      </span>
+    </span>
+  )
+}
+
+/** A case as one compact photographic row, for narrower screens. */
+function CaseRow({ report, state }) {
+  return (
+    <li className="relative flex gap-3 p-3 has-[a:focus-visible]:bg-surface">
       <Thumb report={report} className="size-18 shrink-0" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <ReportTypeBadge reportType={report.reportType} size="sm" />
-          <StatusBadge status={report.status} variant="pill" />
+          <Link to={`/pet/${report.id}`} className="text-base font-bold text-fg after:absolute after:inset-0 focus-visible:outline-none">
+            {reportName(report)}
+          </Link>
         </div>
-        <Link
-          to={`/pet/${report.id}`}
-          className="font-semibold text-fg after:absolute after:inset-0 after:rounded-card focus-visible:outline-none"
-        >
-          {reportName(report)}
-        </Link>
-        <p className="text-sm text-fg-muted">
-          {[speciesLabel(report.species), report.breed].filter(Boolean).join(' · ')}
+        <p className="flex items-center gap-1 text-fg-muted">
+          <MapPin size={13} className="shrink-0" aria-hidden="true" />
+          {report.location.city} · {formatRelativeTime(report.updatedAt)}
         </p>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-fg-muted">
-          <span className="inline-flex items-center gap-1">
-            <MapPin size={13} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-            {report.location.city}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <CalendarDays size={13} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-            {formatDate(report.incidentDate)}
-          </span>
-        </p>
-        <div className="relative mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-fg-muted">
-          <MatchLink count={matchCount} />
-          <span>{t('staff.reports.updated', { time: formatRelativeTime(report.updatedAt) })}</span>
-        </div>
+        <CaseState state={state} />
       </div>
     </li>
   )
 }
 
-function MatchLink({ count }) {
-  if (count === 0) {
-    return (
-      <span className="text-fg-muted">
-        —<span className="sr-only">{t('staff.reports.noMatches')}</span>
-      </span>
-    )
-  }
-
-  return (
-    <Link
-      to="/staff/matches"
-      className="relative inline-flex items-center gap-1 font-semibold whitespace-nowrap text-lost hover:underline"
-    >
-      <Heart size={14} aria-hidden="true" />
-      {t('staff.reports.matchCount', { count })}
-    </Link>
-  )
-}
-
 function Thumb({ report, className }) {
   const photo = report.photos.find((item) => item.isPrimary) ?? report.photos[0]
-
   return (
     <img
       src={photo?.url ?? photoPlaceholder}
       alt=""
       loading="lazy"
-      className={`rounded-control bg-surface-muted object-cover ${className}`}
+      className={cn('rounded-[0.75rem] bg-surface-muted object-cover object-[50%_35%]', className)}
     />
   )
 }
@@ -436,11 +422,8 @@ function reportName(report) {
 }
 
 /**
- * One sortable column header.
- *
- * `aria-sort` is what tells a screen reader which column the table is ordered
- * by and in which direction — without it the arrow is meaningless to anyone
- * not looking at it.
+ * One sortable column header. `aria-sort` tells a screen reader which column
+ * the table is ordered by, and in which direction.
  */
 function SortableHeader({ label, sortKey, sort, onSort, className }) {
   const isActive = sort.key === sortKey
@@ -450,16 +433,9 @@ function SortableHeader({ label, sortKey, sort, onSort, className }) {
     <th
       scope="col"
       aria-sort={isActive ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
-      className={cn('px-2 py-2.5 font-semibold', className)}
+      className={cn('px-3 py-3 font-semibold', className)}
     >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className={cn(
-          'inline-flex items-center gap-1 hover:underline',
-          isActive && 'font-semibold',
-        )}
-      >
+      <button type="button" onClick={() => onSort(sortKey)} className={cn('inline-flex items-center gap-1 hover:text-fg', isActive && 'text-fg')}>
         {label}
         {isActive && <Arrow size={14} aria-hidden="true" />}
       </button>

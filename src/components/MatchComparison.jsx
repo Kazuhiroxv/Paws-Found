@@ -38,7 +38,7 @@ import { t } from '@/i18n'
  *   A visual similarity for this pair, when one was computed: shown beside the
  *   match score, never merged with it.
  */
-export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 'h2', children, mineId = null, visual = null }) {
+export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 'h2', children, mineId = null, visual = null, hideStage = false, hideHeader = false }) {
   const owner = mineId != null
   const sideLabel = (report) => (owner ? (report.id === mineId ? t('matching.yourReport') : t('matching.theirReport')) : null)
   const aligned = match.signals.filter((signal) => signal.matched).length
@@ -47,12 +47,15 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
 
   return (
     <article className={cn('overflow-hidden bg-panel', owner ? 'rounded-[1.75rem] shadow-card ring-1 ring-black/5' : 'rounded-card border border-border shadow-card')}>
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-5 py-4">
-        <Heading className="text-lg font-semibold text-fg">
-          <PairingName lost={lost} found={found} />
-        </Heading>
-        {badge}
-      </header>
+      {/* A workbench names the pairing in its own h1 (hideHeader). */}
+      {!hideHeader && (
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-5 py-4">
+          <Heading className="text-lg font-semibold text-fg">
+            <PairingName lost={lost} found={found} />
+          </Heading>
+          {badge}
+        </header>
+      )}
 
       <div className="flex flex-col gap-6 p-5">
         {/* Three columns from `md`; on a phone it stacks as lost, score, found,
@@ -88,7 +91,7 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
             <span
               className={cn(
                 'mt-1 rounded-pill px-2.5 py-0.5 text-xs font-semibold',
-                owner && 'hidden',
+                (owner || hideStage) && 'hidden',
                 isConfirmed
                   ? 'bg-success-soft text-success-ink'
                   : isHistory

@@ -120,6 +120,10 @@ const PAGES = [
   ['patricia.lim@example.com', '/staff/reports', 'Report queue'],
   ['patricia.lim@example.com', '/staff/matches', 'Match queue'],
   ['patricia.lim@example.com', '/staff/verification', 'Verification'],
+  // Operations Desk workbenches (2026-11-16).
+  ['patricia.lim@example.com', '/staff/revisions', 'Revision review'],
+  ['patricia.lim@example.com', '/staff/matches/1', 'Match workbench'],
+  ['patricia.lim@example.com', '/staff/verification/1', 'Ownership verification workbench'],
   ['grace.bautista@example.com', '/admin', 'Admin overview'],
   ['grace.bautista@example.com', '/admin/users', 'Accounts'],
   ['grace.bautista@example.com', '/admin/reports', 'Records'],

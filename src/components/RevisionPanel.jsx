@@ -1,37 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, History, PencilLine, Undo2, XCircle } from 'lucide-react'
-import { Button, Card, CardBody, CardHeader, Textarea } from '@/components/ui'
+import { Button, PanelFrame, Textarea } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { PET_SIZE_LABELS, ROLES, colourLabel, speciesLabel } from '@/constants'
+import { ROLES } from '@/constants'
+import { shownRevisionValue as shown } from '@/utils/revisionValues'
 import { petService } from '@/services'
 import { formatDateTime } from '@/utils/date'
 import { useRevealWhen } from '@/utils/reveal'
 import { t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
-
-/** A stored value as a person reads it in the comparison, in the language showing. */
-function shown(change, value) {
-  if (value === null || value === undefined || value === '') return t('revision.empty')
-  if (typeof value === 'boolean') return value ? t('revision.yes') : t('revision.no')
-  switch (change.field) {
-    case 'lat':
-    case 'lng':
-      return Number(value).toFixed(5)
-    case 'species':
-      return speciesLabel(value)
-    case 'size':
-      return PET_SIZE_LABELS[value] ?? String(value)
-    case 'primary_color':
-    case 'secondary_color':
-      return colourLabel(value)
-    case 'sex':
-    case 'has_collar':
-      return t(`revision.values.${value}`)
-    default:
-      return String(value)
-  }
-}
 
 /**
  * Changes to a published report that wait for a Pet Coordinator (V2 Phase 1).
@@ -50,8 +28,10 @@ function shown(change, value) {
  * @param {Object|null} props.viewer
  * @param {(message: string) => void} props.onChanged  a dictionary key for what was done
  * @param {string|null} [props.notice]
+ * @param {boolean} [props.bare]  No card (the Staff revision workbench).
+ * @param {boolean} [props.hideComparison]  The workbench shows the changes beside it.
  */
-export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
+export function RevisionPanel({ report, viewer, onChanged, notice = null, bare = false, hideComparison = false }) {
   const [dialog, setDialog] = useState(null) // 'reject' | 'withdraw' | null
   const [note, setNote] = useState('')
   const [noteError, setNoteError] = useState(false)
@@ -93,9 +73,7 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
   }
 
   return (
-    <Card data-revision-panel={pending ? 'pending' : 'none'}>
-      <CardHeader titleAs="h2" title={t('revision.title')} />
-      <CardBody className="flex flex-col gap-3">
+    <PanelFrame bare={bare} title={t('revision.title')} bodyClassName="flex flex-col gap-3" data-revision-panel={pending ? 'pending' : 'none'}>
         {pending ? (
           <>
             <p className="text-sm text-fg">
@@ -105,7 +83,7 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
               {t('revision.submitted', { number: pending.revisionNumber, when: formatDateTime(pending.updatedAt) })}
             </p>
 
-            {pending.changes.length > 0 && (
+            {!hideComparison && pending.changes.length > 0 && (
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">{t('revision.compareCaption')}</caption>
                 <thead>
@@ -127,7 +105,7 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
               </table>
             )}
 
-            {pending.newPhotos.length > 0 && (
+            {!hideComparison && pending.newPhotos.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="text-sm font-semibold text-fg">
                   {t('revision.newPhotos', { count: pending.newPhotos.length })}
@@ -215,7 +193,6 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
             </ol>
           </details>
         )}
-      </CardBody>
 
       <ConfirmDialog
         isOpen={dialog !== null}
@@ -249,6 +226,6 @@ export function RevisionPanel({ report, viewer, onChanged, notice = null }) {
           <p>{t('revision.withdrawBody')}</p>
         )}
       </ConfirmDialog>
-    </Card>
+    </PanelFrame>
   )
 }

@@ -267,7 +267,8 @@ let approvedId
   const queued = (await text(page)).includes(NAME)
   const badge = await page.evaluate(() => [...document.querySelectorAll('nav a')].find((a) => a.textContent.includes('New reports'))?.textContent ?? '')
   check('REVIEW-UI-4', 'The coordinator\'s Report review queue holds it, and the sidebar counts it', queued && /Waiting\s*\d/.test(badge), badge.trim())
-  await page.evaluate((name) => [...document.querySelectorAll('article')].find((a) => a.textContent.includes(name))
+  // Operations Desk (2026-11-16): a queue row opens the publication workbench.
+  await page.evaluate((name) => [...document.querySelectorAll('[data-review-queue] li')].find((a) => a.textContent.includes(name))
     ?.querySelector('a')?.click(), NAME)
   await pause(2000)
   const inspect = await text(page)
