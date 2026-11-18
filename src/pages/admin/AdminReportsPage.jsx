@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CircleCheck, HandHeart, ListChecks, Printer, Search, TriangleAlert } from 'lucide-react'
+import { ListChecks, Printer, Search } from 'lucide-react'
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
 import { Button, EmptyState, LoadingSkeleton, Select, SidePanel } from '@/components/ui'
-import { PageHeader } from '@/components/PageHeader'
+import { AdminHeader } from './AdminHeader'
 import { Pagination } from '@/components/Pagination'
-import { StatTile } from '@/components/StatTile'
 import { ReportTypeBadge } from '@/components/ReportTypeBadge'
 import { PublicationBadge, StatusBadge } from '@/components/StatusBadge'
 import { PrintReportList } from '@/components/PrintReportList'
@@ -84,13 +83,7 @@ export function AdminReportsPage() {
   const setStatus = narrow((value) => setParams(value ? { status: value } : {}, { replace: true }))
 
   const header = (
-    <PageHeader
-      icon={ListChecks}
-      eyebrow={t('shell.access.eyebrow')}
-      title={t('nav.reports')}
-      description={t('admin.reports.description')}
-      breadcrumb={[{ label: t('shell.workspace.admin'), to: '/admin' }, { label: t('nav.reports') }]}
-    />
+    <AdminHeader title={t('nav.reports')} lead={data ? t('admin.reports.lead', { count: data.reports.length, lost: data.reports.filter((r) => r.publicationStatus === 'published' && r.reportType === REPORT_TYPES.LOST).length, found: data.reports.filter((r) => r.publicationStatus === 'published' && r.reportType === REPORT_TYPES.FOUND).length, home: data.reports.filter((r) => r.publicationStatus === 'published' && r.status === 'returned').length }) : t('admin.reports.description')} />
   )
 
   if (isLoading) {
@@ -152,39 +145,8 @@ export function AdminReportsPage() {
     <div className="flex flex-col gap-6">
       {header}
 
-      {/* The shape of the whole record set, before any filter narrows it.
-          Counted from `reports` rather than from the filtered view on purpose:
-          these answer "what is in the system", and a total that moved every
-          time somebody typed in the search box would answer nothing. */}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <li className="contents">
-          <StatTile icon={ListChecks} label={t('admin.reports.records')} value={reports.length} />
-        </li>
-        <li className="contents">
-          <StatTile
-            icon={TriangleAlert}
-            label={t('admin.reports.lost')}
-            value={reports.filter((r) => r.publicationStatus === 'published' && r.reportType === REPORT_TYPES.LOST).length}
-          />
-        </li>
-        <li className="contents">
-          <StatTile
-            icon={HandHeart}
-            label={t('admin.reports.found')}
-            value={reports.filter((r) => r.publicationStatus === 'published' && r.reportType === REPORT_TYPES.FOUND).length}
-          />
-        </li>
-        <li className="contents">
-          <StatTile
-            icon={CircleCheck}
-            label={t('myReports.backHome')}
-            value={reports.filter((r) => r.publicationStatus === 'published' && r.status === 'returned').length}
-          />
-        </li>
-      </ul>
-
-      <div className="flex flex-col gap-3">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12.5rem_12rem_12.5rem]">
+      <div className="flex flex-col gap-3 rounded-[1.5rem] bg-seafoam p-3 sm:p-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12.5rem_12rem_12.5rem]">
           <label className="relative">
             <span className="sr-only">{t('admin.reports.search')}</span>
             <Search
@@ -282,7 +244,7 @@ export function AdminReportsPage() {
       ) : (
         <>
           {/* Phones and tablets: one compact management card per record. */}
-          <ul className="flex flex-col gap-3 rounded-card bg-sunken/60 p-3 lg:hidden">
+          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:hidden">
             {shown.map((report) => (
               <RecordCard
                 key={report.id}
@@ -292,8 +254,8 @@ export function AdminReportsPage() {
             ))}
           </ul>
 
-          <div className="hidden rounded-card bg-sunken/60 p-3 lg:block">
-            <div className="rounded-card border border-border bg-panel">
+          <div className="hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:block">
+            <div>
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 z-10 border-b border-border bg-surface-muted text-fg shadow-[0_1px_0_var(--color-border)] [&>tr>th:first-child]:rounded-tl-card [&>tr>th:last-child]:rounded-tr-card">
                 <tr>
@@ -501,7 +463,7 @@ function PanelRow({ term, value }) {
 /** One record as a card, for narrower screens. */
 function RecordCard({ report, reporter }) {
   return (
-    <li className="relative flex gap-3 rounded-card border border-border bg-panel p-3 shadow-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand">
+    <li className="relative flex gap-3 p-3 has-[a:focus-visible]:bg-surface">
       <Thumb report={report} className="size-16 shrink-0" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -76,18 +76,20 @@ export const STAFF_NAV = [
 
 /** Sidebar links for an Administrator. */
 export const ADMIN_NAV = [
-  { to: '/admin', get label() { return t('nav.overview') }, icon: Gauge, end: true },
+  // Admin Control Center (2026-11-18): grouped — oversight, records and
+  // evidence, accounts and data, insight. The order inside each is unchanged.
+  { to: '/admin', get label() { return t('nav.overview') }, icon: Gauge, end: true, group: 'oversight' },
   // Correction 6: each link names the capability it needs, and the workspace
   // shows only the ones this administrator's level includes.
-  { to: '/admin/users', get label() { return t('nav.users') }, icon: Users, capability: CAPABILITIES.MANAGE_ACCOUNTS },
-  { to: '/admin/reports', get label() { return t('nav.reports') }, icon: ListChecks, capability: CAPABILITIES.MODERATE_REPORTS },
-  { to: '/admin/categories', get label() { return t('nav.categories') }, icon: FolderTree, capability: CAPABILITIES.MANAGE_REFERENCE_DATA },
-  { to: '/admin/moderation', get label() { return t('nav.moderation') }, icon: Flag, capability: CAPABILITIES.MODERATE_REPORTS },
+  { to: '/admin/reports', get label() { return t('nav.reports') }, icon: ListChecks, capability: CAPABILITIES.MODERATE_REPORTS, group: 'evidence' },
+  { to: '/admin/moderation', get label() { return t('nav.moderation') }, icon: Flag, capability: CAPABILITIES.MODERATE_REPORTS, group: 'evidence' },
   // Correction 5: sessions, IP addresses, activity and security events —
   // Super Administrators only (Correction 6).
-  { to: '/admin/logs', get label() { return t('nav.logs') }, icon: ScrollText, capability: CAPABILITIES.VIEW_SECURITY_LOGS },
+  { to: '/admin/logs', get label() { return t('nav.auditLogs') }, icon: ScrollText, capability: CAPABILITIES.VIEW_SECURITY_LOGS, group: 'evidence' },
+  { to: '/admin/users', get label() { return t('nav.usersRoles') }, icon: Users, capability: CAPABILITIES.MANAGE_ACCOUNTS, group: 'accounts' },
+  { to: '/admin/categories', get label() { return t('nav.referenceData') }, icon: FolderTree, capability: CAPABILITIES.MANAGE_REFERENCE_DATA, group: 'accounts' },
   // V2 Phase 2: every level; its Security section needs view_security_logs.
-  { to: '/admin/analytics', get label() { return t('nav.analytics') }, icon: ChartColumn },
+  { to: '/admin/analytics', get label() { return t('nav.analytics') }, icon: ChartColumn, group: 'insight' },
 ]
 
 /**

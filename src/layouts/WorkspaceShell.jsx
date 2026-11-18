@@ -1,7 +1,6 @@
 import { useId, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Bell, LogOut, Menu, Search, UsersRound, X } from 'lucide-react'
-import logoLockup from '@/assets/pawsfound-logo-horizontal.webp'
+import { ArrowLeft, Bell, LogOut, Menu, Search, ShieldHalf, UsersRound, X } from 'lucide-react'
 import logoMark from '@/assets/pawsfound-logo-mark-v2.webp'
 import { NavDropdown, NavDropdownItem } from '@/components/NavDropdown'
 import { SidebarLandscape } from '@/components/Sidebar'
@@ -15,6 +14,16 @@ const deskLinkClasses = ({ isActive }) =>
   cn(
     'flex min-h-11 items-center gap-2.5 rounded-pill px-3 py-2 text-[0.92rem] transition-colors focus-visible:outline-seafoam',
     isActive ? 'bg-seafoam font-bold text-brand-deep' : 'text-fg-inverted/90 hover:bg-fg-inverted/10 hover:text-fg-inverted',
+  )
+
+/**
+ * The Admin Control Center's rail (2026-11-18): the same deep teal, quieter.
+ * The current section is an ivory bar rather than Staff's seafoam pill.
+ */
+const adminLinkClasses = ({ isActive }) =>
+  cn(
+    'flex min-h-10 items-center gap-2.5 rounded-[0.9rem] px-3 py-1.5 text-[0.92rem] transition-colors focus-visible:outline-seafoam',
+    isActive ? 'bg-warm-band font-bold text-brand-deep' : 'text-fg-inverted/85 hover:bg-fg-inverted/10 hover:text-fg-inverted',
   )
 
 const linkClasses = ({ isActive }) =>
@@ -64,21 +73,32 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
   // The Pet Coordinator's Operations Desk (2026-11-16): a deep-teal rail and a
   // top bar with search, notifications and the account. Administration keeps
   // the plain rail: same shell, a different coat.
+  // Administration (2026-11-18) wears the same dark rail as a sibling: grouped
+  // sections, its level named, no case search and no bell (an administrator
+  // has neither notifications nor cases to search).
   const desk = !isAdmin
   const unread = counts?.['/staff/notifications'] ?? 0
+  const railLinks = isAdmin ? adminLinkClasses : deskLinkClasses
 
   // Choosing a section closes the drawer, on the click rather than in an
   // effect watching the path: the click is the moment the decision is made,
   // and an effect would also fire on navigations that did not come from here.
   const nav = (onNavigate, deskRail = false) => (
     <ul className={cn('flex flex-col', deskRail ? 'gap-1' : 'gap-0.5')}>
-      {items.map((item) => {
+      {items.map((item, index) => {
         const Icon = item.icon
         const count = counts?.[item.to]
+        // Administration's sections come in groups; a heading where one starts.
+        const startsGroup = item.group && item.group !== items[index - 1]?.group
 
         return (
           <li key={item.to}>
-            <NavLink to={item.to} end={item.end} className={deskRail ? deskLinkClasses : linkClasses} onClick={onNavigate}>
+            {startsGroup && (
+              <p className={cn('px-3 pb-1 text-xs font-semibold', index > 0 && 'pt-4', deskRail ? 'text-seafoam/80' : 'text-fg-muted')}>
+                {t(`nav.groups.${item.group}`)}
+              </p>
+            )}
+            <NavLink to={item.to} end={item.end} className={deskRail ? railLinks : linkClasses} onClick={onNavigate}>
               <Icon size={deskRail ? 19 : 16} className="shrink-0" aria-hidden="true" />
               <span className={deskRail ? 'min-w-0 truncate' : 'whitespace-nowrap'}>{item.label}</span>
               {count > 0 && deskRail && (
@@ -155,9 +175,9 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
           the page itself, so tapping the button far down a long list opened it
           at the top of the page, out of sight. */}
       <div className="sticky top-0 z-30 lg:hidden print:hidden">
-      <header className={cn('flex items-center justify-between gap-3 px-4 py-2.5', desk ? 'bg-brand-deep' : 'border-b border-border bg-panel')}>
+      <header className="flex items-center justify-between gap-3 bg-brand-deep px-4 py-2.5">
         <Link to={homePath} className="flex items-center">
-          {desk ? <DeskWordmark className="text-lg" /> : <img src={logoLockup} alt="Paws&Found" className="h-8 w-auto" />}
+          <DeskWordmark className="text-lg" />
         </Link>
 
         <button
@@ -166,8 +186,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
           aria-expanded={isMenuOpen}
           aria-controls={menuId}
           className={cn(
-            'flex items-center gap-2 rounded-control border px-3 py-1.5 text-sm font-semibold',
-            desk ? 'border-seafoam/40 text-fg-inverted' : 'border-border-strong text-fg',
+            'flex items-center gap-2 rounded-control border border-seafoam/40 px-3 py-1.5 text-sm font-semibold text-fg-inverted',
           )}
         >
           {isMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
@@ -193,49 +212,37 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
 
       {/* Desktop: a fixed rail. `sticky` with its own scroll, so a long queue
           scrolls under navigation that stays put. */}
-      {desk ? (
-        <div className="relative isolate hidden w-[17rem] shrink-0 overflow-hidden bg-brand-deep text-fg-inverted lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col print:hidden!">
-          <Link to={homePath} className="flex items-center px-5 pt-6 pb-4">
-            <DeskWordmark className="text-2xl" />
-          </Link>
+      <div className="relative isolate hidden w-[17rem] shrink-0 overflow-hidden bg-brand-deep text-fg-inverted lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col print:hidden!">
+        <Link to={homePath} className="flex items-center px-5 pt-6 pb-4">
+          <DeskWordmark className="text-2xl" />
+        </Link>
 
-          <div className="mx-5 flex items-center gap-3 border-b border-fg-inverted/15 pb-5">
+        <div className="mx-5 flex items-center gap-3 border-b border-fg-inverted/15 pb-5">
+          {isAdmin ? (
+            <ShieldHalf size={22} className="shrink-0 text-seafoam" aria-hidden="true" />
+          ) : (
             <UsersRound size={22} className="shrink-0 text-seafoam" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="font-bold">{label}</p>
-              <p className="text-sm text-seafoam">{t('staff.eyebrow')}</p>
-            </div>
+          )}
+          <div className="min-w-0">
+            <p className="font-bold">{isAdmin ? t('admin.shell.title') : label}</p>
+            {/* An administrator's level, said where they work (Correction 6). */}
+            <p className="text-sm text-seafoam">{isAdmin ? roleLabel(user) : t('staff.eyebrow')}</p>
           </div>
-
-          <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-56">
-            {nav(undefined, true)}
-          </nav>
-          <SidebarLandscape />
         </div>
-      ) : (
-        <div className="hidden w-60 shrink-0 border-r border-border bg-panel lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col print:hidden!">
-          <Link to={homePath} className="flex items-center border-b border-border px-4 py-4">
-            <img src={logoLockup} alt="Paws&Found" className="h-9 w-auto" />
-          </Link>
 
-          <div className="px-4 pt-4 pb-2">
-            <p className="text-xs font-normal tracking-wide text-fg-muted uppercase">{label}</p>
-          </div>
-
-          <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-            {nav()}
-          </nav>
-
-          <div className="px-2 pb-3">{account()}</div>
-        </div>
-      )}
+        <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto px-3 pt-4 pb-56">
+          {nav(undefined, true)}
+        </nav>
+        <SidebarLandscape />
+      </div>
 
       <div className="min-w-0 flex-1">
-        {/* The desk's top bar: search the cases, the notifications, the
-            account. Desktop only; on a phone these are in the menu. */}
-        {desk && (
-          <header className="hidden items-center justify-end gap-3 px-8 pt-5 lg:flex print:hidden">
-            <DeskSearch className="w-full max-w-sm" />
+        {/* The top bar: the case search and notifications on the desk, the
+            account and language in both. Desktop only; on a phone these are
+            in the menu. */}
+        <header className="hidden items-center justify-end gap-3 px-8 pt-5 lg:flex print:hidden">
+          {desk && <DeskSearch className="w-full max-w-sm" />}
+          {desk && (
             <Link
               to="/staff/notifications"
               className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-deep text-fg-inverted hover:bg-brand-hover"
@@ -249,6 +256,7 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
                 </span>
               )}
             </Link>
+          )}
             <NavDropdown
               align="right"
               triggerClassName="flex items-center gap-2 rounded-pill py-1 pr-2 pl-1 text-sm font-semibold text-fg hover:bg-surface-muted"
@@ -268,10 +276,13 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
             >
               {(close) => (
                 <>
-                  <NavDropdownItem as={Link} to="/" onClick={close}>
-                    <ArrowLeft size={16} aria-hidden="true" />
-                    {t('shell.workspace.backToPublic')}
-                  </NavDropdownItem>
+                  {/* An administrator stays in Administration (AdminStaysInWorkspace). */}
+                  {!isAdmin && (
+                    <NavDropdownItem as={Link} to="/" onClick={close}>
+                      <ArrowLeft size={16} aria-hidden="true" />
+                      {t('shell.workspace.backToPublic')}
+                    </NavDropdownItem>
+                  )}
                   <NavDropdownItem
                     onClick={() => {
                       close()
@@ -286,7 +297,6 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
             </NavDropdown>
             <LanguageSwitcher compact />
           </header>
-        )}
         {children}
       </div>
     </div>
@@ -297,8 +307,9 @@ export function WorkspaceShell({ label, items, counts, user, onSignOut, children
 function DeskWordmark({ className }) {
   return (
     <span className={cn('flex items-center gap-2 font-extrabold tracking-tight text-fg-inverted', className)}>
-      <img src={logoMark} alt="" className="size-9 object-contain" />
-      <span>
+      <img src={logoMark} alt="Paws&Found" className="size-9 object-contain" />
+      {/* The image names the link; the wordmark is for the eye. */}
+      <span aria-hidden="true">
         Paws<span className="text-accent">&amp;</span>Found
       </span>
     </span>

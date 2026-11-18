@@ -1,13 +1,9 @@
-import { Children, useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import {
-  Activity, BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, Download, FileWarning, Heart, Hourglass, Printer,
-  ShieldAlert, TrendingUp, UserPlus,
-} from 'lucide-react'
-import { Button, Card, CardBody, CardHeader, Input, LoadingSkeleton, Select } from '@/components/ui'
-import { PageHeader } from '@/components/PageHeader'
-import { StatTile } from '@/components/StatTile'
+import { Download, Printer } from 'lucide-react'
+import { Button, Input, LoadingSkeleton, Select } from '@/components/ui'
 import { BreakdownBars } from '@/components/BreakdownBars'
+import { ShareDonut } from '@/components/LineTrend'
 import { TrendChart } from '@/components/TrendChart'
 import { AskPawsData } from '@/components/AskPawsData'
 import { useAiMode } from '@/hooks/useAiMode'
@@ -16,6 +12,7 @@ import { useAsync } from '@/hooks/useAsync'
 import { analyticsService } from '@/services'
 import { can } from '@/utils/permissions'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { cn } from '@/utils/cn'
 import { t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
 
@@ -76,13 +73,18 @@ export function ReportingCenterPage({ user }) {
 
   return (
     <div className="flex flex-col gap-6" data-reporting-center>
-      <PageHeader
-        icon={BarChart3}
-        eyebrow={t(`shell.workspace.${workspace}`)}
-        title={t('analytics.title')}
-        description={t('analytics.description')}
-        breadcrumb={[{ label: t(`shell.workspace.${workspace}`), to: `/${workspace}` }, { label: t('analytics.title') }]}
-      />
+      {/* Admin Control Center (2026-11-18): one header — the title, what the
+          page is for, and the period showing — and no icon tile. */}
+      <header className="relative isolate flex flex-col gap-1.5">
+        <title>{`${t('analytics.title')} · Paws&Found`}</title>
+        <svg aria-hidden="true" viewBox="0 0 700 200" preserveAspectRatio="none" className="pointer-events-none absolute -top-16 right-0 -z-10 hidden h-40 w-[50%] md:block print:hidden">
+          <path d="M40 200C160 120 250 110 350 140S560 80 700 50V200Z" className="fill-seafoam/80" />
+          <path d="M250 200C350 150 440 150 530 165S650 140 700 128V200Z" className="fill-seafoam-strong/60" />
+        </svg>
+        <p className="text-sm font-semibold text-brand-hover">{t(`shell.workspace.${workspace}`)}</p>
+        <h1 className="text-[2rem] leading-tight font-extrabold tracking-[-0.02em] text-brand-deep sm:text-[2.6rem]">{t('analytics.title')}</h1>
+        <p className="max-w-3xl text-fg">{t('analytics.description')}</p>
+      </header>
 
       {/* Only in print: what this page is, for which dates, made when. */}
       <div className="hidden print:block">
@@ -96,11 +98,9 @@ export function ReportingCenterPage({ user }) {
         </p>
       </div>
 
-      {aiMode !== 'off' && <AskPawsData />}
-
-      <Card className="print:hidden">
-        <CardBody className="flex flex-col gap-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* One control band: what to show, for when, and how to take it away. */}
+      <section aria-label={t('analytics.controls')} className="flex flex-col gap-4 rounded-[1.5rem] bg-seafoam p-4 shadow-card sm:p-5 print:hidden">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,13rem))_1fr] lg:items-end">
             <Select
               label={t('analytics.pack')}
               value={pack}
@@ -133,7 +133,8 @@ export function ReportingCenterPage({ user }) {
               </Button>
             </div>
           )}
-          <div role="tablist" aria-label={t('analytics.sectionsLabel')} className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-3 border-t border-brand/15 pt-3 md:flex-row md:items-center md:justify-between">
+          <div role="tablist" aria-label={t('analytics.sectionsLabel')} className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
             {sections.map((key) => (
               <button
                 key={key}
@@ -141,29 +142,28 @@ export function ReportingCenterPage({ user }) {
                 role="tab"
                 aria-selected={key === section}
                 onClick={() => set({ section: key })}
-                className={
-                  key === section
-                    ? 'rounded-pill bg-brand px-3 py-1.5 text-sm font-semibold text-fg-inverted'
-                    : 'rounded-pill border border-border px-3 py-1.5 text-sm text-fg hover:border-border-strong'
-                }
+                className={cn(
+                  'min-h-10 shrink-0 rounded-pill px-4 text-sm whitespace-nowrap transition-colors',
+                  key === section ? 'bg-brand-deep font-bold text-fg-inverted' : 'text-fg hover:bg-panel/70',
+                )}
               >
                 {t(`analytics.sections.${key}`)}
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={() => window.print()} disabled={!data}>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="secondary" size="sm" className="rounded-pill" onClick={() => window.print()} disabled={!data}>
               <Printer size={14} aria-hidden="true" />
               {t('analytics.print')}
             </Button>
-            <Button as="a" variant="secondary" size="sm" href={ready ? analyticsService.exportUrl(section, range) : undefined}
+            <Button as="a" variant="secondary" size="sm" className="rounded-pill" href={ready ? analyticsService.exportUrl(section, range) : undefined}
               aria-disabled={!ready}>
               <Download size={14} aria-hidden="true" />
               {t('analytics.exportCsv')}
             </Button>
           </div>
-        </CardBody>
-      </Card>
+          </div>
+      </section>
 
       {!ready && <p className="text-sm text-fg-muted">{t('analytics.chooseDates')}</p>}
       {isLoading && <LoadingSkeleton lines={6} />}
@@ -171,16 +171,22 @@ export function ReportingCenterPage({ user }) {
         <p role="alert" className="text-sm text-danger">{t('analytics.failed', { message: errorText(error) })}</p>
       )}
       {data && !isLoading && (
-        <>
-          <p className="text-sm text-fg-muted" aria-live="polite">
-            {t('analytics.showing', { from: formatDate(data.range.from), to: formatDate(data.range.to), days: data.range.days })}
-          </p>
-          {/* The section the data is for, not the tab: for one render after a
-              tab change the previous section's data is still here. */}
-          <SectionBody section={data.section} data={data} />
-          <Definitions definitions={data.definitions} />
-        </>
+        <div className={cn('grid items-start gap-6', aiMode !== 'off' && '2xl:grid-cols-[minmax(0,1fr)_22rem]')}>
+          <div className="flex min-w-0 flex-col gap-6">
+            <p className="text-sm font-semibold text-fg" aria-live="polite">
+              {t('analytics.showing', { from: formatDate(data.range.from), to: formatDate(data.range.to), days: data.range.days })}
+            </p>
+            {/* The section the data is for, not the tab: for one render after a
+                tab change the previous section's data is still here. */}
+            <SectionBody section={data.section} data={data} />
+          </div>
+          {/* Ask Paws Data beside the figures it reads, with its own period:
+              the controls above do not apply to it. */}
+          {aiMode !== 'off' && <AskPawsData />}
+        </div>
       )}
+      {data && !isLoading && <Definitions definitions={data.definitions} />}
+      {!data && aiMode !== 'off' && <AskPawsData />}
     </div>
   )
 }
@@ -193,34 +199,47 @@ function SectionBody({ section, data }) {
   return <Security data={data} />
 }
 
-/** A tile with the change against the previous period when there is one. */
-function Metric({ icon, label, metric, suffix = '', emphasis = false }) {
+/**
+ * One figure in a section's summary strip: what it is, the value, and the
+ * change against the period before when there is one. The first figure of a
+ * strip leads (`lead`), so the strip has one point of entry.
+ */
+function Metric({ label, metric, suffix = '', lead = false }) {
   const change = analyticsService.changeFrom(metric)
   return (
-    <div className="flex flex-col gap-1">
-      <StatTile icon={icon} label={label} value={shown(metric?.value, suffix)} emphasis={emphasis} />
+    <div className={cn('flex flex-col justify-center gap-0.5 px-5 py-4', lead && 'bg-brand-deep text-fg-inverted')}>
+      <dt className={cn('text-sm font-semibold', lead ? 'text-seafoam' : 'text-fg-muted')}>{label}</dt>
+      <dd className={cn('leading-tight font-extrabold tabular-nums', lead ? 'text-[2.4rem]' : 'text-[1.7rem] text-fg')}>
+        {shown(metric?.value, suffix)}
+      </dd>
       {change !== null && (
-        <span className="px-1 text-xs text-fg-muted">
+        <dd className={cn('text-xs', lead ? 'text-seafoam' : 'text-fg-muted')}>
           {t('analytics.vsPrevious', { change: change > 0 ? `+${change}` : `${change}`, previous: metric.previous })}
-        </span>
+        </dd>
       )}
     </div>
   )
 }
 
-/** Rows without a lone tile: three across for 3 or 6 tiles, four across otherwise (V2 Phase 4E). */
+/** The summary strip: one band, divided, the first figure leading. */
 function Tiles({ children }) {
-  const count = Children.toArray(children).filter(Boolean).length
-  const columns = count % 3 === 0 && count % 4 !== 0 ? 'md:grid-cols-3' : 'md:grid-cols-4'
-  return <div className={`grid grid-cols-2 gap-3 ${columns}`}>{children}</div>
+  return (
+    <dl className="grid overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none [&>*:not(:first-child)]:border-border max-lg:[&>*:not(:first-child)]:border-t lg:[&>*:not(:first-child)]:border-l">
+      {children}
+    </dl>
+  )
 }
 
-function Panel({ title, children }) {
+/**
+ * A titled analytical panel. `tone`: ivory for tables and breakdowns, seafoam
+ * for the section's primary chart.
+ */
+function Panel({ title, children, tone = 'ivory', className }) {
   return (
-    <Card className="break-inside-avoid">
-      <CardHeader titleAs="h2" title={title} />
-      <CardBody>{children}</CardBody>
-    </Card>
+    <section className={cn('break-inside-avoid rounded-[1.5rem] p-5 sm:p-6', tone === 'seafoam' ? 'bg-seafoam' : 'bg-panel shadow-card ring-1 ring-black/5', className)}>
+      <h2 className="text-lg font-bold text-brand-deep">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
   )
 }
 
@@ -229,26 +248,46 @@ function Overview({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <Tiles>
-        <Metric icon={FileWarning} label={t('analytics.m.filed_lost')} metric={m.filed_lost} />
-        <Metric icon={TrendingUp} label={t('analytics.m.filed_found')} metric={m.filed_found} />
-        <Metric icon={Heart} label={t('analytics.m.reunited')} metric={m.reunited} emphasis />
-        <Metric icon={CheckCircle2} label={t('analytics.m.recovery_rate')} metric={m.recovery_rate} suffix="%" />
-        <Metric icon={Hourglass} label={t('analytics.m.median_days_to_return')} metric={m.median_days_to_return} />
-        <Metric icon={ClipboardCheck} label={t('analytics.m.pending_review_now')} metric={m.pending_review_now} />
-        <Metric icon={Activity} label={t('analytics.m.active_now')} metric={m.active_now} />
-        <Metric icon={UserPlus} label={t('analytics.m.new_accounts')} metric={m.new_accounts} />
+        <Metric lead label={t('analytics.m.filed_total')} metric={m.filed_total} />
+        <Metric label={t('analytics.m.reunited')} metric={m.reunited} />
+        <Metric label={t('analytics.m.recovery_rate')} metric={m.recovery_rate} suffix="%" />
+        <Metric label={t('analytics.m.new_accounts')} metric={m.new_accounts} />
       </Tiles>
-      <Panel title={t('analytics.trendFiled')}>
-        <TrendChart
-          points={data.trend}
-          series={[{ key: 'lost', label: t('chart.lost'), className: 'bg-lost' },
-            { key: 'found', label: t('chart.found'), className: 'bg-found' }]}
-          bucket={data.range.bucket}
-        />
-      </Panel>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel tone="seafoam" title={t('analytics.trendFiled')}>
+          <TrendChart
+            points={data.trend}
+            series={[{ key: 'lost', label: t('chart.lost'), className: 'bg-lost' },
+              { key: 'found', label: t('chart.found'), className: 'bg-found' }]}
+            bucket={data.range.bucket}
+          />
+        </Panel>
+        <Panel title={t('analytics.lostVsFound')}>
+          <ShareDonut
+            parts={[
+              { key: 'lost', label: t('chart.lost'), value: m.filed_lost.value, className: 'stroke-lost', dot: 'bg-lost' },
+              { key: 'found', label: t('chart.found'), value: m.filed_found.value, className: 'stroke-found', dot: 'bg-found' },
+            ]}
+            centreLabel={t('analytics.filedInRange')}
+            empty={t('analytics.noneFiled')}
+          />
+          <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4 text-sm">
+            {[['median_days_to_return', ''], ['pending_review_now', ''], ['active_now', '']].map(([key]) => (
+              <div key={key}>
+                <dt className="text-fg-muted">{t(`analytics.m.${key}`)}</dt>
+                <dd className="text-xl font-extrabold text-fg tabular-nums">{shown(m[key]?.value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={t('analytics.species')}>
-          <BreakdownBars rows={data.species.map((row) => ({ key: row.species, label: row.label, value: row.count, barClassName: 'bg-brand' }))} />
+          {data.species.length === 0 ? (
+            <p className="text-sm text-fg-muted">{t('analytics.noneFiled')}</p>
+          ) : (
+            <BreakdownBars rows={data.species.map((row) => ({ key: row.species, label: row.label, value: row.count, barClassName: 'bg-brand' }))} />
+          )}
         </Panel>
         <Panel title={t('analytics.statusNow')}>
           <BreakdownBars rows={data.status_now.map((row) => ({ key: row.status, label: t(`labels.caseStatus.${row.status}`), value: row.count, barClassName: 'bg-brand' }))} />
@@ -263,15 +302,15 @@ function Recovery({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <Tiles>
-        <Metric icon={CheckCircle2} label={t('analytics.m.recovery_rate')} metric={m.recovery_rate} suffix="%" emphasis />
-        <Metric icon={Heart} label={t('analytics.m.reunited')} metric={m.reunited} />
-        <Metric icon={Hourglass} label={t('analytics.m.median_days_to_return')} metric={m.median_days_to_return} />
-        <Metric icon={ClipboardCheck} label={t('analytics.m.confirmed_matches')} metric={m.confirmed_matches} />
+        <Metric lead label={t('analytics.m.recovery_rate')} metric={m.recovery_rate} suffix="%" />
+        <Metric label={t('analytics.m.reunited')} metric={m.reunited} />
+        <Metric label={t('analytics.m.median_days_to_return')} metric={m.median_days_to_return} />
+        <Metric label={t('analytics.m.confirmed_matches')} metric={m.confirmed_matches} />
       </Tiles>
       <p className="text-sm text-fg-muted">
         {t('analytics.rateBasis', { numerator: m.recovery_rate.numerator, denominator: m.recovery_rate.denominator })}
       </p>
-      <Panel title={t('analytics.trendReturned')}>
+      <Panel tone="seafoam" title={t('analytics.trendReturned')}>
         <TrendChart points={data.trend} series={[{ key: 'returned', label: t('analytics.m.reunited'), className: 'bg-found' }]}
           bucket={data.range.bucket} />
       </Panel>
@@ -304,10 +343,10 @@ function Operations({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <Tiles>
-        <Metric icon={ClipboardCheck} label={t('analytics.m.pending_review_now')} metric={m.pending_review_now} emphasis />
-        <Metric icon={CalendarClock} label={t('analytics.m.pending_revisions_now')} metric={m.pending_revisions_now} />
-        <Metric icon={Hourglass} label={t('analytics.m.median_review_hours')} metric={m.median_review_hours} />
-        <Metric icon={Heart} label={t('analytics.m.pairings_suggested')} metric={m.pairings_suggested} />
+        <Metric lead label={t('analytics.m.pending_review_now')} metric={m.pending_review_now} />
+        <Metric label={t('analytics.m.pending_revisions_now')} metric={m.pending_revisions_now} />
+        <Metric label={t('analytics.m.median_review_hours')} metric={m.median_review_hours} />
+        <Metric label={t('analytics.m.pairings_suggested')} metric={m.pairings_suggested} />
       </Tiles>
       <p className="text-sm text-fg-muted">
         {t('analytics.oldestWaits', { report: hours(m.pending_review_now.oldest_hours), revision: hours(m.pending_revisions_now.oldest_hours) })}
@@ -336,9 +375,9 @@ function Quality({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <Tiles>
-        <Metric icon={FileWarning} label={t('analytics.m.filed')} metric={m.filed} />
-        <Metric icon={ShieldAlert} label={t('analytics.m.first_review_rejection_rate')} metric={m.first_review_rejection_rate} suffix="%" />
-        <Metric icon={CalendarClock} label={t('analytics.m.reports_revised')} metric={m.reports_revised} />
+        <Metric lead label={t('analytics.m.filed')} metric={m.filed} />
+        <Metric label={t('analytics.m.first_review_rejection_rate')} metric={m.first_review_rejection_rate} suffix="%" />
+        <Metric label={t('analytics.m.reports_revised')} metric={m.reports_revised} />
       </Tiles>
       <Panel title={t('analytics.gaps')}>
         <SimpleTable columns={[t('analytics.col.check'), t('analytics.col.count'), t('analytics.col.share')]}
@@ -353,9 +392,9 @@ function Security({ data }) {
   return (
     <div className="flex flex-col gap-6">
       <Tiles>
-        <Metric icon={ShieldAlert} label={t('analytics.m.failed_sign_ins')} metric={m.failed_sign_ins} />
-        <Metric icon={ShieldAlert} label={t('analytics.m.accounts_locked')} metric={m.accounts_locked} />
-        <Metric icon={Hourglass} label={t('analytics.m.rate_limited_now')} metric={m.rate_limited_now} />
+        <Metric lead label={t('analytics.m.failed_sign_ins')} metric={m.failed_sign_ins} />
+        <Metric label={t('analytics.m.accounts_locked')} metric={m.accounts_locked} />
+        <Metric label={t('analytics.m.rate_limited_now')} metric={m.rate_limited_now} />
       </Tiles>
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={t('analytics.events')}>

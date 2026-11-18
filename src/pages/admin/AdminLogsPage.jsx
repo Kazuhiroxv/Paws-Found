@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ScrollText } from 'lucide-react'
 import { Button, EmptyState, Input, LoadingSkeleton, Select } from '@/components/ui'
-import { PageHeader } from '@/components/PageHeader'
+import { AdminHeader } from './AdminHeader'
 import { Pagination } from '@/components/Pagination'
 import { ROLE_LABELS } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
@@ -91,19 +91,13 @@ export function AdminLogsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        icon={ScrollText}
-        eyebrow={t('shell.access.eyebrow')}
-        title={t('nav.logs')}
-        description={t('admin.logs.description')}
-        breadcrumb={[{ label: t('shell.workspace.admin'), to: '/admin' }, { label: t('nav.logs') }]}
-      />
+      <AdminHeader title={t('nav.auditLogs')} lead={t('admin.logs.description')} />
 
-      <p className="rounded-control border border-border bg-sunken/70 px-3 py-2 text-sm text-fg-muted">
+      <p className="flex items-start gap-2 rounded-control bg-brand-deep px-4 py-2.5 text-sm text-fg-inverted">
         {t('admin.logs.privacy')}
       </p>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('admin.logs.log')}>
+      <div className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist" aria-label={t('admin.logs.log')}>
         {TABS.map((id) => ({ id })).map((item) => (
           <button
             key={item.id}
@@ -114,10 +108,10 @@ export function AdminLogsPage() {
             aria-controls="logs-panel"
             onClick={() => show(item.id)}
             className={cn(
-              'inline-flex items-center gap-2 rounded-pill border px-3.5 py-1.5 text-sm transition-colors',
+              'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-pill px-4 text-sm whitespace-nowrap transition-colors',
               tab === item.id
-                ? 'border-brand-soft bg-brand-soft font-semibold text-brand-hover'
-                : 'border-border-strong bg-panel text-fg-muted hover:text-fg',
+                ? 'bg-brand-deep font-bold text-fg-inverted'
+                : 'bg-panel/70 text-fg ring-1 ring-border hover:bg-panel',
             )}
           >
             {t(`admin.logs.tabs.${item.id}`)}
@@ -159,7 +153,7 @@ export function AdminLogsPage() {
               })}
             </p>
 
-            <div className="overflow-x-auto rounded-card border border-border bg-panel">
+            <div className="overflow-x-auto rounded-[1.25rem] bg-panel shadow-card ring-1 ring-black/5">
               {tab === 'activity' && <ActivityTable rows={data.rows} narrow={narrow} show={show} />}
               {tab === 'sessions' && <SessionTable rows={data.rows} narrow={narrow} show={show} />}
               {tab === 'security' && <SecurityTable rows={data.rows} narrow={narrow} />}
@@ -202,7 +196,7 @@ function FilterForm({ tab, initial, onApply }) {
         event.preventDefault()
         onApply(form)
       }}
-      className="grid gap-3 rounded-card border border-border bg-panel p-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid gap-3 rounded-[1.5rem] bg-seafoam p-4 sm:grid-cols-2 lg:grid-cols-4"
     >
       <Input label={t('admin.logs.person')} placeholder={t('admin.users.placeholder')} value={form.user} onChange={set('user')} />
       {has('action') && (

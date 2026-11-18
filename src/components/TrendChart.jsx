@@ -21,6 +21,8 @@ export function TrendChart({ points, series, bucket }) {
   const every = Math.max(1, Math.ceil(points.length / 12))
   const label = (key) => (bucket === 'day' ? String(Number(key.slice(8))) : formatMonthShort(key))
   const total = points.reduce((sum, point) => sum + series.reduce((s, item) => s + (point[item.key] ?? 0), 0), 0)
+  // Nothing in the range: say so (Admin Control Center), not an empty axis.
+  if (total === 0) return <p className="py-10 text-center text-sm text-fg-muted">{t('analytics.emptyRange')}</p>
 
   return (
     <div className="flex flex-col gap-3">

@@ -184,8 +184,8 @@ try {
     check('MOD-UI-2', 'The Overview has no Accounts or Pet categories figures, no Suspended accounts',
       !overview.includes('Suspended accounts') && tiles.length === 0, tiles.join(', '))
     check('MOD-UI-3', 'The rail says which administrator this is', overview.includes('Administrator — Moderator'))
-    for (const [id, route, label] of [['MOD-UI-4', '/admin/users', 'Users'], ['MOD-UI-5', '/admin/logs', 'Logs'],
-      ['MOD-UI-6', '/admin/categories', 'Pet Categories']]) {
+    for (const [id, route, label] of [['MOD-UI-4', '/admin/users', 'Users & roles'], ['MOD-UI-5', '/admin/logs', 'Audit logs'],
+      ['MOD-UI-6', '/admin/categories', 'Reference data']]) {
       await open(page, route)
       const now = await text(page)
       check(id, `Typing ${route}: "${DENIED}", and none of ${label} on the page`,
@@ -212,7 +212,7 @@ try {
     await open(page, '/admin')
     const links = await navLinks(page)
     check('MAN-UI-1', 'Navigation adds Users and Pet Categories; no Logs',
-      links.includes('Users') && links.includes('Pet Categories') && !links.includes('Logs'), links.join(', '))
+      links.includes('Users & roles') && links.includes('Reference data') && !links.includes('Audit logs'), links.join(', '))
     await open(page, '/admin/logs')
     check('MAN-UI-2', 'Typing /admin/logs: permission denied', (await text(page)).includes(DENIED))
     await open(page, '/admin/users')
@@ -261,7 +261,7 @@ try {
     await open(page, '/admin')
     const links = await navLinks(page)
     check('SUP-UI-1', 'Navigation has every section, Logs included',
-      ['Users', 'All reports', 'Pet Categories', 'Moderation', 'Logs'].every((l) => links.includes(l)), links.join(', '))
+      ['Users & roles', 'All reports', 'Reference data', 'Moderation', 'Audit logs'].every((l) => links.includes(l)), links.join(', '))
     check('SUP-UI-2', 'The rail says "Super Administrator"', (await text(page)).includes('Super Administrator'))
     await open(page, '/admin/logs')
     check('SUP-UI-3', 'Logs open and list activity', !(await text(page)).includes(DENIED)

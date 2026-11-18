@@ -115,6 +115,7 @@ export const triage = {
 }
 
 export const ask = {
+  examples: 'Mga halimbawang tanong',
   title: 'Ask Paws Data',
   intro: 'Magtanong tungkol sa bilang ng report, pagbabalik, uri ng hayop, lungsod, pila ng pagsusuri o status ng kaso. Ang mga numero lang sa Reporting Center na ito ang ginagamit ng sagot.',
   label: 'Tanong mo',

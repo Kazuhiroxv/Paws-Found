@@ -40,3 +40,17 @@ export function changeFrom(metric) {
   if (metric.previous === 0) return metric.value === 0 ? 0 : null
   return Math.round((100 * (metric.value - metric.previous)) / metric.previous)
 }
+
+/**
+ * Whether the API can reach its database right now (`GET /health`, public).
+ * Admin Control Center (2026-11-18): shown as a status line, never edited.
+ * A degraded service answers 503, which arrives here as a thrown error.
+ */
+export async function getHealth() {
+  try {
+    const payload = await apiFetch('/health')
+    return { ok: payload.status === 'ok', database: payload.database ?? null }
+  } catch {
+    return { ok: false, database: null }
+  }
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, FolderTree, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Button, Card, CardBody, EmptyState, Input, LoadingSkeleton } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { PageHeader } from '@/components/PageHeader'
+import { AdminHeader } from './AdminHeader'
 import { useAsync } from '@/hooks/useAsync'
 import { categoryService } from '@/services'
 import { cn } from '@/utils/cn'
@@ -41,13 +41,7 @@ export function AdminCategoriesPage() {
   const [asking, setAsking] = useState(null)
 
   const header = (
-    <PageHeader
-      icon={FolderTree}
-      eyebrow={t('shell.access.eyebrow')}
-      title={t('nav.categories')}
-      description={t('admin.categories.description')}
-      breadcrumb={[{ label: t('shell.workspace.admin'), to: '/admin' }, { label: t('nav.categories') }]}
-    />
+    <AdminHeader title={t('nav.referenceData')} lead={t('admin.categories.lead')} />
   )
 
   if (isLoading) {
@@ -174,7 +168,7 @@ export function AdminCategoriesPage() {
               return (
                 <li
                   key={category.id}
-                  className="flex flex-col gap-3 rounded-card border border-border bg-panel p-4 shadow-card"
+                  className="flex flex-col gap-3 p-4"
                 >
                   {editingId === category.id ? (
                     <RenameForm
@@ -215,7 +209,7 @@ export function AdminCategoriesPage() {
             })}
           </ul>
 
-          <div className="hidden rounded-card border border-border bg-panel sm:block">
+          <div className="hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 sm:block">
             <table className="w-full text-left text-sm">
               {/* Shown from 640px, where the workspace bar (55px, sticky) is
                   above it until the desktop rail replaces the bar. */}
@@ -392,7 +386,7 @@ function CategoryActions({ category, inUse, isBusy, align, onRename, onReactivat
       {inUse === 0 && (
         <Button
           size="sm"
-          variant="danger"
+          variant="secondary" className="text-danger-hover! hover:bg-danger-soft!"
           disabled={isBusy}
           onClick={() => onAsk({ category, kind: 'delete' })}
         >

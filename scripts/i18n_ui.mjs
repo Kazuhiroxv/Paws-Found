@@ -368,7 +368,9 @@ try {
     await open(page, '/admin')
     const adminText = await text(page)
     check('I18N-11', 'Administration is in Filipino, the level\'s name kept',
-      adminText.includes(fil.shell.workspace.admin) && adminText.includes(fil.nav.categories) && adminText.includes('Super Administrator'))
+      // Admin Control Center (2026-11-18): the rail names its groups and the
+      // renamed sections in Filipino; the level's name stays in English.
+      adminText.includes(fil.nav.groups.oversight) && adminText.includes(fil.nav.referenceData) && adminText.includes('Super Administrator'))
     await open(page, '/privacy')
     check('PRIV-A', 'an administrator can open the Privacy Notice (Review is not bounced)', page.url().endsWith('/privacy') && (await text(page)).includes(fil.privacy.title))
     await context.close()

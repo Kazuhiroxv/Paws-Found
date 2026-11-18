@@ -1,79 +1,76 @@
+import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Flag, FolderTree, Heart, ListChecks, ShieldHalf, Users } from 'lucide-react'
-import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
-import { Button, Card, CardBody, CardHeader, LoadingSkeleton } from '@/components/ui'
-import { Avatar } from '@/components/Avatar'
-import { PageHeader } from '@/components/PageHeader'
-import { StatTile } from '@/components/StatTile'
-import { StatusBadge } from '@/components/StatusBadge'
-import { ReportTypeBadge } from '@/components/ReportTypeBadge'
-import { BreakdownBars } from '@/components/BreakdownBars'
-import { MonthlyReportsChart } from '@/components/MonthlyReportsChart'
 import {
-  CAPABILITIES,
-  MODERATION_REASON_LABELS,
-  REPORT_STATUSES,
-  REPORT_STATUS_BARS,
-  REPORT_STATUS_LABELS,
-  REPORT_STATUS_ORDER,
-  ROLE_LABELS,
-  speciesLabel,
-} from '@/constants'
+  Activity,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock3,
+  Flag,
+  Heart,
+  Link2,
+  LockKeyhole,
+  PawPrint,
+  PencilLine,
+  ShieldCheck,
+  UserPlus,
+} from 'lucide-react'
+import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
+import { LoadingSkeleton } from '@/components/ui'
+import { LineTrend } from '@/components/LineTrend'
+import { CAPABILITIES, MATCH_STATUSES, MATCH_STATUSES_AWAITING_STAFF, MODERATION_REASON_LABELS } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { useWorkspaceUser } from '@/hooks/useWorkspaceUser'
-import { categoryService, moderationService, petService, userService } from '@/services'
+import { analyticsService, logService, matchService, moderationService, petService, userService } from '@/services'
 import { can } from '@/utils/permissions'
-import { formatCardDate } from '@/utils/date'
-import { AccountStatusBadge } from './AdminBadges'
-import { t } from '@/i18n'
+import { formatDateTime, formatRelativeTime, parseDateTime } from '@/utils/date'
+import { cn } from '@/utils/cn'
+import { hasKey, t } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
 
-async function loadAdminOverview() {
-  const [users, reports, openCases, categories, stats] = await Promise.all([
-    userService.getUsers(),
-    petService.getReports(),
-    moderationService.getCasesWithContext({ status: 'open' }),
-    categoryService.getCategories(),
-    // Counted by the database. The report list above is a page, not the table,
-    // so it cannot answer "how many reports are there".
+/**
+ * Everything the Overview shows, each figure from where it is stored:
+ * all-time totals from /reports/stats, this year's flow (with last year
+ * beside it) from the analytics overview, the pipeline from the queues
+ * themselves, and the system's own health check. Accounts and the audit log
+ * are asked for only by a level that may see them.
+ */
+async function loadAdminOverview(viewer) {
+  const mayAccounts = can(viewer, CAPABILITIES.MANAGE_ACCOUNTS)
+  const mayLogs = can(viewer, CAPABILITIES.VIEW_SECURITY_LOGS)
+  const [stats, year, cases, revisions, matches, health, users, audit] = await Promise.all([
     petService.getReportStats(),
+    analyticsService.getSection('overview', { range: 'year' }),
+    moderationService.getCasesWithContext(),
+    petService.getRevisionQueue().catch(() => []),
+    matchService.getMatches().catch(() => []),
+    analyticsService.getHealth(),
+    mayAccounts ? userService.getUsers() : Promise.resolve(null),
+    mayLogs ? logService.getAuditLog({}).catch(() => null) : Promise.resolve(null),
   ])
-
-  return { users, reports, openCases, categories, stats }
+  return { stats, year, cases, revisions, matches, health, users, audit, mayAccounts, mayLogs }
 }
 
+const time = (value) => parseDateTime(value)?.getTime() ?? 0
+
 /**
- * System oversight.
- *
- * Administration is about accounts, records, categories and moderation — not
- * day-to-day pet cases, which belong to the Pet Coordinators (CLAUDE.md §4.3).
- *
- * Read top to bottom: the numbers, then what needs an administrator, then the
- * analytics. Only the flag count is emphasised — it is the one number that
- * means someone has to act.
+ * The Admin Control Center (2026-11-18): what an administrator should
+ * understand or investigate now. A snapshot of the platform, the governance
+ * work waiting on administrators (flags; locked accounts for a level that
+ * manages accounts), the system at a glance — this year's report volume, the
+ * case pipeline the coordinators are working, the health check — and recent
+ * administrative activity.
  */
 export function AdminOverviewPage() {
-  const { data, error, isLoading } = useAsync(loadAdminOverview)
-  // Correction 6: account and category figures link to pages a Moderator
-  // cannot open, so they are shown only to a level that can.
-  const user = useWorkspaceUser()
-  const mayManageAccounts = can(user, CAPABILITIES.MANAGE_ACCOUNTS)
-  const mayManageCategories = can(user, CAPABILITIES.MANAGE_REFERENCE_DATA)
-
-  const header = (
-    <PageHeader
-      icon={ShieldHalf}
-      eyebrow={t('shell.access.eyebrow')}
-      title={t('shell.workspace.admin')}
-      description={t('admin.overview.description')}
-    />
-  )
+  const viewer = useWorkspaceUser()
+  const load = useCallback(() => loadAdminOverview(viewer), [viewer])
+  const { data, error, isLoading } = useAsync(load)
 
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6">
-        {header}
-        <LoadingSkeleton lines={6} />
+        <ControlHeader />
+        <LoadingSkeleton lines={8} />
       </div>
     )
   }
@@ -81,276 +78,336 @@ export function AdminOverviewPage() {
   if (error) {
     return (
       <div className="flex flex-col gap-6">
-        {header}
-        <p role="alert" className="text-sm text-danger">
+        <ControlHeader />
+        <p role="alert" className="rounded-[1.25rem] bg-accent-soft px-5 py-4 text-fg">
           {t('admin.overview.failed', { message: errorText(error) })}
         </p>
       </div>
     )
   }
 
-  const { users, reports, openCases, categories, stats } = data
-  const suspended = users.filter((user) => user.accountStatus === 'suspended')
-
-  const statusRows = REPORT_STATUS_ORDER.map((status) => ({
-    key: status,
-    label: REPORT_STATUS_LABELS[status],
-    value: stats.totals[status],
-    barClassName: REPORT_STATUS_BARS[status],
-  }))
-
-  // Already sorted most-reported-first by the API.
-  const speciesRows = stats.bySpecies.map((row) => ({
-    key: row.code,
-    label: speciesLabel(row.code, row.label),
-    value: row.total,
-    barClassName: 'bg-brand',
-  }))
-  const recentlyClosed = reports
-    .filter((report) => report.status === REPORT_STATUSES.CLOSED)
-    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
-    .slice(0, 5)
+  const { stats, year, cases, revisions, matches, health, users, audit, mayAccounts, mayLogs } = data
+  const open = cases.filter((item) => item.moderationCase.status === 'open')
+  const locked = (users ?? []).filter((user) => user.accountStatus === 'locked')
 
   return (
-    <div className="flex flex-col gap-8">
-      {header}
+    <div className="flex flex-col gap-7">
+      <ControlHeader />
+      <Snapshot stats={stats} metrics={year.metrics} users={users} />
 
-      {/* The counts, and "pets back home" is the point of the whole system.
-          The other four measure work in progress; "pets back home" measures
-          whether any of it worked, which is the number worth having on an
-          overview at all. */}
-      {/* Three across (UX pass): six tiles in five columns left one alone on a row. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <StatTile
-          icon={Flag}
-          label={t('admin.overview.flags')}
-          value={openCases.length}
-          to="/admin/moderation"
-          emphasis={openCases.length > 0}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <GovernanceWork open={open} locked={locked} mayAccounts={mayAccounts} />
+          <RecentActivity cases={cases} audit={mayLogs ? audit : null} />
+        </div>
+        <SystemAtAGlance
+          year={year}
+          pipeline={[
+            { key: 'review', icon: ClipboardCheck, count: year.metrics.pending_review_now.value },
+            { key: 'revisions', icon: PencilLine, count: revisions.length },
+            { key: 'pairings', icon: Link2, count: matches.filter((m) => MATCH_STATUSES_AWAITING_STAFF.includes(m.status)).length },
+            { key: 'suggested', icon: Link2, count: matches.filter((m) => m.status === MATCH_STATUSES.SUGGESTED).length },
+            { key: 'flags', icon: Flag, count: open.length, to: '/admin/moderation' },
+          ]}
+          health={health}
         />
-        {mayManageAccounts && <StatTile icon={Users} label={t('admin.overview.accounts')} value={users.length} to="/admin/users" />}
-        <StatTile icon={ListChecks} label={t('dashboard.activeReports')} value={stats.totals.active} to="/admin/reports" />
-        {/* Correction 4: reports filed but not yet published. Coordinators
-            review them; the administrator sees how many are waiting. */}
-        <StatTile
-          icon={ListChecks}
-          label={t('admin.overview.waitingReview')}
-          value={stats.publication?.pending_review ?? 0}
-          to="/admin/reports"
-        />
-        <StatTile
-          icon={Heart}
-          label={t('admin.overview.petsHome')}
-          value={reports.filter((report) => report.status === REPORT_STATUSES.RETURNED).length}
-          to="/admin/reports"
-        />
-        {mayManageCategories && (
-          <StatTile icon={FolderTree} label={t('nav.categories')} value={categories.length} to="/admin/categories" />
-        )}
       </div>
-
-      <section aria-labelledby="attention-heading" className="flex flex-col gap-4">
-        <h2 id="attention-heading" className="text-xl font-semibold text-fg">
-          {t('staff.overview.attention')}
-        </h2>
-
-        <div className={mayManageAccounts ? 'grid gap-6 lg:grid-cols-2' : 'grid gap-6'}>
-          <FlagsCard openCases={openCases} />
-          {mayManageAccounts && <SuspendedCard suspended={suspended} />}
-        </div>
-      </section>
-
-      {/* The analytics sit in a well: four white cards on the bare canvas
-          read as four unrelated things rather than one report. */}
-      <section
-        aria-labelledby="activity-heading"
-        className="flex flex-col gap-4 rounded-card bg-sunken/60 p-4 sm:p-5"
-      >
-        <h2 id="activity-heading" className="text-xl font-semibold text-fg">
-          {t('admin.overview.activity')}
-        </h2>
-
-        <Card>
-          <CardHeader
-            title={t('admin.overview.filed')}
-            subtitle={t('admin.overview.filedBody')}
-          />
-          <CardBody>
-            <MonthlyReportsChart months={stats.monthly} />
-          </CardBody>
-        </Card>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader title={t('staff.overview.byStatus')} subtitle={t('admin.overview.total', { count: stats.totals.total })} />
-            <CardBody>
-              <BreakdownBars rows={statusRows} total={stats.totals.total} />
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader
-              title={t('admin.overview.animals')}
-              subtitle={t('admin.overview.lostFound', { lost: stats.totals.lost, found: stats.totals.found })}
-            />
-            <CardBody>
-              <BreakdownBars rows={speciesRows} total={stats.totals.total} />
-            </CardBody>
-          </Card>
-        </div>
-
-        <RecentlyClosed reports={recentlyClosed} />
-      </section>
     </div>
   )
 }
 
-/** Open flags: the queue's first few, and the way into it. */
-function FlagsCard({ openCases }) {
-  const count = openCases.length
-
+/** The page's name and purpose, with the system's landscape behind it. */
+function ControlHeader() {
   return (
-    <Card className={count > 0 ? 'border-accent/50' : undefined}>
-      <CardHeader
-        title={
-          <span className="flex items-center gap-2">
-            {t('admin.overview.flags')}
-            {count > 0 && (
-              <span className="rounded-pill bg-accent-soft px-2.5 py-0.5 text-sm font-semibold text-lost tabular-nums">
-                {count}
-              </span>
-            )}
-          </span>
-        }
-        subtitle={
-          count > 0
-            ? t('admin.overview.flagged', { count })
-            : undefined
-        }
-        action={
-          <Button as={Link} to="/admin/moderation" size="sm" variant={count > 0 ? 'primary' : 'secondary'}>
-            {t('admin.overview.openModeration')}
-            <ArrowRight size={14} aria-hidden="true" />
-          </Button>
-        }
-      />
-      <CardBody className="py-2">
-        {count === 0 ? (
-          <p className="py-3 text-sm text-fg-muted">{t('admin.overview.noFlags')}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-border">
-            {openCases.slice(0, 4).map(({ moderationCase, report, reportedBy }) => (
-              <li key={moderationCase.id} className="flex flex-col gap-0.5 py-3 text-sm">
-                <p className="flex flex-wrap items-center gap-x-2">
-                  <span className="font-semibold text-fg">
-                    {MODERATION_REASON_LABELS[moderationCase.reason]}
-                  </span>
-                  <span className="text-fg-muted">{t('admin.overview.on')}</span>
-                  <Link to={`/pet/${report.id}`} className="font-semibold text-brand hover:underline">
-                    {report.petName ?? t('editReport.foundReport')}
-                  </Link>
-                </p>
-                <p className="text-fg-muted">
-                  {t('admin.overview.flaggedBy', { name: reportedBy.fullName })} · {formatCardDate(moderationCase.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardBody>
-    </Card>
+    <header className="relative isolate flex flex-col gap-2">
+      <title>{`${t('admin.shell.title')} · Paws&Found`}</title>
+      <svg aria-hidden="true" viewBox="0 0 700 200" preserveAspectRatio="none" className="pointer-events-none absolute -top-16 right-0 -z-10 hidden h-44 w-[55%] md:block">
+        <path d="M40 200C160 120 250 110 350 140S560 80 700 50V200Z" className="fill-seafoam/80" />
+        <path d="M250 200C350 150 440 150 530 165S650 140 700 128V200Z" className="fill-seafoam-strong/70" />
+        <path d="M120 170C260 150 400 175 540 150S660 120 700 118" fill="none" className="stroke-brand/25" strokeWidth="1.5" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <p className="flex items-center gap-3 font-bold text-brand-hover">
+        {t('staff.desk.brand')}
+        <span aria-hidden="true" className="h-0.5 w-16 rounded-full bg-brand-deep/60" />
+      </p>
+      <h1 className="text-[2.25rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-brand-deep sm:text-[3rem]">
+        {t('admin.shell.title')}
+      </h1>
+      <p className="max-w-2xl text-lg text-fg">{t('admin.overview.lead')}</p>
+    </header>
   )
 }
 
-function SuspendedCard({ suspended }) {
+/** Change against last year in words and an arrow, or nothing to compare. */
+function Change({ metric }) {
+  const change = analyticsService.changeFrom(metric)
+  if (change === null) return <span className="text-fg-muted">{t('admin.overview.noComparison')}</span>
   return (
-    <Card>
-      <CardHeader
-        title={t('admin.overview.suspended')}
-        subtitle={suspended.length > 0 ? t('admin.overview.suspendedBody') : undefined}
-      />
-      <CardBody className="py-2">
-        {suspended.length === 0 ? (
-          <p className="py-3 text-sm text-fg-muted">{t('admin.overview.noSuspended')}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-border">
-            {suspended.map((user) => (
-              <li key={user.id} className="flex items-center gap-3 py-3 text-sm">
-                <Avatar name={user.fullName} />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-semibold break-words text-fg">{user.fullName}</span>
-                  <span className="flex flex-wrap items-center gap-2 text-fg-muted">
-                    {ROLE_LABELS[user.role]}
-                    <AccountStatusBadge status={user.accountStatus} />
+    <span className={cn('font-semibold', change > 0 ? 'text-success-ink' : change < 0 ? 'text-lost' : 'text-fg-muted')}>
+      {t('admin.overview.vsBefore', { change: change > 0 ? `+${change}` : String(change), previous: metric.previous })}
+    </span>
+  )
+}
+
+/**
+ * The snapshot: one band, not four tiles. Reports in the system leads; the
+ * others are what happened to them, and who joined, this year.
+ */
+function Snapshot({ stats, metrics, users }) {
+  const items = [
+    { key: 'published', icon: CheckCircle2, tone: 'bg-brand text-fg-inverted', value: metrics.published_now.value, note: t('admin.overview.publishedNote') },
+    { key: 'returned', icon: Heart, tone: 'bg-accent text-fg', value: metrics.reunited.value, note: <Change metric={metrics.reunited} /> },
+    users
+      ? { key: 'accounts', icon: UserPlus, tone: 'bg-seafoam-strong text-brand-deep', value: users.length, note: t('admin.overview.newThisYear', { count: metrics.new_accounts.value }) }
+      : { key: 'filed', icon: Activity, tone: 'bg-seafoam-strong text-brand-deep', value: metrics.filed_total.value, note: <Change metric={metrics.filed_total} /> },
+  ]
+
+  return (
+    <section aria-labelledby="snapshot-heading" className="rounded-[1.75rem] bg-panel shadow-card ring-1 ring-black/5">
+      <h2 id="snapshot-heading" className="sr-only">{t('admin.overview.snapshot')}</h2>
+      <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-[1.2fr_1fr_1fr_1fr] xl:divide-x">
+        <div className="flex items-center gap-4 p-5 sm:p-6">
+          <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lost">
+            <PawPrint size={26} />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-fg-muted">{t('admin.overview.m.total')}</p>
+            <p className="text-[2.6rem] leading-none font-extrabold text-fg tabular-nums">{stats.totals.total}</p>
+            <p className="mt-1 text-sm text-fg-muted">{t('admin.overview.lostFound', { lost: stats.totals.lost, found: stats.totals.found })}</p>
+          </div>
+        </div>
+        {items.map((item) => {
+          const Icon = item.icon
+          return (
+            <div key={item.key} className="flex items-start gap-3 p-5 xl:px-4 2xl:px-6">
+              <span aria-hidden="true" className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', item.tone)}>
+                <Icon size={19} />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-fg-muted">{t(`admin.overview.m.${item.key}`)}</p>
+                <p className="text-[1.75rem] leading-tight font-extrabold text-fg tabular-nums">{item.value}</p>
+                <p className="text-[0.8rem] leading-snug">{item.note}</p>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+/**
+ * Governance work only an administrator does: flags waiting for a decision,
+ * and accounts locked by failed sign-ins (a level that manages accounts).
+ * Report reviews are the Pet Coordinators' and are counted in the pipeline,
+ * not listed here.
+ */
+function GovernanceWork({ open, locked, mayAccounts }) {
+  const rows = [
+    ...open.map(({ moderationCase, report, reportedBy }) => ({
+      key: `flag-${moderationCase.id}`,
+      photo: report.photos[0]?.url,
+      kind: t('admin.overview.kind.flag'),
+      title: MODERATION_REASON_LABELS[moderationCase.reason],
+      body: t('admin.overview.flagBody', { report: report.petName ?? t('editReport.foundReport'), name: reportedBy.fullName }),
+      since: moderationCase.createdAt,
+      to: '/admin/moderation',
+      action: t('admin.overview.review'),
+    })),
+    ...locked.map((user) => ({
+      key: `locked-${user.id}`,
+      icon: LockKeyhole,
+      kind: t('admin.overview.kind.locked'),
+      title: user.fullName,
+      body: t('admin.overview.lockedBody'),
+      to: '/admin/users?status=locked',
+      action: t('admin.overview.manage'),
+    })),
+  ].sort((a, b) => time(a.since) - time(b.since))
+  const calm = rows.length === 0
+
+  return (
+    <section
+      aria-labelledby="work-heading"
+      className={cn(
+        'relative isolate overflow-hidden rounded-[2rem] p-5 shadow-card sm:p-7',
+        calm ? 'bg-linear-140 from-seafoam-strong to-seafoam' : 'bg-linear-140 from-accent/30 via-accent-soft to-warm-band',
+      )}
+    >
+      <div className="flex items-start gap-4">
+        <span aria-hidden="true" className={cn('hidden size-12 shrink-0 items-center justify-center rounded-full sm:flex', calm ? 'bg-panel text-brand' : 'bg-accent text-fg')}>
+          {calm ? <ShieldCheck size={24} /> : <Flag size={22} />}
+        </span>
+        <div>
+          <h2 id="work-heading" className="text-[1.6rem] leading-tight font-bold tracking-tight text-brand-deep sm:text-[1.9rem]">
+            {t('admin.overview.workTitle')}
+            {!calm && <span className="ml-2 align-middle text-base font-bold text-lost tabular-nums">{rows.length}</span>}
+          </h2>
+          <p className="mt-1 text-fg">{calm ? t(mayAccounts ? 'admin.overview.calmAccounts' : 'admin.overview.calm') : t('admin.overview.workLead')}</p>
+        </div>
+      </div>
+
+      {!calm && (
+        <ul className="mt-5 flex flex-col divide-y divide-accent/25 rounded-[1.5rem] bg-panel/60 px-1 sm:px-2">
+          {rows.map((row, index) => {
+            const Icon = row.icon
+            return (
+              <li key={row.key} className="relative flex items-start gap-4 p-3 sm:items-center sm:p-4">
+                {row.photo !== undefined ? (
+                  <img src={row.photo ?? photoPlaceholder} alt="" loading="lazy" className="size-20 shrink-0 rounded-[1rem] bg-surface-muted object-cover object-[50%_35%] shadow-card sm:h-20 sm:w-28" />
+                ) : (
+                  <span aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-[1rem] bg-panel text-brand ring-1 ring-border sm:w-28">
+                    <Icon size={26} />
+                  </span>
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4">
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-block rounded-pill bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-lost">{row.kind}</span>
+                    <h3 className="mt-1 text-lg font-extrabold tracking-tight text-fg">
+                      <Link to={row.to} className="after:absolute after:inset-0 focus-visible:outline-none">{row.title}</Link>
+                    </h3>
+                    <p className="text-sm text-fg">{row.body}</p>
+                    {row.since && (
+                      <p className="mt-0.5 flex items-center gap-1 text-sm text-fg-muted">
+                        <Clock3 size={13} aria-hidden="true" />
+                        {t('staff.review.since', { time: formatRelativeTime(row.since) })}
+                      </p>
+                    )}
+                  </div>
+                  <span aria-hidden="true" className={cn('inline-flex shrink-0 items-center gap-1.5 self-start rounded-pill px-3.5 py-1.5 text-sm font-semibold md:self-center', index === 0 ? 'bg-accent text-fg' : 'bg-panel text-brand-deep ring-1 ring-border-strong')}>
+                    {row.action}
+                    <ArrowRight size={14} />
                   </span>
                 </div>
-                <Button
-                  as={Link}
-                  to="/admin/users?status=suspended"
-                  variant="secondary"
-                  size="sm"
-                  aria-label={t('admin.overview.manageName', { name: user.fullName })}
-                >
-                  {t('admin.overview.manage')}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardBody>
-    </Card>
-  )
-}
-
-/** A compact activity preview, not a list of report cards. */
-function RecentlyClosed({ reports }) {
-  return (
-    <Card>
-      <CardHeader
-        title={t('admin.overview.closed')}
-        action={
-          <Button as={Link} to="/admin/reports?status=closed" variant="ghost" size="sm">
-            {t('admin.overview.allClosed')}
-          </Button>
-        }
-      />
-      {reports.length === 0 ? (
-        <CardBody>
-          <p className="text-sm text-fg-muted">{t('admin.overview.noClosed')}</p>
-        </CardBody>
-      ) : (
-        <ul className="flex flex-col divide-y divide-border">
-          {reports.map((report) => {
-            const photo = report.photos.find((item) => item.isPrimary) ?? report.photos[0]
-
-            return (
-              // The whole row opens the report: the name is a stretched link.
-              <li
-                key={report.id}
-                className="relative flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 transition-colors hover:bg-surface has-[a:focus-visible]:bg-surface"
-              >
-                <img
-                  src={photo?.url ?? photoPlaceholder}
-                  alt=""
-                  loading="lazy"
-                  className="size-9 shrink-0 rounded-control bg-surface-muted object-cover"
-                />
-                <ReportTypeBadge reportType={report.reportType} size="sm" />
-                <Link
-                  to={`/pet/${report.id}`}
-                  className="text-sm font-semibold text-fg after:absolute after:inset-0 hover:underline"
-                >
-                  {report.petName ?? t('matching.sideFound', { species: speciesLabel(report.species).toLowerCase() })}
-                </Link>
-                <StatusBadge status={report.status} variant="pill" />
-                <span className="ml-auto text-sm whitespace-nowrap text-fg-muted">
-                  {report.location.city} · {formatCardDate(report.updatedAt)}
-                </span>
               </li>
             )
           })}
         </ul>
       )}
-    </Card>
+    </section>
+  )
+}
+
+/**
+ * The deep-teal column: this year's report volume, the case pipeline the
+ * coordinators are working (counted, not worked here), and the health check.
+ */
+function SystemAtAGlance({ year, pipeline, health }) {
+  const points = year.trend.map((row) => ({ bucket: row.bucket, value: (row.lost ?? 0) + (row.found ?? 0) }))
+
+  return (
+    <section aria-labelledby="glance-heading" className="relative isolate overflow-hidden rounded-[2rem] bg-brand-deep text-fg-inverted shadow-raised">
+      <div className="p-5 pb-3 sm:p-6 sm:pb-3">
+        <h2 id="glance-heading" className="flex items-center gap-2 text-xl font-bold">
+          <Activity size={20} className="text-seafoam" aria-hidden="true" />
+          {t('admin.overview.glance')}
+        </h2>
+        <p className="mt-3 text-sm text-seafoam">{t('admin.overview.volume', { count: year.metrics.filed_total.value })}</p>
+        <LineTrend
+          tone="dark"
+          className="mt-2"
+          points={points}
+          bucket={year.range.bucket}
+          caption={t('admin.overview.volumeCaption')}
+          empty={t('admin.overview.noVolume')}
+        />
+      </div>
+
+      <div className="m-3 mt-0 rounded-[1.5rem] bg-panel text-fg">
+        <h3 className="px-4 pt-3 text-sm font-semibold text-fg-muted">{t('admin.overview.pipeline')}</h3>
+        <ul className="divide-y divide-border px-2 pb-1">
+          {pipeline.map((row) => {
+            const Icon = row.icon
+            const inner = (
+              <>
+                <Icon size={17} className="shrink-0 text-brand" aria-hidden="true" />
+                <span className="w-7 shrink-0 text-right text-lg font-extrabold tabular-nums">{row.count}</span>
+                <span className="min-w-0 flex-1 text-sm">{t(`admin.overview.pipe.${row.key}`)}</span>
+                {row.to && <ArrowRight size={15} className="shrink-0 text-fg-muted" aria-hidden="true" />}
+              </>
+            )
+            return (
+              <li key={row.key}>
+                {row.to ? (
+                  <Link to={row.to} className="flex min-h-11 items-center gap-3 rounded-control px-2 py-2 hover:bg-surface">{inner}</Link>
+                ) : (
+                  <div className="flex min-h-11 items-center gap-3 px-2 py-2">{inner}</div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+
+      <p className="flex items-center gap-2 px-6 pb-5 text-sm">
+        <span aria-hidden="true" className={cn('size-2.5 rounded-full', health.ok ? 'bg-seafoam' : 'bg-accent')} />
+        {health.ok ? t('admin.overview.healthOk') : t('admin.overview.healthDown')}
+      </p>
+    </section>
+  )
+}
+
+/**
+ * The audit events that are governance — who changed whose access, what was
+ * moderated or removed, locks and failed sign-ins — not every sign-in.
+ */
+const GOVERNANCE = ['role_changed', 'account_suspended', 'account_reinstated', 'account_locked', 'account_unlocked',
+  'moderation_resolved', 'category_changed', 'report_removed', 'login_failed']
+
+const auditWords = (action) => (hasKey(`admin.logs.audit.${action}`) ? t(`admin.logs.audit.${action}`) : action)
+
+/**
+ * Recent administrative activity: the security record for a Super
+ * Administrator; for other levels, the moderation decisions they can see.
+ */
+function RecentActivity({ cases, audit }) {
+  const entries = audit
+    ? audit.rows.filter((row) => GOVERNANCE.includes(row.action)).slice(0, 4).map((row) => ({
+        key: `a${row.audit_id}`,
+        title: auditWords(row.action),
+        who: row.actor?.full_name ?? t('admin.logs.notSignedIn'),
+        when: row.created_at,
+        failed: row.outcome === 'failure',
+      }))
+    : cases
+        .filter((item) => item.moderationCase.status !== 'open' && item.moderationCase.resolvedAt)
+        .sort((a, b) => time(b.moderationCase.resolvedAt) - time(a.moderationCase.resolvedAt))
+        .slice(0, 4)
+        .map(({ moderationCase, report }) => ({
+          key: `m${moderationCase.id}`,
+          title: t(`admin.state.moderation.${moderationCase.status}`),
+          who: report.petName ?? t('editReport.foundReport'),
+          when: moderationCase.resolvedAt,
+        }))
+
+  return (
+    <section aria-labelledby="recent-heading" className="rounded-[1.75rem] bg-panel/80 p-5 shadow-card ring-1 ring-black/5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="recent-heading" className="flex items-center gap-2 text-xl font-bold text-brand-deep">
+          <Clock3 size={20} aria-hidden="true" />
+          {t(audit ? 'admin.overview.recentAudit' : 'admin.overview.recentModeration')}
+        </h2>
+        <Link to={audit ? '/admin/logs?tab=security' : '/admin/moderation'} className="inline-flex items-center gap-1.5 font-semibold text-brand-hover hover:underline">
+          {t(audit ? 'admin.overview.viewAudit' : 'admin.overview.viewModeration')}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      {entries.length === 0 ? (
+        <p className="mt-3 text-fg-muted">{t('admin.overview.noRecent')}</p>
+      ) : (
+        <ol className="relative mt-5 grid gap-5 sm:grid-cols-2">
+                    {entries.map((entry) => (
+            <li key={entry.key} className="relative flex gap-3">
+              <span aria-hidden="true" className={cn('mt-1 size-3 shrink-0 rounded-full', entry.failed ? 'bg-accent' : 'bg-brand')} />
+              <div className="min-w-0">
+                <p className="font-semibold text-fg">{entry.title}</p>
+                <p className="text-sm text-fg">{entry.who}</p>
+                <p className="text-sm text-fg-muted">{formatDateTime(entry.when)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   )
 }

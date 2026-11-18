@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, ShieldAlert, UserCog, UserRound, Users } from 'lucide-react'
-import { Button, EmptyState, LoadingSkeleton, Select, SidePanel, Textarea } from '@/components/ui'
+import { Search, Users } from 'lucide-react'
+import { Button, LoadingSkeleton, Select, SidePanel, Textarea } from '@/components/ui'
 import { Avatar } from '@/components/Avatar'
-import { StatTile } from '@/components/StatTile'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { PageHeader } from '@/components/PageHeader'
+import { AdminHeader } from './AdminHeader'
+import { AdminEmpty } from './AdminEmpty'
 import { ADMIN_LEVELS, ADMIN_LEVEL_LABELS, CAPABILITIES, ROLES, ROLE_LABELS, roleLabel } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { useWorkspaceUser } from '@/hooks/useWorkspaceUser'
@@ -53,12 +53,22 @@ export function AdminUsersPage() {
   // (Correction 6). The server checks every request again.
   const currentUser = useWorkspaceUser()
   const mayManageAdmins = can(currentUser, CAPABILITIES.MANAGE_ADMINS)
-  const [search, setSearch] = useState('')
-  const [roleFilter, setRoleFilter] = useState('')
-  // The Overview's "Manage" link arrives as ?status=suspended.
+  // Search, role and status live in the address (Admin Control Center), so a
+  // filtered list can be linked to and survives a reload. The Overview's
+  // "Manage" link arrives as ?status=locked.
   const [params, setParams] = useSearchParams()
+  const search = params.get('q') ?? ''
+  const roleFilter = params.get('role') ?? ''
   const statusFilter = params.get('status') ?? ''
-  const setStatusFilter = (value) => setParams(value ? { status: value } : {}, { replace: true })
+  const setParam = (key) => (value) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
+  const setSearch = setParam('q')
+  const setRoleFilter = setParam('role')
+  const setStatusFilter = setParam('status')
   const [asking, setAsking] = useState(null) // { user, kind: 'role'|'status'|'unlock', role?, level?, reason? }
   const [isBusy, setIsBusy] = useState(false)
   const [actionError, setActionError] = useState(null)
@@ -66,13 +76,20 @@ export function AdminUsersPage() {
   // the rest of it lives, without losing the list behind it.
   const [viewing, setViewing] = useState(null)
 
+  const users = data?.users ?? []
+  const attention = users.filter((user) => user.accountStatus !== 'active').length
   const header = (
-    <PageHeader
-      icon={Users}
-      eyebrow={t('shell.access.eyebrow')}
-      title={t('nav.users')}
-      description={t('admin.users.description')}
-      breadcrumb={[{ label: t('shell.workspace.admin'), to: '/admin' }, { label: t('nav.users') }]}
+    <AdminHeader
+      title={t('nav.usersRoles')}
+      lead={
+        data
+          ? t('admin.users.lead', {
+              count: users.length,
+              members: users.filter((user) => user.role === ROLES.USER).length,
+              staff: users.filter((user) => user.role !== ROLES.USER).length,
+            })
+          : t('admin.users.description')
+      }
     />
   )
 
@@ -96,7 +113,6 @@ export function AdminUsersPage() {
     )
   }
 
-  const { users } = data
   const needle = search.trim().toLowerCase()
   const isFiltering = Boolean(needle || roleFilter || statusFilter)
 
@@ -109,11 +125,7 @@ export function AdminUsersPage() {
     )
   })
 
-  const clearFilters = () => {
-    setSearch('')
-    setRoleFilter('')
-    setStatusFilter('')
-  }
+  const clearFilters = () => setParams({}, { replace: true })
 
   const commit = async () => {
     setIsBusy(true)
@@ -148,42 +160,19 @@ export function AdminUsersPage() {
     <div className="flex flex-col gap-6">
       {header}
 
-      {/* Four counts, each one a question an administrator opens this page to
-          answer. They are small numbers because the system is small; a count
-          of 10 is a fact, not an embarrassment, and hiding it would only mean
-          counting the rows by hand.
-          
-          "Needs attention" is the one that earns its place: suspended and
-          locked accounts are the two states somebody is waiting on, and they
-          are otherwise three filter clicks apart. */}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <li className="contents">
-          <StatTile icon={Users} label={t('admin.overview.accounts')} value={users.length} />
-        </li>
-        <li className="contents">
-          <StatTile
-            icon={UserRound}
-            label={t('admin.users.members')}
-            value={users.filter((user) => user.role === ROLES.USER).length}
-          />
-        </li>
-        <li className="contents">
-          <StatTile
-            icon={UserCog}
-            label={t('admin.users.staffAdmins')}
-            value={users.filter((user) => user.role !== ROLES.USER).length}
-          />
-        </li>
-        <li className="contents">
-          <StatTile
-            icon={ShieldAlert}
-            label={t('admin.users.needAttention')}
-            value={users.filter((user) => user.accountStatus !== 'active').length}
-          />
-        </li>
-      </ul>
+      {attention > 0 && (
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter ? '' : 'suspended')}
+          className="flex items-center gap-3 self-start rounded-pill bg-accent-soft px-4 py-2 text-sm font-semibold text-fg ring-1 ring-accent/40 hover:bg-accent/25"
+        >
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />
+          {t('admin.users.attentionLine', { count: attention })}
+        </button>
+      )}
 
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem_13rem]">
+      {/* One filter band. */}
+      <div className="grid gap-2.5 rounded-[1.5rem] bg-seafoam p-3 sm:grid-cols-[minmax(0,1fr)_13rem_13rem] sm:p-4">
         <label className="relative">
           <span className="sr-only">{t('admin.users.search')}</span>
           <Search
@@ -196,7 +185,7 @@ export function AdminUsersPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('admin.users.placeholder')}
-            className="h-10 w-full rounded-control border border-border-strong bg-panel pr-3 pl-9 text-sm text-fg placeholder:text-fg-muted"
+            className="h-11 w-full rounded-pill border border-border-strong bg-panel pr-4 pl-9 text-sm text-fg placeholder:text-fg-muted"
           />
         </label>
         <Select
@@ -234,21 +223,16 @@ export function AdminUsersPage() {
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={t('admin.users.noMatch')}
-          description={t('admin.users.noMatchBody')}
-          action={
-            <Button variant="secondary" onClick={clearFilters}>
-              {t('staff.reports.clear')}
-            </Button>
-          }
-        />
+        <AdminEmpty icon={Users} title={t('admin.users.noMatch')} body={t('admin.users.noMatchBody')}>
+          <Button variant="secondary" className="rounded-pill" onClick={clearFilters}>
+            {t('staff.reports.clear')}
+          </Button>
+        </AdminEmpty>
       ) : (
         <>
           {/* Phones and tablets: one management card per account. A five-column
               table squeezed to 390px is unreadable and scrolls sideways. */}
-          <ul className="flex flex-col gap-3 rounded-card bg-sunken/60 p-3 lg:hidden">
+          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:hidden">
             {visible.map((user) => (
               <UserCard
                 key={user.id}
@@ -260,10 +244,10 @@ export function AdminUsersPage() {
             ))}
           </ul>
 
-          <div className="hidden rounded-card bg-sunken/60 p-3 lg:block">
-            <div className="rounded-card border border-border bg-panel">
+          <div className="hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:block">
+            <div>
             <table className="w-full text-left text-sm">
-              <thead className="sticky top-0 z-10 border-b border-border bg-surface-muted text-fg shadow-[0_1px_0_var(--color-border)] [&>tr>th:first-child]:rounded-tl-card [&>tr>th:last-child]:rounded-tr-card">
+              <thead className="sticky top-0 z-10 border-b border-border bg-surface text-fg-muted shadow-[0_1px_0_var(--color-border)] [&>tr>th:first-child]:rounded-tl-[1.5rem] [&>tr>th:last-child]:rounded-tr-[1.5rem]">
                 <tr>
                   <th scope="col" className="px-4 py-2.5 font-semibold">
                     {t('admin.users.user')}
@@ -539,8 +523,8 @@ function RowActions({ user, isSelf, mayManageAdmins, onAsk }) {
       )}
       <Button
         size="sm"
-        variant="secondary"
-        className={isSuspended ? undefined : 'border-danger/45 text-danger-hover! hover:bg-danger-soft!'}
+        variant={isSuspended ? 'secondary' : 'ghost'}
+        className={isSuspended ? undefined : 'text-danger-hover! hover:bg-danger-soft!'}
         onClick={() => onAsk({ user, kind: 'status' })}
       >
         {isSuspended ? t('admin.users.reinstate') : t('admin.users.suspend')}
@@ -553,7 +537,7 @@ function RowActions({ user, isSelf, mayManageAdmins, onAsk }) {
 /** One account as a card, for narrower screens. */
 function UserCard({ user, isSelf, mayManageAdmins, onAsk }) {
   return (
-    <li className="flex flex-col gap-3 rounded-card border border-border bg-panel p-4 shadow-card">
+    <li className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
         <Avatar name={user.fullName} />
         <div className="min-w-0 flex-1">

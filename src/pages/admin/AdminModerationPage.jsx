@@ -12,7 +12,7 @@ import {
   Textarea,
 } from '@/components/ui'
 import { Avatar } from '@/components/Avatar'
-import { PageHeader } from '@/components/PageHeader'
+import { AdminHeader } from './AdminHeader'
 import { ReportTypeBadge } from '@/components/ReportTypeBadge'
 import { StatusBadge } from '@/components/StatusBadge'
 import { CAPABILITIES, MODERATION_REASON_LABELS } from '@/constants'
@@ -72,13 +72,7 @@ export function AdminModerationPage() {
   const outcomeRef = useRevealWhen(outcome)
 
   const header = (
-    <PageHeader
-      icon={Flag}
-      eyebrow={t('shell.access.eyebrow')}
-      title={t('nav.moderation')}
-      description={t('admin.moderation.description')}
-      breadcrumb={[{ label: t('shell.workspace.admin'), to: '/admin' }, { label: t('nav.moderation') }]}
-    />
+    <AdminHeader title={t('nav.moderation')} lead={t('admin.moderation.description')} />
   )
 
   if (isLoading) {
@@ -109,7 +103,7 @@ export function AdminModerationPage() {
     <div className="flex flex-col gap-6">
       {header}
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('admin.moderation.queue')}>
+      <div className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t('admin.moderation.queue')}>
         {TABS.map((id) => {
           const item = { id }
           const isSelected = tab === item.id
@@ -124,10 +118,10 @@ export function AdminModerationPage() {
               aria-controls="moderation-panel"
               onClick={() => setTab(item.id)}
               className={cn(
-                'inline-flex items-center gap-2 rounded-pill border px-3.5 py-1.5 text-sm transition-colors',
+                'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-pill px-4 text-sm whitespace-nowrap transition-colors',
                 isSelected
-                  ? 'border-brand-soft bg-brand-soft font-semibold text-brand-hover'
-                  : 'border-border-strong bg-panel text-fg-muted hover:text-fg',
+                  ? 'bg-brand-deep font-bold text-fg-inverted'
+                  : 'bg-panel/70 text-fg ring-1 ring-border hover:bg-panel',
               )}
             >
               {t(`admin.state.moderation.${item.id}`)}
@@ -349,7 +343,8 @@ function ModerationCase({ moderationCase, report, reporter, reportedBy, admin, o
                 )}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                   <Button
-                    variant="danger"
+                    variant="secondary"
+                    className="text-danger-hover! hover:bg-danger-soft!"
                     disabled={Boolean(busyAction) || !note.trim()}
                     onClick={() => setAsking('remove')}
                   >
@@ -361,10 +356,10 @@ function ModerationCase({ moderationCase, report, reporter, reportedBy, admin, o
                       (Correction 6); a Moderator removes the report only. */}
                   {can(viewer, CAPABILITIES.MANAGE_ACCOUNTS) && (
                     <Button
-                      variant="danger"
+                      variant="secondary"
                       disabled={Boolean(busyAction) || !note.trim()}
                       onClick={() => setAsking('suspend')}
-                      className="sm:ml-auto"
+                      className="text-danger-hover! hover:bg-danger-soft! sm:ml-auto"
                     >
                       <Lock size={16} aria-hidden="true" />
                       {t('admin.moderation.decisions.suspend')}
