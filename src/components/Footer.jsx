@@ -34,14 +34,14 @@ const COLUMNS = [
     key: 'about',
     links: [
       { to: '/about', key: 'aboutUs' },
-      { to: '/about', key: 'howItWorks' },
+      { to: '/about#journey', key: 'howItWorks' },
     ],
   },
   {
     key: 'help',
     links: [
       { to: '/help', key: 'helpSafety' },
-      { to: '/help', key: 'safeHandovers' },
+      { to: '/help#safety', key: 'safeHandovers' },
       { to: '/privacy', key: 'privacy' },
       // Correction 7: what Paws&Found is not, in full.
       { to: '/disclaimer', key: 'disclaimer' },

@@ -52,7 +52,7 @@ export default {
     ctaBody: 'Bawat report ay nakatutulong sa isang taong naghahanap ng kanyang alaga.',
     ctaButton: 'Mag-report o maghanap ngayon',
     copyright:
-      '© 2026 Paws&Found. Akademikong proyekto para sa Web Systems and Technologies 2. Kathang-isip na demo data ang lahat ng alaga, tao at report na ipinapakita.',
+      '© 2026 Paws&Found. Akademikong proyekto para sa ITS120P — Application Development and Emerging Technologies. Kathang-isip na demo data ang lahat ng alaga, tao at report na ipinapakita.',
     notice:
       'Isang akademiko at hindi pangkomersyal na proyekto. Hindi nagpoproseso ang Paws&Found ng anumang bayad o transaksyong pinansyal, at wala itong kaugnayan sa anumang ahensya ng gobyerno o organisasyon para sa kapakanan ng hayop. <link>Basahin ang disclaimer</link>.',
   },

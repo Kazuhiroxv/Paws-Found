@@ -21,7 +21,7 @@ const ROOT = path.join(import.meta.dirname, '..', 'src')
 /** Not translated on purpose. Kept short and explained in docs/localization.md. */
 const ALLOW = [
   'Paws&Found', 'Paws&amp;Found', 'OpenStreetMap', 'PSGC', 'GCash', 'AM', 'PM', 'JPEG', 'PNG', 'WebP', 'MB',
-  'Metro Manila', 'Mapúa University', 'ITS122P', 'Group 3', 'English', 'Filipino', 'Admin', 'Email', 'Logs',
+  'Metro Manila', 'Mapúa University', 'ITS122P', 'ITS120P', 'Group 3', 'English', 'Filipino', 'Admin', 'Email', 'Logs',
   'Super Administrator', 'Pet Coordinator', 'Moderator', 'Manager', 'Administrator',
 ]
 

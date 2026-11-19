@@ -54,7 +54,7 @@ export default {
     ctaBody: 'Every report helps somebody find the pet they are looking for.',
     ctaButton: 'Report or search now',
     copyright:
-      '© 2026 Paws&Found. Academic project for Web Systems and Technologies 2. All pets, people and reports shown are fictional demonstration data.',
+      '© 2026 Paws&Found. Academic project for ITS120P — Application Development and Emerging Technologies. All pets, people and reports shown are fictional demonstration data.',
     notice:
       'An academic, non-commercial project. Paws&Found does not process payments or financial transactions and is not affiliated with any government agency or animal welfare organisation. <link>Read the disclaimer</link>.',
   },

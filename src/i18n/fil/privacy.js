@@ -104,7 +104,7 @@ export default {
   who: {
     title: 'Kung sino kami',
     body: [
-      'Ang Paws&Found ay proyekto ng mga estudyante para sa ITS122P — Web Systems and Technologies 2, seksyon AM5, Group 3. Gawain ito sa kurso, hindi komersyal na serbisyo, at pinapatakbo ito ng limang estudyante, hindi ng isang kumpanya.',
+      'Ang Paws&Found ay proyekto ng mga estudyante para sa ITS120P — Application Development and Emerging Technologies. Gawain ito sa kurso, hindi komersyal na serbisyo, at pinapatakbo ito ng limang estudyante, hindi ng isang kumpanya.',
       'Kathang-isip ang lahat ng alaga, tao at pangyayari sa demo data. Ang mga tanong tungkol sa impormasyon mo, o ang kahilingang makita, maitama o maalis ito, ay ipadala sa project team:',
     ],
     contact: 'Kontak para sa privacy',

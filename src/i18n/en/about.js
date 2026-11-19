@@ -1,77 +1,70 @@
-/** About Paws&Found. */
+/** About Paws&Found — the journey home (Help & About editorial pass, 2026-11-18). */
 export default {
-  eyebrow: 'About Paws&Found',
   title: 'Helping lost pets find their way home.',
-  lead: 'Paws&Found brings lost and found reports into one structured community system, so they can be searched, compared and verified instead of scrolled past. It is built by five students for the neighbourhoods they live in.',
+  lead: 'Paws&Found brings lost and found reports into one structured community system, so they can be searched, compared and verified instead of scrolled past.',
   whyTitle: 'Why Paws&Found exists',
-  whyBody: 'A missing pet is an emergency with no obvious place to go.',
   whyP1:
-    'When a pet goes missing, the search usually happens across scattered social media posts. Information is written differently every time, searching by characteristics is difficult, location is rarely structured, and a lost report and a matching found report can sit on two different platforms without anyone noticing.',
-  whyP2: 'Paws&Found puts those reports in one place, in one shape, so they can actually be compared.',
+    'When a pet goes missing, the search usually happens across scattered social media posts. Each one describes the pet differently, the place is rarely clear, and a lost report and the found report that answers it can sit on two different pages without anyone noticing.',
+  whyPull: 'Lost and found posts are scattered. Paws&Found gives the community one place to search and respond.',
   introAlt: 'Someone crouching to greet a tan Aspin on a narrow residential street, with houses and a tricycle behind them.',
-  changesTitle: 'What changes',
-  changesBody: 'The same community effort, given a structure it can be searched with.',
-  today: 'Today',
-  withUs: 'With Paws&Found',
-  problems: {
-    scattered: 'Scattered posts',
-    scatteredBody: 'A lost pet is posted to several community pages, then buried by the next day of posts.',
-    incomplete: 'Incomplete information',
-    incompleteBody: 'Every post describes a pet differently, and the details that identify one are often missing.',
-    hidden: 'Hard-to-find matches',
-    hiddenBody: 'A lost report and the found report that answers it can sit on two platforms, unnoticed.',
+  journeyTitle: 'The journey home',
+  journeyLead: 'Four steps between a report and a pet back where it belongs. People act at every one of them.',
+  journey: {
+    report: 'Report',
+    reportWho: 'A community member',
+    reportBody: 'Files a lost or found report: what the pet looks like, the area, the date, and photos.',
+    reportAlt: 'A small brown Shih Tzu sitting on a tiled floor',
+    review: 'Review',
+    reviewWho: 'A Pet Coordinator',
+    reviewBody: 'Checks every new report — and every later change to a published one — before the public sees it.',
+    reviewAlt: 'A brown dog with a red collar photographed on a doormat',
+    compare: 'Compare',
+    compareWho: 'Paws&Found',
+    compareBody: 'Compares the details and photos of lost and found reports, and suggests a possible match. A suggestion, not proof.',
+    compareAlt: 'Two photographs side by side: a lost Shih Tzu and a found dog that looks like it',
+    home: 'Verify and return',
+    homeWho: 'The reporters, with a Pet Coordinator',
+    homeBody: 'Ownership is checked before a match is confirmed and a handover is arranged between the two of them.',
+    homeAlt: 'A dog back home at an open doorway',
   },
-  changes: {
-    central: 'Centralised reports',
-    centralBody:
-      'One structured form for lost and found reports: species, breed, colour, size, distinctive features, date and area.',
-    location: 'Location search',
-    locationBody:
-      'Reports carry an approximate area, so they can be filtered and browsed on a map instead of read one by one.',
-    matches: 'Possible matches',
-    matchesBody:
-      'When a lost and a found report share enough details, the system raises a possible match and shows exactly what lined up.',
-    verify: 'Coordinator verification',
-    verifyBody:
-      'A possible match is a suggestion, never a conclusion. A Pet Coordinator helps verify ownership before a handover is arranged.',
-  },
-  localTitle: 'Built for the Philippine community',
-  localBody: 'Three decisions that are specific to where this is used, rather than a theme applied over a generic system.',
+  coordinatorsTitle: 'What a Pet Coordinator does',
+  coordinators: [
+    'Reviews new reports, and changes to published ones, before they go public.',
+    'Checks a possible match when a reporter asks, and can ask both sides for more information.',
+    'Confirms or rules out ownership, and sees contact details only when a handover needs them.',
+  ],
+  coordinatorsNot: 'Coordinators do not take custody of animals or attend handovers. Administrators look after accounts, moderation and the system itself, at three levels of access.',
+  techTitle: 'Help from technology. Decisions by people.',
+  techLead: 'Paws&Found uses technology to make reports easier to file and to compare, and keeps every decision with a person.',
+  tech: [
+    { title: 'Suggestions while you report', body: 'When it is switched on, AI can suggest details from a photo or from your own words. You choose what to keep.' },
+    { title: 'Two ways of comparing', body: 'A rules-based match score compares report details; visual similarity compares photos. Neither one is proof.' },
+    { title: 'Hints for coordinators', body: 'Review hints point out missing details or a photo used elsewhere. The coordinator decides what to do.' },
+  ],
+  techHelpTitle: 'What technology can help with',
+  techPeopleTitle: 'What still needs a person',
+  people: [
+    { title: 'Publication', body: 'A Pet Coordinator approves every report, and every change to one, before it goes public.' },
+    { title: 'Ownership', body: 'Proof of ownership is checked by a Pet Coordinator with both reporters.' },
+    { title: 'The match itself', body: 'Only a person confirms a possible match or rules it out.' },
+  ],
+  techRule: 'AI suggests. A person confirms.',
+  techNever: 'AI never publishes, rejects, verifies ownership or confirms a match, and every AI feature has a way to work without it.',
+  localTitle: 'Built for here',
   local: {
-    barangay: 'Barangay-level areas',
-    barangayBody:
-      'A location is a city and an approximate area, never an address — which is how people describe where a pet was last seen, and it keeps a home off a public page.',
-    terms: 'Local pet terminology',
-    termsBody:
-      'Breed is an open field, not a fixed list, so Aspin and Puspin are as reportable as any pedigree. Nobody has to pick the nearest foreign breed.',
-    mobile: 'Mobile-first reporting',
-    mobileBody:
-      'Every page is built for a phone first, because that is where a report gets filed — usually outdoors, usually in a hurry, usually one-handed.',
-  },
-  rolesTitle: 'Who uses Paws&Found',
-  rolesBody: 'Three roles, with different things to do and different things they are allowed to see.',
-  roles: {
-    members: 'Owners and finders',
-    membersBody: 'File reports, follow them, review possible matches, and mark a pet returned.',
-    coordinators: 'Pet Coordinators',
-    coordinatorsBody:
-      'Review every new report before it is published, review possible matches, and help verify ownership before a handover.',
-    administrators: 'Administrators',
-    administratorsBody:
-      'Manage accounts and pet categories, and moderate published reports that are false or misleading.',
-  },
-  flowTitle: 'How a report moves',
-  flow: {
-    submit: 'A member files a lost or found report.',
-    review: 'A Pet Coordinator reviews it before anyone else can see it.',
-    publish: 'Once approved it is published, and compared with other reports.',
-    verify: 'A Pet Coordinator verifies any possible match before a handover.',
+    barangay: 'Familiar places',
+    barangayBody: 'A location is a city and an approximate area — how people actually describe where a pet was seen — never a home address.',
+    terms: 'Pets as people describe them',
+    termsBody: 'Breed is an open field, so an Aspin or a Puspin is as reportable as any pedigree.',
+    mobile: 'From the phone in your hand',
+    mobileBody: 'Every page is built for a phone first, because that is where a report gets filed — usually outdoors, usually in a hurry.',
   },
   buildTitle: 'About this build',
   buildBody:
-    'Paws&Found is a student project for Web Systems and Technologies 2. Every pet, person, report and reunion shown in it is fictional demonstration data.',
+    'Paws&Found is a student project for ITS120P — Application Development and Emerging Technologies. Every pet, person, report and reunion shown in it is fictional demonstration data.',
   academic:
     'It is academic and non-commercial: Paws&Found does not process payments or financial transactions, and it is not affiliated with any government agency, animal welfare organisation, veterinary clinic or pet business.',
   readDisclaimer: 'Read the disclaimer',
-  readSafety: 'Help and safety',
+  closingTitle: 'Every report helps someone find their way home.',
+  closing: { report: 'Report a lost pet', found: 'Report a found pet', explore: 'Explore reports', help: 'Help & safety' },
 }

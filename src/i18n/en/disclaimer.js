@@ -14,7 +14,7 @@ export default {
     academic: {
       title: 'An academic, non-commercial project',
       body: [
-        'Paws&Found was built by Computer Science students — Group 3 of ITS122P, Web Systems and Technologies 2, at Mapúa University — as coursework. It is a non-commercial project: nobody pays to use it, and it is not run for profit.',
+        'Paws&Found was built by Computer Science students in ITS120P — Application Development and Emerging Technologies, at Mapúa University — as coursework. It is a non-commercial project: nobody pays to use it, and it is not run for profit.',
       ],
     },
     payments: {

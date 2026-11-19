@@ -12,7 +12,7 @@ export default {
     academic: {
       title: 'Akademiko at hindi pangkomersyal na proyekto',
       body: [
-        'Ginawa ang Paws&Found ng mga estudyante ng Computer Science — ang Group 3 ng ITS122P, Web Systems and Technologies 2, sa Mapúa University — bilang gawain sa kurso. Hindi ito pangkomersyal: walang nagbabayad para gamitin ito, at hindi ito pinapatakbo para kumita.',
+        'Ginawa ang Paws&Found ng mga estudyante ng Computer Science sa ITS120P — Application Development and Emerging Technologies, sa Mapúa University — bilang gawain sa kurso. Hindi ito pangkomersyal: walang nagbabayad para gamitin ito, at hindi ito pinapatakbo para kumita.',
       ],
     },
     payments: {

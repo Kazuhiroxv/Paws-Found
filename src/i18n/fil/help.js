@@ -1,165 +1,183 @@
-/** Tulong at kaligtasan ng komunidad. */
+/** Tulong — gabay sa paggamit (Help & About editorial pass, 2026-11-18). */
 export default {
-  eyebrow: 'Gabay at kaligtasan',
-  title: 'Tulong at kaligtasan ng komunidad',
-  description:
-    'Paano mag-file ng report na nakatutulong, paano sinusuri ang isang tugma, at paano manatiling ligtas sa pag-aayos ng pag-aabot.',
+  title: 'Paano ka namin matutulungan?',
+  lead: 'Praktikal na gabay sa pag-report ng alaga, pag-unawa sa posibleng tugma, at ligtas na pag-aabot.',
   searchLabel: 'Maghanap sa tulong',
-  placeholderLong: 'Maghanap ng paksa, hal. kwelyo, tugma o pag-aabot',
-  placeholderShort: 'Maghanap ng paksa',
-  topicsLabel: 'Mga paksa ng tulong',
-  topicsMatch: { one: '{count} paksa ang tugma sa {query}', other: '{count} paksa ang tugma sa {query}' },
-  topicsCount: { one: '{count} paksa', other: '{count} paksa' },
-  safetyTitle: 'Bago ka makipagkita kaninuman',
-  safetyBody:
-    'Apat na bagay na dapat ayusin bago ang pag-aabot. Para ito sa kukuha man o magbabalik ng alaga.',
-  rules: {
-    public: 'Makipagkita sa pampublikong lugar, at magsama ng kakilala',
-    publicBody:
-      'Barangay hall, beterinaryong klinika, mataong kapihan. Walang dahilan para sa bahay ng sinuman gawin ang pag-aabot.',
-    daylight: 'Sa liwanag ng araw lang',
-    daylightBody: 'Ayusin ito sa oras na bukas ang napiling lugar at may ibang tao sa paligid.',
-    holdBack: 'Magtago ng isang detalye',
-    holdBackBody:
-      'Kung nakatagpo ka ng alaga, itago mo ang isang palatandaan. Masasabi ito ng tunay na may-ari.',
-    onPlatform: 'Panatilihin ito sa Paws&Found',
-    onPlatformBody:
-      'Kung may nagpupumilit na ilipat ang usapan sa pribado bago mapatunayan ang pagmamay-ari, dahilan iyon para magdahan-dahan.',
+  placeholderLong: 'Maghanap, hal. larawan, tugma, pag-aabot o naka-lock na account',
+  placeholderShort: 'Maghanap sa tulong',
+  resultsMatch: { one: '{count} sagot ang tugma sa “{query}”', other: '{count} sagot ang tugma sa “{query}”' },
+  resultsNone: 'Walang sagot na tugma sa “{query}”. Subukan ang ibang salita, o tingnan ang mga paksa sa ibaba.',
+  clearSearch: 'Burahin ang hinahanap',
+  tasksLabel: 'Mga karaniwang gawain',
+  tasks: {
+    lost: 'I-report ang nawawalang alaga',
+    found: 'I-report ang natagpuang alaga',
+    browse: 'Tingnan ang mga report',
+    mine: 'Mga Report Ko',
   },
-  custody:
-    'Hindi kumukuha ng kustodiya ng anumang hayop ang Paws&Found at hindi ito dumadalo sa pag-aabot. Tumutulong ang isang Pet Coordinator na patunayan ang pagmamay-ari bago magpalitan ng detalye ng pakikipag-ugnayan, pero kayong dalawa ang magkikita — kaya sulit basahin ang apat na ito.',
-  topics: {
-    'reporting-lost': {
-      title: 'Pag-report ng nawawalang alaga',
-      summary: 'Ang dapat isama para makilala ng ibang tao ang alaga mo.',
-      faqs: [
-        {
-          q: 'Aling mga detalye ang talagang nakatutulong?',
-          a: 'Ang mga masusuri agad ng ibang tao: kulay at mga marka, laki, kwelyo, at anumang kakaiba gaya ng peklat, baluktot na tainga o maikling buntot. Ibigay ang lugar sa halip na eksaktong address, pati ang petsa at tinatayang oras.',
-        },
-        {
-          q: 'Kailangan ko ba ng larawan?',
-          a: 'Hindi, pero ito ang pinakakapaki-pakinabang na maidadagdag mo. Ang malinaw at maliwanag na larawan ng buong hayop ang nakikilala ng mga tao, at ang kinukumpara ng coordinator sa report ng natagpuang alaga.',
-        },
-        {
-          q: 'Kailan lalabas sa publiko ang report ko?',
-          a: 'Kapag nasuri at naaprubahan na ito ng isang Pet Coordinator. Hanggang doon, ikaw at ang mga Pet Coordinator lang ang nakakakita nito, at hindi pa ito ikinukumpara sa ibang report. Kung hindi ito maaprubahan, sasabihin sa iyo kung bakit, at maaari mo itong i-edit at ipasa ulit.',
-        },
-        {
-          q: 'Maaari ko bang i-edit ang report pagkatapos itong i-file?',
-          a: 'Oo. Nakalista ang mga report mo sa Mga Report Ko, at maaari mong i-update ang mga detalye o markahang naibalik na ang alaga anumang oras.',
-        },
-      ],
+  topicsLabel: 'Mga paksa ng tulong',
+  rail: {
+    reporting: 'Pag-report',
+    matches: 'Mga tugma',
+    verification: 'Beripikasyon',
+    safety: 'Kaligtasan',
+    privacy: 'Privacy',
+    account: 'Account',
+    questions: 'Mga tanong',
+  },
+  reporting: {
+    title: 'Pag-report ng alaga',
+    lead: 'Epektibo ang report kapag nakikilala ng ibang tao ang hayop mula rito. Ito ang mga bahaging pinakamahalaga.',
+    lostTitle: 'Nawawala',
+    lostBody:
+      'Ibigay ang mga detalyeng masusuri agad ng ibang tao: kulay at mga marka, laki, kwelyo, at anumang kakaiba gaya ng peklat, baluktot na tainga o maikling buntot. Idagdag ang lugar kung saan huling nakita ang alaga mo, ang petsa at tinatayang oras.',
+    foundTitle: 'Natagpuan',
+    foundBody:
+      'Hindi mo kailangan ng pangalan — hindi kailanman humihingi nito ang report ng natagpuan. Sapat na ang uri ng hayop, kulay, laki at kung saan mo ito natagpuan. Magtago ng isang palatandaan, para masabi ito ng tunay na may-ari mamaya.',
+    photoTitle: 'Larawang nakatutulong',
+    photoAlt: 'Isang maliit na kulay-tsokolateng Shih Tzu na nakaupo sa sahig na may tiles, kita ang buong katawan',
+    photoLabels: ['Buong hayop', 'Maliwanag', 'Malinaw na marka', 'Ibang anggulo'],
+    photoTips: [
+      'Ipakita ang buong hayop hangga’t maaari.',
+      'Gumamit ng liwanag ng araw o maliwanag na silid kung maaari.',
+      'Isama ang mga markang nagpapaiba sa alaga mo.',
+      'Magdagdag ng ibang anggulo kung may hindi nakuha ang isang larawan.',
+    ],
+    locationTitle: 'Lugar, hindi address',
+    locationBody:
+      'Lungsod at tinatayang lugar ang ipinapakita ng report, hindi kailanman address ng bahay. Ganito inilalarawan ng mga tao kung saan nakita ang alaga, at hindi nito inilalantad ang bahay mo sa pampublikong pahina.',
+    reviewTitle: 'Sinusuri bago ilathala',
+    reviewBody:
+      'Sinusuri ng isang Pet Coordinator ang bawat bagong report bago ito makita ng iba. Kung hindi ito maaprubahan, sasabihin sa iyo kung bakit, at maaari mo itong i-edit at ipasa ulit.',
+    revisionsTitle: 'Pagbabago sa nakalathalang report',
+    revisionsBody:
+      'Dumadaan muna sa isang Pet Coordinator ang mga pagbabago sa nakalathalang report. Hangga’t hindi naaaprubahan, ang naaprubahang bersyon pa rin ang nakikita ng iba. Habang may bukas na posibleng tugma, hindi binabago ang mga detalye para manatiling tama ang tugma.',
+    draftsTitle: 'Hindi pa tapos?',
+    draftsBody: 'Gamitin ang I-save ang draft at tapusin ito mamaya sa Mga Report Ko. Hindi kasama sa draft ang mga larawan — idagdag ulit ang mga ito bago mo ipasa.',
+  },
+  matches: {
+    title: 'Pag-unawa sa posibleng tugma',
+    lead: 'Kapag magkahawig ang report ng nawawala at ng natagpuan, maaaring imungkahi ng Paws&Found na iisang alaga ang mga ito. Tatlong magkaibang bagay ang nasa likod ng mungkahing iyon.',
+    scoreTitle: 'Match score',
+    scoreOf: 'Mga detalye ng report',
+    scoreBody:
+      'Kinukumpara ang sinasabi ng dalawang report: uri ng hayop, lahi, kulay, laki, ang lapit ng mga lugar at petsa, at mga natatanging katangian. Ipinapakita ng bawat tugma kung aling mga detalye ang nagtugma at alin ang hindi.',
+    visualTitle: 'Visual similarity',
+    visualOf: 'Mga larawan ng alaga',
+    visualBody:
+      'Kinukumpara ang mga larawan sa dalawang report. Lumalabas ito kapag may larawan ang dalawa, at maaaring may tulong ng AI. Hindi patunay ang magkahawig na larawan na iisang alaga ang nasa dalawang report.',
+    possibleTitle: 'Posibleng Tugma',
+    possibleOf: 'Mungkahi, hindi patunay',
+    possibleBody:
+      'Mungkahi na maaaring magkaugnay ang dalawang report — hindi kailanman konklusyon. Maaari mong sabihing maaaring alaga mo ito, o na hindi.',
+    lostLabel: 'Report ng nawawala',
+    foundLabel: 'Report ng natagpuan',
+    evidence: 'Ang nag-uugnay sa dalawang report',
+    flowSteps: ['Nagmumungkahi ang Paws&Found', 'Tumutugon ang mga nag-report', 'Nagpapatunay ang isang Pet Coordinator'],
+    nextTitle: 'Ang susunod na mangyayari',
+    nextBody:
+      'Kapag humiling ang isang nag-report na suriin ang tugma, sinusuri ng isang Pet Coordinator ang dalawang report, maaaring humingi sa inyong dalawa ng dagdag na impormasyon, at kinukumpirma o itinuturing na hindi tugma ang mga ito.',
+  },
+  verification: {
+    title: 'Beripikasyon at ligtas na pag-aabot',
+    lead: 'Bago magkita ang sinuman, tumutulong ang isang Pet Coordinator na kumpirmahin kung kanino ang alaga.',
+    proofTitle: 'Ang maituturing na patunay',
+    proofBody:
+      'Mga naunang larawan, rekord ng beterinaryo, o paglalarawan ng detalyeng hindi kailanman inilathala — kaya hinihiling sa mga nakatagpo na magtago ng isa.',
+    whoTitle: 'Sino ang nakakakita nito',
+    whoBody: 'Ang mga Pet Coordinator lang na humahawak sa kaso ang nakakakita ng impormasyon sa beripikasyon. Hindi ito kailanman lumalabas sa pampublikong pahina ng report.',
+  },
+  safety: {
+    title: 'Bago ka makipagkita kaninuman',
+    lead: 'Apat na bagay na dapat ayusin bago ang pag-aabot, kukuha ka man o magbabalik ng alaga.',
+    rules: {
+      public: 'Makipagkita sa pampublikong lugar, at magsama ng kakilala',
+      publicBody:
+        'Barangay hall, beterinaryong klinika, mataong kapihan. Walang dahilan para sa bahay ng sinuman gawin ang pag-aabot.',
+      daylight: 'Sa liwanag ng araw lang',
+      daylightBody: 'Ayusin ito sa oras na bukas ang napiling lugar at may ibang tao sa paligid.',
+      holdBack: 'Magtago ng isang detalye',
+      holdBackBody: 'Kung nakatagpo ka ng alaga, itago mo ang isang palatandaan. Masasabi ito ng tunay na may-ari.',
+      onPlatform: 'Panatilihin ito sa Paws&Found',
+      onPlatformBody:
+        'Kung may nagpupumilit na ilipat ang usapan sa pribado bago mapatunayan ang pagmamay-ari, dahilan iyon para magdahan-dahan.',
     },
-    'reporting-found': {
-      title: 'Pag-report ng natagpuang alaga',
-      summary: 'Pag-file ng nakita mo, kahit kaunti lang ang alam mo.',
-      faqs: [
-        {
-          q: 'Walang kwelyo at walang pangalan ang alaga. Maaari ko pa rin ba itong i-report?',
-          a: 'Oo. Hindi kailanman humihingi ng pangalan ng alaga ang report ng natagpuan — hindi inaasahang alam ito ng nakatagpo. Sapat na ang uri ng hayop, kulay, laki at kung saan mo ito natagpuan.',
-        },
-        {
-          q: 'Dapat ko bang isama ang lahat ng napansin ko?',
-          a: 'Halos. Magtago ng isang palatandaan — bagay na tunay na may-ari lang ang makaaalam — para masuri ang pagmamay-ari mamaya. Nakatutulong ang lahat ng iba pa.',
-        },
-      ],
+    custody:
+      'Hindi kumukuha ng kustodiya ng anumang hayop ang Paws&Found, at hindi dumadalo sa pag-aabot ang mga Pet Coordinator. Tumutulong ang isang coordinator na patunayan ang pagmamay-ari bago magpalitan ng detalye ng pakikipag-ugnayan, pero kayong dalawa ang magkikita.',
+  },
+  privacy: {
+    title: 'Ang ipinapakita ng report tungkol sa iyo',
+    facts: [
+      'Hindi kailanman ipinapakita ang numero ng telepono mo sa report, sa card o sa mapa. Nakikita ito ng Pet Coordinator kapag sinusuri ang isang posibleng tugma.',
+      'Ipinapakita lang ang email address mo kung pipiliin mong ibahagi ito, report por report, at sa mga naka-sign in na miyembro lang.',
+      'Tinatayang lugar ang lokasyon ng report, iginuguhit bilang bilog sa mapa at hindi bilang pin sa pinto mo.',
+      'Walang pagmemensahe sa pagitan ng mga miyembro; tumutulong ang isang Pet Coordinator kapag kailangang makipag-ugnayan.',
+    ],
+    flagTitle: 'May mali sa isang report?',
+    flagBody:
+      'May aksyong “I-report ang listing na ito” sa bawat pahina ng report. Pumili ng dahilan — maling report, spam, scam, panliligalig, hindi angkop na nilalaman, doble o iba pa — at susuriin ito ng isang administrator.',
+    privacyLink: 'Privacy Notice',
+    disclaimerLink: 'Disclaimer',
+  },
+  account: {
+    title: 'Ang account at mga report mo',
+    lockedTitle: 'Naka-lock o sinuspindeng account',
+    lockedBody:
+      'Ang naka-lock ay tatlong sunud-sunod na maling password; ang sinuspinde ay itinigil ng isang administrator ang account. Alinman dito, ang Administrator ng Paws&Found lang, si {name}, ang makapagbabalik nito, at hindi ito naibabalik ng pag-reset ng password. Makipag-ugnayan sa {email} mula sa address na ginagamit mo sa pag-sign in. Maaari ka pa ring tumingin ng mga report nang hindi naka-sign in.',
+    reportsTitle: 'Ang mga report mo',
+    reportsBody: 'Nasa Mga Report Ko ang lahat ng isinumite mo — mga draft, mga report na sinusuri, mga nakalathalang report at ang mga pagbabago sa mga ito.',
+  },
+  faq: {
+    title: 'Mga karaniwang tanong',
+    groups: {
+      reporting: {
+        title: 'Pag-report',
+        faqs: [
+          {
+            q: 'Kailangan ko ba ng larawan?',
+            a: 'Hindi, pero ito ang pinakakapaki-pakinabang na maidadagdag mo. Ang malinaw na larawan ng buong hayop ang nakikilala ng mga tao, at ang kinukumpara sa isang posibleng tugma.',
+          },
+          {
+            q: 'Maaari ko bang i-edit ang report pagkatapos itong i-file?',
+            a: 'Oo, sa Mga Report Ko. Sinusuri ng isang Pet Coordinator ang mga pagbabago sa nakalathalang report bago palitan ang nakikita ng publiko, at hindi binabago ang mga detalye habang may bukas na posibleng tugma.',
+          },
+        ],
+      },
+      matches: {
+        title: 'Mga tugma at beripikasyon',
+        faqs: [
+          {
+            q: 'Ibig bang sabihin ng posibleng tugma ay natagpuan na ang alaga ko?',
+            a: 'Hindi. Mungkahi lang ang posibleng tugma, hindi kailanman konklusyon. Ipinapakita ng bawat tugma kung aling mga detalye ang nagtugma at alin ang hindi, para ikaw mismo ang makapaghusga.',
+          },
+          {
+            q: 'Ano ang dapat magpaingat sa akin?',
+            a: 'Sinumang nagke-claim ng alaga nang hindi ito mailarawan, hindi masagot ang tanong tungkol sa detalyeng hindi inilathala, o nagpupumilit na ilipat ang usapan sa labas ng plataporma.',
+          },
+        ],
+      },
+      general: {
+        title: 'Tungkol sa Paws&Found',
+        faqs: [
+          {
+            q: 'Opisyal o bayad na serbisyo ba ang Paws&Found?',
+            a: 'Hindi. Akademiko at hindi pangkomersyal itong proyekto ng mga estudyante, at walang kaugnayan sa anumang ahensya ng gobyerno, organisasyon para sa kapakanan ng hayop, beterinaryong klinika o negosyo para sa alaga.',
+          },
+          {
+            q: 'Mapagkakatiwalaan ko ba ang lahat ng nasa report?',
+            a: 'Isinusulat ang mga report ng mga taong nag-file ng mga ito. Sinusuri ng isang Pet Coordinator ang bawat isa bago ilathala pero hindi niya masusuri ang bawat detalye, kaya patunayan mo muna ang impormasyon bago kumilos.',
+          },
+          {
+            q: 'Humahawak ba ng pera o pabuya ang Paws&Found?',
+            a: 'Hindi. Hindi nagpoproseso ng anumang bayad ang Paws&Found at wala itong feature para sa pabuya. Ang pabuyang binanggit sa isang paglalarawan ay usapan ng mga taong sangkot. Huwag kailanman magbayad kaninuman para makita o mabawi ang alaga, at i-flag ang report na humihingi ng pera.',
+          },
+        ],
+      },
     },
-    'possible-matches': {
-      title: 'Mga posibleng tugma',
-      summary: 'Kung ano ang mungkahing tugma, at kung ano ito hindi.',
-      faqs: [
-        {
-          q: 'Paano nakahahanap ng tugma ang sistema?',
-          a: 'Kinukumpara nito ang mga nakaayos na detalye ng report ng nawawala at ng natagpuan: uri ng hayop, lahi, kulay, laki, ang lapit ng dalawang lokasyon, ang lapit ng mga petsa, at mga natatanging katangian. Walang image recognition at walang AI.',
-        },
-        {
-          q: 'Ibig bang sabihin ng posibleng tugma ay natagpuan na ang alaga ko?',
-          a: 'Hindi. Mungkahi lang ang posibleng tugma, hindi kailanman konklusyon. Ipinapakita ng bawat tugma kung aling mga detalye ang nagtugma at alin ang hindi, para ikaw mismo ang makapaghusga.',
-        },
-      ],
-    },
-    'verifying-ownership': {
-      title: 'Pagpapatunay ng pagmamay-ari',
-      summary: 'Paano sinusuri ang isang claim bago may ayusin.',
-      faqs: [
-        {
-          q: 'Ano ang mangyayari pagkatapos kong sumagot sa isang tugma?',
-          a: 'Mapupunta ang tugma sa isang Pet Coordinator, na magkukumpara sa dalawang report at tutulong na kumpirmahin ang pagmamay-ari bago ayusin ang pag-aabot. Kapag kinumpirma ang tugma, isinasara ang dalawang report bilang naibalik na.',
-        },
-        {
-          q: 'Ano ang maituturing na patunay ng pagmamay-ari?',
-          a: 'Mga naunang larawan, rekord ng beterinaryo, o paglalarawan ng detalyeng hindi kailanman inilathala — kaya hinihiling sa mga nakatagpo na magtago ng isa.',
-        },
-        {
-          q: 'Sino ang nakakakita ng impormasyon sa beripikasyon?',
-          a: 'Ang coordinator lang na humahawak sa kaso. Hindi ito kailanman ipinapakita sa pampublikong pahina ng report.',
-        },
-      ],
-    },
-    'safe-handovers': {
-      title: 'Ligtas na pag-aabot',
-      summary: 'Pakikipagkita para ibalik o kunin ang alaga.',
-      faqs: [
-        {
-          q: 'Saan kami dapat magkita?',
-          a: 'Sa pampublikong lugar, sa liwanag ng araw, at may kasama. Walang dahilan para sa bahay ng sinuman gawin ang pag-aabot.',
-        },
-        {
-          q: 'Ano ang dapat magpaingat sa akin?',
-          a: 'Sinumang nagke-claim ng alaga nang hindi ito mailarawan, hindi masagot ang tanong tungkol sa detalyeng hindi inilathala, o nagpupumilit na ilipat ang usapan sa labas ng plataporma.',
-        },
-      ],
-    },
-    privacy: {
-      title: 'Privacy',
-      summary: 'Ang ipinapakita ng pampublikong pahina ng report tungkol sa iyo.',
-      faqs: [
-        {
-          q: 'Ipinapakita ba ang numero ng telepono o email ko?',
-          a: 'Hindi kailanman ang numero ng telepono mo — wala sa report, sa card o sa mapa. Nakikita ito ng Pet Coordinator kapag sinusuri ang isang posibleng tugma. Ipinapakita lang ang email address mo kung pipiliin mong ibahagi ito, report por report, at sa mga naka-sign in na miyembro lang. Kung hindi, sinasabi ng report na mas gusto mong maabot sa pamamagitan ng isang Pet Coordinator. Walang pagmemensahe sa pagitan ng mga miyembro.',
-        },
-        {
-          q: 'Ipinapakita ba ng mapa kung saan ako nakatira?',
-          a: 'Hindi. Tinatayang lugar ang lokasyon ng mga report, hindi address, at gumuguhit ang pahina ng detalye ng bilog sa paligid ng pin para kitang-kita ang pagiging tinataya nito.',
-        },
-      ],
-    },
-    'reporting-abuse': {
-      title: 'Pag-report ng pang-aabuso',
-      summary: 'Pag-flag sa listing na hindi dapat naroon.',
-      faqs: [
-        {
-          q: 'Paano ako magre-report ng listing?',
-          a: 'May aksyong “I-report ang listing na ito” sa bawat pahina ng report. Pipili ka ng dahilan: maling report, spam, scam, panliligalig, hindi angkop na nilalaman, dobleng report, o iba pa.',
-        },
-        {
-          q: 'Ano ang nangyayari sa isang flag?',
-          a: 'Mapupunta ito sa isang administrator para masuri. Maaari niya itong ibasura, alisin ang nilalaman, bigyan ng babala ang user, o suspindihin ang account.',
-        },
-        {
-          q: 'Naka-lock o sinuspinde ang account ko. Ano ngayon?',
-          a: 'Ang naka-lock ay tatlong sunud-sunod na maling password; ang sinuspinde ay itinigil ng isang administrator ang account. Alinman dito, ang Administrator ng Paws&Found lang, si {name}, ang makapagbabalik nito, at hindi ito naibabalik ng pag-reset ng password. Makipag-ugnayan sa {email} mula sa address na ginagamit mo sa pag-sign in. Maaari ka pa ring tumingin ng mga report nang hindi naka-sign in.',
-        },
-      ],
-    },
-    'about-service': {
-      title: 'Tungkol sa serbisyong ito',
-      summary: 'Kung ano ang Paws&Found, at kung ano ito hindi.',
-      faqs: [
-        {
-          q: 'Opisyal o bayad na serbisyo ba ang Paws&Found?',
-          a: 'Hindi. Akademiko at hindi pangkomersyal itong proyekto na ginawa ng mga estudyante para sa Web Systems and Technologies 2. Hindi ito kaanib, inendorso o pinapatakbo ng anumang ahensya ng gobyerno, organisasyon para sa kapakanan ng hayop, beterinaryong klinika o negosyo para sa alaga.',
-        },
-        {
-          q: 'Humahawak ba ng pera o pabuya ang Paws&Found?',
-          a: 'Hindi. Hindi nagpoproseso ang Paws&Found ng anumang bayad o transaksyong pinansyal, at wala itong feature para sa pabuya. Ang pabuyang binanggit sa isang paglalarawan ay usapan ng mga taong sangkot; hindi ito hinahawakan, binabayaran o ginagarantiya ng Paws&Found. Huwag kailanman magbayad kaninuman para makita o mabawi ang alaga, at i-flag ang report na humihingi ng pera.',
-        },
-        {
-          q: 'Mapagkakatiwalaan ko ba ang lahat ng nasa report?',
-          a: 'Isinusulat ang mga report ng mga taong nag-file ng mga ito. Sinusuri ng isang Pet Coordinator ang bawat isa bago ilathala, pero hindi niya masusuri ang bawat detalye, kaya patunayan mo muna ang impormasyon bago kumilos. Buong ipinapaliwanag ng Disclaimer ang mga limitasyon.',
-        },
-      ],
-    },
+  },
+  closing: {
+    title: 'Kailangan pa ng tulong?',
+    body: 'Magsimula sa gusto mong gawin. Laging nasa Mga Report Ko ang mga report mo at ang kalagayan ng mga ito.',
+    learnMore: 'Alamin pa ang tungkol sa Paws&Found',
   },
 }

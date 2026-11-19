@@ -103,7 +103,7 @@ export default {
   who: {
     title: 'Who we are',
     body: [
-      'Paws&Found is a student project built for ITS122P — Web Systems and Technologies 2, section AM5, Group 3. It is coursework, not a commercial service, and it is run by five students rather than by a company.',
+      'Paws&Found is a student project built for ITS120P — Application Development and Emerging Technologies. It is coursework, not a commercial service, and it is run by five students rather than by a company.',
       'All of the pets, people and incidents in the demonstration data are fictional. Questions about your information, or a request to see, correct or remove it, should go to the project team:',
     ],
     contact: 'Privacy contact',
