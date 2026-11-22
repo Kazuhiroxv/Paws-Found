@@ -1,7 +1,6 @@
 import { Eye, EyeOff, Lock, MapPin, ScrollText } from 'lucide-react'
-import { Container } from '@/components/ui'
 import { PageHeader } from '@/components/PageHeader'
-import { ProseList, ProseSection } from '@/components/ProseSection'
+import { ProseList, ProseSection, ReadingLayout } from '@/components/ProseSection'
 import { PROJECT_CONTACT_EMAIL } from '@/constants'
 import { t, tList } from '@/i18n'
 import { Rich } from '@/i18n/Rich'
@@ -50,9 +49,12 @@ const SHORT_VERSION = [
  * The words are `privacy.*` in the dictionaries (Correction 7). The Filipino
  * notice is a translation of this one, not a second policy.
  */
+/** The sections in page order, for the "On this page" list. */
+const SECTION_KEYS = ['collect', 'why', 'public', 'inside', 'matching', 'keep', 'rights', 'who', 'changes']
+
 export function PrivacyPage() {
   return (
-    <Container width="prose" className="flex flex-col gap-10">
+    <ReadingLayout sections={SECTION_KEYS.map((key) => ({ id: `privacy-${key}`, title: t(`privacy.${key}.title`) }))}>
       <div className="flex flex-col gap-3">
         <PageHeader title={t('privacy.title')} description={t('privacy.description')} />
         <p className="text-sm text-fg-muted">
@@ -75,7 +77,7 @@ export function PrivacyPage() {
         </ul>
       </div>
 
-      <ProseSection title={t('privacy.collect.title')}>
+      <ProseSection id="privacy-collect" title={t('privacy.collect.title')}>
         <p>{t('privacy.collect.account')}</p>
         <ProseList items={tList('privacy.collect.accountList')} />
 
@@ -87,32 +89,32 @@ export function PrivacyPage() {
         <p>{t('privacy.collect.note')}</p>
       </ProseSection>
 
-      <ProseSection title={t('privacy.why.title')}>
+      <ProseSection id="privacy-why" title={t('privacy.why.title')}>
         <p>{t('privacy.why.intro')}</p>
         <ProseList items={tList('privacy.why.list')} />
       </ProseSection>
 
-      <ProseSection title={t('privacy.public.title')}>
+      <ProseSection id="privacy-public" title={t('privacy.public.title')}>
         <Paragraphs k="privacy.public.body" />
       </ProseSection>
 
-      <ProseSection title={t('privacy.inside.title')}>
+      <ProseSection id="privacy-inside" title={t('privacy.inside.title')}>
         <ProseList items={tList('privacy.inside.list')} />
       </ProseSection>
 
-      <ProseSection title={t('privacy.matching.title')}>
+      <ProseSection id="privacy-matching" title={t('privacy.matching.title')}>
         <Paragraphs k="privacy.matching.body" />
       </ProseSection>
 
-      <ProseSection title={t('privacy.keep.title')}>
+      <ProseSection id="privacy-keep" title={t('privacy.keep.title')}>
         <Paragraphs k="privacy.keep.body" />
       </ProseSection>
 
-      <ProseSection title={t('privacy.rights.title')}>
+      <ProseSection id="privacy-rights" title={t('privacy.rights.title')}>
         <Paragraphs k="privacy.rights.body" />
       </ProseSection>
 
-      <ProseSection title={t('privacy.who.title')}>
+      <ProseSection id="privacy-who" title={t('privacy.who.title')}>
         <Paragraphs k="privacy.who.body" />
 
         {/* A privacy notice has to name somebody reachable, or the rights it
@@ -151,10 +153,10 @@ export function PrivacyPage() {
         <p>{t('privacy.who.after')}</p>
       </ProseSection>
 
-      <ProseSection title={t('privacy.changes.title')}>
+      <ProseSection id="privacy-changes" title={t('privacy.changes.title')}>
         <Paragraphs k="privacy.changes.body" />
       </ProseSection>
-    </Container>
+    </ReadingLayout>
   )
 }
 

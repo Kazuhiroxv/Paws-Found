@@ -777,3 +777,164 @@
     font-size: 7.5pt;
   }
 }
+
+/* Home: the flag where the How-it-works route arrives breathes once every few
+   seconds (Home final pass, 2026-11-19). Still under reduced motion. */
+@keyframes home-arrival {
+  0%, 70% { transform: scale(0.6); opacity: 0; }
+  80% { opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.home-arrival { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-arrival { animation: home-arrival 9s ease-out 2.2s infinite; }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared public motion (Home, Help, About — 2026-11-21). See useMotion.js.
+   Everything here is either inside [data-reveal] (which is only ever pending
+   when motion is allowed) or inside prefers-reduced-motion: no-preference, so
+   reduced motion shows the final state at once.
+--------------------------------------------------------------------------- */
+
+/* A piece inside a revealing section, following it in; --i staggers. */
+[data-reveal] .soft-enter {
+  transition:
+    opacity 600ms ease,
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 110ms + 120ms);
+}
+[data-reveal='pending'] .soft-enter {
+  opacity: 0;
+  transform: translate(var(--from-x, 0), 18px);
+}
+
+/* A label or connector that pops into place after its section. */
+[data-reveal] .label-pop {
+  transition:
+    opacity 450ms ease,
+    transform 450ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition-delay: calc(var(--i, 0) * 140ms + 500ms);
+}
+[data-reveal='pending'] .label-pop {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+/* A horizontal connector that draws from its start. */
+[data-reveal] .draw-x {
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 160ms + 450ms);
+}
+[data-reveal='pending'] .draw-x {
+  transform: scaleX(0);
+}
+
+[data-reveal][data-instant] .soft-enter,
+[data-reveal][data-instant] .label-pop,
+[data-reveal][data-instant] .draw-x {
+  transition: none;
+}
+
+/* First-screen content settling in on load. Never starts hidden without
+   motion: the keyframes only run under no-preference. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise-in {
+    animation: rise-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 80ms);
+  }
+}
+
+/* A hero photograph easing in from a slight zoom. */
+@keyframes image-settle {
+  from { opacity: 0.4; transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .image-settle {
+    animation: image-settle 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+/* A photograph drifting a few pixels as it passes through the viewport, for
+   depth. Decorative, so progressive enhancement only (Scroll-driven
+   animations are Baseline newly available): unsupported browsers keep the
+   photograph still. Its frame must clip it. */
+@keyframes depth-drift {
+  from { transform: translateY(-3.5%) scale(1.09); }
+  to { transform: translateY(3.5%) scale(1.09); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .depth-scroll {
+      animation: depth-drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* A photograph that lifts a little under the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .photo-lift {
+    transition: transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 350ms ease;
+  }
+  .photo-lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* The destination on a route breathing once every few seconds. */
+@keyframes arrival-pulse {
+  0%, 60% { transform: scale(1); opacity: 0; }
+  70% { opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.arrival-pulse { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrival-pulse { animation: arrival-pulse 6s ease-out 1.5s infinite; }
+}
+
+/* A dot travelling a straight connector, left to right. */
+@keyframes travel-x {
+  0% { left: 0; opacity: 0; }
+  12%, 85% { opacity: 1; }
+  100% { left: calc(100% - 0.75rem); opacity: 0; }
+}
+.travel-x { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .travel-x { animation: travel-x 3.6s ease-in-out 1s infinite; }
+}
+
+/* How far through the page you are, along the foot of a sticky topic rail.
+   Decorative progressive enhancement. */
+@keyframes rail-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.rail-progress { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .rail-progress {
+      display: block;
+      transform-origin: left center;
+      animation: rail-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Workspace overviews (customer, staff, admin): the page's blocks settle in
+   one after another on arrival. Nested lists stagger again inside a column.
+   `backwards` so nothing is held by the animation once it has played. */
+@media (prefers-reduced-motion: no-preference) {
+  .settle-stagger > * {
+    animation: rise-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .settle-stagger > :nth-child(2) { animation-delay: 70ms; }
+  .settle-stagger > :nth-child(3) { animation-delay: 140ms; }
+  .settle-stagger > :nth-child(4) { animation-delay: 210ms; }
+  .settle-stagger > :nth-child(n + 5) { animation-delay: 280ms; }
+}

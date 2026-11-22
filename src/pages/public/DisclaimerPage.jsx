@@ -1,6 +1,5 @@
-import { Container } from '@/components/ui'
 import { PageHeader } from '@/components/PageHeader'
-import { ProseList, ProseSection } from '@/components/ProseSection'
+import { ProseList, ProseSection, ReadingLayout } from '@/components/ProseSection'
 import { PROJECT_CONTACT_EMAIL } from '@/constants'
 import { t, tList } from '@/i18n'
 
@@ -23,7 +22,7 @@ const SECTIONS = ['academic', 'payments', 'affiliation', 'accuracy', 'guarantee'
  */
 export function DisclaimerPage() {
   return (
-    <Container width="prose" className="flex flex-col gap-10">
+    <ReadingLayout sections={SECTIONS.map((id) => ({ id: `disclaimer-${id}`, title: t(`disclaimer.sections.${id}.title`) }))}>
       <div className="flex flex-col gap-3">
         <PageHeader title={t('disclaimer.title')} description={t('disclaimer.description')} />
         <p className="text-sm text-fg-muted">{t('disclaimer.updated')}</p>
@@ -44,6 +43,6 @@ export function DisclaimerPage() {
           </ProseSection>
         )
       })}
-    </Container>
+    </ReadingLayout>
   )
 }

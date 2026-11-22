@@ -35,7 +35,7 @@ export function ReportTypeBadge({ reportType, size = 'md', className }) {
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-control font-semibold tracking-wide uppercase',
-        size === 'sm' ? 'px-1.5 py-0.5 text-[0.6875rem]' : 'px-2 py-1 text-xs',
+        size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1 text-xs',
         style.className,
         className,
       )}

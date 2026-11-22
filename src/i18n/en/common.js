@@ -1,5 +1,6 @@
 /** Words used across the whole interface, and the shared components. */
 export const common = {
+  onThisPage: 'On this page',
   back: 'Back',
   cancel: 'Cancel',
   chooseOne: 'Choose one',

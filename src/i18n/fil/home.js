@@ -2,7 +2,7 @@
 export default {
   documentTitle: 'Mga Nawawala at Natagpuang Alaga',
   headline: '<b>Iuwi</b> natin<spark></spark> sila.',
-  lead: 'Nawalan o nakakita ng alaga? I-report ito rito at ikukumpara ito sa bawat report ng komunidad, para hindi nakasalalay ang paghahanap sa kung sino ang nakakita ng aling post.',
+  lead: 'Nawalan o nakakita ng alaga? I-report ito rito: kapag nasuri na ito ng isang Pet Coordinator, ikukumpara ito sa bawat report ng komunidad, para hindi nakasalalay ang paghahanap sa kung sino ang nakakita ng aling post.',
   foundPet: 'May natagpuan akong alaga',
   statHome: 'alagang nakauwi na',
   browseByPetLabel: 'Tingnan ang mga report ayon sa alaga',
@@ -25,9 +25,9 @@ export default {
   howBody: 'Apat na hakbang mula sa nawawalang alaga hanggang sa kumpirmadong muling pagkikita.',
   steps: {
     file: 'Mag-file ng report',
-    fileBody: 'Ibahagi ang uri ng hayop, lahi, kulay, laki at mga marka, pati ang petsa at lugar.',
+    fileBody: 'Ibahagi ang uri ng hayop, lahi, kulay, laki at mga marka, pati ang petsa at lugar. Sinusuri ito ng isang Pet Coordinator bago ilathala.',
     match: 'Makakuha ng posibleng tugma',
-    matchBody: 'Kinukumpara ang mga report ng nawawala at natagpuang alaga ayon sa katangian at lokasyon para makahanap ng mga lead.',
+    matchBody: 'Kinukumpara ang mga report ng nawawala at natagpuang alaga ayon sa mga detalye, lugar at larawan para magmungkahi ng mga posibleng tugma.',
     verify: 'Magpatunay kasama ang coordinator',
     verifyBody: 'Sinusuri ng isang Pet Coordinator ang dalawang report at tumutulong na ligtas na kumpirmahin ang pagmamay-ari.',
     home: 'Iuwi sila',

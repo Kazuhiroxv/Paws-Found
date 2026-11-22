@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import queueClear from '@/assets/empty-queue-clear.webp'
 
 /**
  * The one page header of the Staff workbenches (Operations Desk, 2026-11-16).
@@ -46,12 +47,19 @@ export function StaffHeader({ title, workload, back, children }) {
 
 /** A quiet, operational empty state: one line of what, one of what happens next. */
 export function StaffEmpty({ title, body, icon: Icon }) {
+  // A cleared queue is good news, so it gets a proper panel with the "all
+  // caught up" illustration, not a thin strip above an empty page.
   return (
-    <div className="flex items-start gap-4 rounded-[1.5rem] bg-seafoam px-5 py-6">
-      {Icon && <Icon size={22} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />}
-      <div>
-        <p className="font-bold text-fg">{title}</p>
-        {body && <p className="mt-0.5 text-fg-muted">{body}</p>}
+    <div className="flex flex-col items-center gap-6 overflow-hidden rounded-environment bg-seafoam px-6 py-8 text-center sm:flex-row sm:gap-8 sm:px-8 sm:text-left">
+      <img src={queueClear} alt="" loading="lazy" className="w-full max-w-[18rem] shrink-0 rounded-card sm:w-[42%] sm:max-w-[22rem]" />
+      <div className="flex flex-col items-center gap-2 sm:items-start">
+        {Icon && (
+          <span className="flex size-11 items-center justify-center rounded-full bg-panel text-brand shadow-card">
+            <Icon size={22} aria-hidden="true" />
+          </span>
+        )}
+        <p className="text-xl font-extrabold tracking-tight text-brand-deep sm:text-2xl">{title}</p>
+        {body && <p className="max-w-md text-fg">{body}</p>}
       </div>
     </div>
   )

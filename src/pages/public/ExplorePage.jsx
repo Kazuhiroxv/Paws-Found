@@ -6,6 +6,7 @@ import {
   Columns2,
   LayoutGrid,
   Map as MapIcon,
+  MapPin,
   Printer,
   Search,
   SlidersHorizontal,
@@ -402,7 +403,7 @@ export function ExplorePage({ role }) {
         {/* Toolbar: the count, then the controls. */}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {/* The results' heading (the cards are its h3s), announced when it changes. */}
-          <h2 className="text-xl font-semibold tracking-tight text-fg sm:text-2xl" aria-live="polite">
+          <h2 className="text-xl font-extrabold tracking-tight text-brand-deep sm:text-[1.75rem]" aria-live="polite">
             {isLoading ? t('explore.searching') : t('explore.reportsCount', { count: total })}
           </h2>
 
@@ -734,7 +735,7 @@ const ExploreCard = memo(function ExploreCard({ report, highlighted, onPoint }) 
   const kind = [report.breed || speciesLabel(report.species), sex].filter(Boolean).join(' · ')
   const colours = [report.primaryColor, report.secondaryColor].filter(Boolean).map(colourLabel).join(' & ')
   const look = [colours, report.size && PET_SIZE_LABELS[report.size]].filter(Boolean).join(' · ')
-  const place = [report.location.city, formatCardDate(report.incidentDate)].filter(Boolean).join(' · ')
+  const date = formatCardDate(report.incidentDate)
   const hasTrait = report.hasCollar === 'yes'
   const showStatus = report.status !== REPORT_STATUSES.ACTIVE
 
@@ -745,26 +746,30 @@ const ExploreCard = memo(function ExploreCard({ report, highlighted, onPoint }) 
       onFocus={() => onPoint(report.id)}
       onBlur={() => onPoint(null)}
       className={cn(
-        'group relative row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid overflow-hidden rounded-card bg-panel ring-1 transition-shadow',
-        'hover:shadow-raised hover:ring-border-strong has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand',
+        'group relative row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid overflow-hidden rounded-card bg-panel shadow-card ring-1 transition duration-200',
+        'hover:shadow-raised hover:ring-border-strong motion-safe:hover:-translate-y-1 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand',
         highlighted ? 'shadow-raised ring-2 ring-brand-deep' : 'ring-border',
       )}
     >
-      {/* 4:3 at least, and the full height of the row's photo track, so
-          every photo in a row is the same size. */}
-      <div className="relative aspect-4/3 overflow-hidden bg-surface-muted">
+      {/* 5:4 at least, and the full height of the row's photo track, so
+          every photo in a row is the same size. The photo leads, as on Home:
+          the kind of report and the date sit on it. */}
+      <div className="relative aspect-5/4 overflow-hidden bg-surface-muted">
         <img
           src={photo?.url ?? photoPlaceholder}
           alt={photo?.url ? photo.alt : t('ui.noPhoto')}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 size-full object-cover object-[50%_35%] transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
+          className="absolute inset-0 size-full object-cover object-[50%_35%] transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
         />
-        <ReportTypeBadge reportType={report.reportType} className="absolute top-2.5 left-2.5 shadow-card" />
+        <ReportTypeBadge reportType={report.reportType} className="absolute top-3 left-3 shadow-card" />
+        {date && (
+          <span className="absolute top-3 right-3 rounded-pill bg-panel/90 px-2.5 py-0.5 text-sm font-semibold text-fg shadow-card">{date}</span>
+        )}
       </div>
 
-      <header className="px-4 pt-3">
-        <h3 className="text-card-title font-semibold text-fg">
+      <header className="px-4 pt-3.5">
+        <h3 className="text-card-title font-bold tracking-tight text-fg">
           {/* Stretched link: the whole card opens the report; only the name is announced. */}
           <Link to={`/pet/${report.id}`} className="after:absolute after:inset-0 after:z-10 focus-visible:outline-none">
             {name}
@@ -773,9 +778,14 @@ const ExploreCard = memo(function ExploreCard({ report, highlighted, onPoint }) 
         <p className="truncate text-sm text-fg-muted">{kind}</p>
       </header>
 
-      <div className="px-4 pt-2 text-sm text-fg">
+      <div className="flex flex-col gap-1 px-4 pt-2 text-sm text-fg">
         {look && <p className="truncate">{look}</p>}
-        <p className="truncate text-fg-muted">{place}</p>
+        {report.location.city && (
+          <p className="flex min-w-0 items-center gap-1.5 font-semibold text-brand-deep">
+            <MapPin size={14} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{report.location.city}</span>
+          </p>
+        )}
       </div>
 
       <footer className="flex items-end justify-between gap-2 px-4 pt-3 pb-3.5">

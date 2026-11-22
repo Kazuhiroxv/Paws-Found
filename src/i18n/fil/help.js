@@ -3,7 +3,7 @@ export default {
   title: 'Paano ka namin matutulungan?',
   lead: 'Praktikal na gabay sa pag-report ng alaga, pag-unawa sa posibleng tugma, at ligtas na pag-aabot.',
   searchLabel: 'Maghanap sa tulong',
-  placeholderLong: 'Maghanap, hal. larawan, tugma, pag-aabot o naka-lock na account',
+  placeholderLong: 'Maghanap, hal. larawan, tugma o pag-aabot',
   placeholderShort: 'Maghanap sa tulong',
   resultsMatch: { one: '{count} sagot ang tugma sa “{query}”', other: '{count} sagot ang tugma sa “{query}”' },
   resultsNone: 'Walang sagot na tugma sa “{query}”. Subukan ang ibang salita, o tingnan ang mga paksa sa ibaba.',
@@ -54,6 +54,7 @@ export default {
       'Dumadaan muna sa isang Pet Coordinator ang mga pagbabago sa nakalathalang report. Hangga’t hindi naaaprubahan, ang naaprubahang bersyon pa rin ang nakikita ng iba. Habang may bukas na posibleng tugma, hindi binabago ang mga detalye para manatiling tama ang tugma.',
     draftsTitle: 'Hindi pa tapos?',
     draftsBody: 'Gamitin ang I-save ang draft at tapusin ito mamaya sa Mga Report Ko. Hindi kasama sa draft ang mga larawan — idagdag ulit ang mga ito bago mo ipasa.',
+    lifecycleTitle: 'Mula draft hanggang mailathala',
   },
   matches: {
     title: 'Pag-unawa sa posibleng tugma',

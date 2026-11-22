@@ -97,4 +97,16 @@ export default {
     published: 'Public.',
   },
   record: 'Report history and actions',
+  progress: {
+    title: 'Where this case is',
+    reported: 'Reported and reviewed',
+    searching: 'Searching',
+    waitingOwner: 'Waiting for the owner',
+    checking: 'Possible match being checked',
+    returned: 'Returned home',
+    closed: 'Closed',
+    done: 'Done',
+    current: 'Now',
+    upcoming: 'Not yet',
+  },
 }

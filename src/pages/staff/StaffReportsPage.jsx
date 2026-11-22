@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, MapPin, PawPrint, Printer, Search } from 'lucide-react'
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
@@ -53,6 +54,7 @@ async function loadQueue() {
  * animal; where its pairing stands.
  */
 export function StaffReportsPage() {
+  const [caseList] = useAutoAnimate()
   // The desk's search arrives as ?q=: searched across every status, so a
   // result is never hidden behind the Active tab.
   const [searchParams] = useSearchParams()
@@ -279,7 +281,7 @@ export function StaffReportsPage() {
       ) : (
         <>
           {/* Below a laptop: one compact photographic row per case. */}
-          <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:hidden">
+          <ul ref={caseList} className="flex flex-col divide-y divide-border overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5 lg:hidden">
             {sorted.map((report) => (
               <CaseRow key={report.id} report={report} state={caseState(report)} />
             ))}

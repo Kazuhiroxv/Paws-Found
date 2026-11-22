@@ -1,5 +1,6 @@
 /** Mga salitang ginagamit sa buong interface, at sa mga pinagsasaluhang component. */
 export const common = {
+  onThisPage: 'Sa pahinang ito',
   back: 'Bumalik',
   cancel: 'Kanselahin',
   chooseOne: 'Pumili ng isa',

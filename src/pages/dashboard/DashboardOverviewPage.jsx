@@ -126,7 +126,7 @@ export function DashboardOverviewPage() {
   )
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="settle-stagger flex flex-col gap-8">
       <title>{`${t('dashboard.title')} · Paws&Found`}</title>
 
       {/* A compact greeting; the reports, not a hero, carry the page. */}
@@ -143,7 +143,7 @@ export function DashboardOverviewPage() {
       {isNew ? (
         <NewAccount />
       ) : (
-        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <div className="settle-stagger grid items-start gap-8 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
           <AttentionBand items={items} needsAction={needsAction} />
           {/* Beside the attention band on a laptop; after the cases below it. */}
           <div className="order-3 flex min-w-0 flex-col overflow-hidden rounded-[2rem] shadow-raised xl:order-none">

@@ -2,7 +2,7 @@
 export default {
   documentTitle: 'Lost and Found Pets',
   headline: 'Let’s bring<spark></spark> them <b>home.</b>',
-  lead: 'Lost or found a pet? Report it here and it is compared with every report from the community, so the search doesn’t depend on who saw which post.',
+  lead: 'Lost or found a pet? Report it here: once a Pet Coordinator has reviewed it, it is compared with every report from the community, so the search doesn’t depend on who saw which post.',
   foundPet: 'I found a pet',
   statHome: 'pets back home',
   browseByPetLabel: 'Browse reports by pet',
@@ -25,9 +25,9 @@ export default {
   howBody: 'Four steps from a missing pet to a confirmed reunion.',
   steps: {
     file: 'File a report',
-    fileBody: 'Share the species, breed, colour, size and markings, plus the date and area.',
+    fileBody: 'Share the species, breed, colour, size and markings, plus the date and area. A Pet Coordinator reviews it before it goes public.',
     match: 'Get possible matches',
-    matchBody: 'Lost and found reports are compared on characteristics and location to find leads.',
+    matchBody: 'Lost and found reports are compared on their details, place and photos to suggest possible matches.',
     verify: 'Verify with a coordinator',
     verifyBody: 'A Pet Coordinator reviews both reports and helps confirm ownership securely.',
     home: 'Bring them home',

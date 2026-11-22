@@ -97,4 +97,16 @@ export default {
     published: 'Pampubliko.',
   },
   record: 'Kasaysayan at mga aksyon ng report',
+  progress: {
+    title: 'Nasaan na ang kaso',
+    reported: 'Naiulat at nasuri',
+    searching: 'Naghahanap',
+    waitingOwner: 'Hinihintay ang may-ari',
+    checking: 'Sinusuri ang posibleng tugma',
+    returned: 'Naibalik na sa tahanan',
+    closed: 'Sarado na',
+    done: 'Tapos na',
+    current: 'Ngayon',
+    upcoming: 'Hindi pa',
+  },
 }

@@ -3,7 +3,7 @@ export default {
   title: 'How can we help?',
   lead: 'Practical guidance for reporting a pet, understanding a possible match, and arranging a safe handover.',
   searchLabel: 'Search help',
-  placeholderLong: 'Search help, e.g. photo, match, handover or locked account',
+  placeholderLong: 'Search help, e.g. photo, match or handover',
   placeholderShort: 'Search help',
   resultsMatch: { one: '{count} answer matches “{query}”', other: '{count} answers match “{query}”' },
   resultsNone: 'No answers match “{query}”. Try another word, or browse the topics below.',
@@ -54,6 +54,7 @@ export default {
       'Changes to a published report go to a Pet Coordinator first. Until they are approved, everyone else still sees the version that was approved. While a possible match is open, the details are kept as they are so the match stays accurate.',
     draftsTitle: 'Not finished yet?',
     draftsBody: 'Use Save draft and finish it later from My reports. Photos are not kept with a draft — add them again before you submit.',
+    lifecycleTitle: 'From draft to published',
   },
   matches: {
     title: 'Understanding a possible match',

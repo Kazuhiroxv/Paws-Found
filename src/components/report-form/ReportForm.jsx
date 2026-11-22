@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { m } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, Eye, PawPrint, Save, X } from 'lucide-react'
 import { Button, Modal, RequiredNote } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -107,6 +108,15 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   const startingValues = useRef(values)
   const [errors, setErrors] = useState({})
   const [stepIndex, setStepIndex] = useState(0)
+  // Which way the last move went, so a step slides in from the side it comes
+  // from: forward from the right, back from the left. Recorded during render
+  // (the React pattern for state derived from a change), never in an effect.
+  const [shownIndex, setShownIndex] = useState(0)
+  const [direction, setDirection] = useState(1)
+  if (shownIndex !== stepIndex) {
+    setDirection(stepIndex > shownIndex ? 1 : -1)
+    setShownIndex(stepIndex)
+  }
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(null)
   const [photoWarning, setPhotoWarning] = useState(null)
@@ -368,6 +378,15 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
         <section aria-labelledby="step-heading" className="min-w-0 rounded-[1.75rem] bg-panel/95 p-5 shadow-card ring-1 ring-black/5 sm:p-8 lg:p-10">
           {/* Read out, not shown: the route above already says it. */}
           <p className="sr-only">{t('reportForm.stepOf', { step: stepIndex + 1, total: STEPS.length })}</p>
+          {/* Each step slides in from the side it comes from. Keyed by the step,
+              so only a move between steps replays it; MotionConfig drops the
+              slide for anyone who asked for reduced motion. */}
+          <m.div
+            key={step.id}
+            initial={{ opacity: 0, x: direction * 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
           <h2
             id="step-heading"
             ref={headingRef}
@@ -440,6 +459,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
               </p>
             )}
           </div>
+          </m.div>
 
           {guidance && <div className="mt-8 border-t border-border pt-4">{guidance}</div>}
         </section>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { motionAllowed, useRevealOnce } from '@/hooks/useMotion'
 import {
   ArrowRight,
   Bird,
@@ -12,7 +13,6 @@ import {
   Heart,
   House,
   Layers,
-  Lock,
   MapPin,
   PawPrint,
   Rabbit,
@@ -21,7 +21,6 @@ import {
   Shield,
   ShieldCheck,
   TriangleAlert,
-  Users,
 } from 'lucide-react'
 import heroDog from '@/assets/img-031-hero-dog.webp'
 import heroCat from '@/assets/img-031-hero-cat.webp'
@@ -97,52 +96,6 @@ export function HomePage() {
    Motion. Opt-in from script: nothing is hidden or offset until the page has
    checked that motion is wanted (see index.css, "Homepage motion").
    ------------------------------------------------------------------------- */
-
-const motionAllowed = () =>
-  typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/**
- * Sections rise into place once, the first time they scroll into view. Only
- * sections that start below the fold are held back, so the first screen never
- * flashes; keyboard focus entering a section shows it at once, without a fade.
- */
-function useRevealOnce(rootRef) {
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root || !motionAllowed() || !('IntersectionObserver' in window)) return undefined
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          entry.target.dataset.reveal = 'shown'
-          observer.unobserve(entry.target)
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
-    )
-
-    for (const element of root.querySelectorAll('[data-reveal]')) {
-      if (element.getBoundingClientRect().top < window.innerHeight) continue
-      element.dataset.reveal = 'pending'
-      observer.observe(element)
-    }
-
-    const showFocused = (event) => {
-      const section = event.target.closest('[data-reveal]')
-      if (!section || 'instant' in section.dataset) return
-      section.dataset.instant = ''
-      section.dataset.reveal = 'shown'
-      observer.unobserve(section)
-    }
-    root.addEventListener('focusin', showFocused)
-
-    return () => {
-      observer.disconnect()
-      root.removeEventListener('focusin', showFocused)
-    }
-  }, [rootRef])
-}
 
 /**
  * The hero's depth: its layers drift a few pixels as the pointer moves.
@@ -229,11 +182,11 @@ function PinMark({ className }) {
 function HomeHeading({ title, description, className }) {
   return (
     <div className={cn('max-w-2xl', className)}>
-      <h2 className="flex items-start gap-1.5 text-[2rem] leading-[1.08] font-bold tracking-[-0.025em] text-fg sm:text-[2.5rem]">
+      <h2 className="flex items-start gap-1.5 text-[2rem] leading-[1.08] font-extrabold tracking-[-0.025em] text-brand-deep sm:text-[2.6rem]">
         <span className="min-w-0 text-balance">{title}</span>
         <Spark className="mt-[-0.15em]" />
       </h2>
-      {description && <p className="mt-2 text-[1.0625rem] text-fg-muted">{description}</p>}
+      {description && <p className="mt-2 text-lg text-fg">{description}</p>}
     </div>
   )
 }
@@ -836,10 +789,11 @@ function CaseTile({ report, featured = false }) {
         {overlays}
       </div>
       <div className="flex flex-1 flex-col gap-1 px-4 pt-3 pb-3.5">
-        <h3 className="leading-snug font-bold text-fg">{nameLink}</h3>
-        <p className="flex items-center gap-1.5 text-sm text-fg-muted">
-          <PawPrint size={13} className="shrink-0 text-fg-subtle" aria-hidden="true" />
-          <span className="truncate">{report.breed || speciesLabel(report.species)}</span>
+        <h3 className="text-[1.05rem] leading-snug font-extrabold text-fg">{nameLink}</h3>
+        <p className="truncate text-sm text-fg-muted">{report.breed || speciesLabel(report.species)}</p>
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-fg">
+          <MapPin size={13} className="shrink-0 text-brand" aria-hidden="true" />
+          <span className="truncate">{report.location.city}</span>
         </p>
         <div className="mt-auto pt-1">
           <StatusBadge status={report.status} variant="dot" />
@@ -931,11 +885,15 @@ function HowItWorks() {
               vectorEffect="non-scaling-stroke"
             />
             <path d={HOW_TAIL} {...ROUTE} strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />
+            {/* A traveller on the route, from the first station to the flag
+                (Home final pass, 2026-11-19). Only where motion is allowed. */}
+            <RouteTraveller />
           </svg>
 
           {/* The flag where the route arrives (x 1010 of 1000, y 170). */}
           <span aria-hidden="true" className="absolute top-[132px] left-[calc(101%-6px)] hidden lg:block">
-            <Flag size={38} className="fill-accent text-accent-hover drop-shadow" />
+            <span className="home-arrival absolute top-7 left-1 size-6 rounded-full bg-accent/40" />
+            <Flag size={38} className="relative fill-accent text-accent-hover drop-shadow" />
           </span>
 
           <ol className="relative flex flex-col gap-9 lg:grid lg:min-h-[360px] lg:grid-cols-4 lg:gap-6">
@@ -977,6 +935,25 @@ function HowItWorks() {
         </div>
       </Container>
     </section>
+  )
+}
+
+/**
+ * A small dot that walks the How-it-works route from the first station to the
+ * flag, every few seconds: the route read as a journey home. SVG animateMotion,
+ * so it follows the drawn path at any width; nothing is drawn under reduced
+ * motion, and the route itself carries the meaning without it.
+ */
+function RouteTraveller() {
+  const [allowed] = useState(motionAllowed)
+  if (!allowed) return null
+  return (
+    <g>
+      <circle r="7" opacity="0" fill="#f4a340" stroke="#fff" strokeWidth="2.5" vectorEffect="non-scaling-stroke">
+        <animateMotion dur="9s" begin="2.2s" repeatCount="indefinite" keyPoints="0.27;1" keyTimes="0;1" calcMode="linear" path={HOW_ROUTE} />
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.9;1" dur="9s" begin="2.2s" repeatCount="indefinite" />
+      </circle>
+    </g>
   )
 }
 
@@ -1172,11 +1149,7 @@ function daysToReunion(report) {
    Safety
    ------------------------------------------------------------------------- */
 
-const SAFE = [
-  { icon: Lock, key: 'private' },
-  { icon: ShieldCheck, key: 'coordinator' },
-  { icon: Users, key: 'public' },
-]
+const SAFE = [{ key: 'private' }, { key: 'coordinator' }, { key: 'public' }]
 
 /**
  * The quietest chapter: the heading with its shield, then three points. A
@@ -1194,34 +1167,29 @@ function Safety() {
       />
 
       <Container className="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-10">
-        <div className="flex shrink-0 items-start gap-4 lg:w-[22rem]">
+        <div className="flex shrink-0 items-start gap-4 lg:w-[26rem]">
           <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent-soft">
             <Shield size={30} className="text-accent-hover" aria-hidden="true" />
           </span>
-          <h2 className="flex items-end gap-1 text-[1.75rem] leading-[1.12] font-bold tracking-[-0.02em] text-fg sm:text-[2rem]">
+          <h2 className="flex items-end gap-1 text-[1.75rem] leading-[1.12] font-extrabold tracking-[-0.02em] text-brand-deep sm:text-[2.1rem]">
             <span className="text-balance">{t('home.safetyTitle')}</span>
             <Spark className="mb-[-0.1em] rotate-90" />
           </h2>
         </div>
 
         <div className="relative flex-1">
-          <ul className="relative grid gap-6 sm:grid-cols-3">
-            {SAFE.map((item) => {
-              const Icon = item.icon
-
-              return (
-                <li key={item.key} className="flex items-start gap-3">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-seafoam text-brand-hover ring-4 ring-surface">
-                    <Icon size={19} aria-hidden="true" />
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="font-semibold text-fg">{t(`home.safe.${item.key}`)}</span>
-                    <span className="text-sm text-fg-muted">{t(`home.safe.${item.key}Body`)}</span>
-                  </span>
-                </li>
-              )
-            })}
+          <ul className="relative grid gap-5 sm:grid-cols-3">
+            {SAFE.map((item) => (
+              <li key={item.key} className="flex min-w-0 flex-col gap-1 border-t-[3px] border-accent pt-3">
+                <span className="font-bold text-fg">{t(`home.safe.${item.key}`)}</span>
+                <span className="text-sm text-fg">{t(`home.safe.${item.key}Body`)}</span>
+              </li>
+            ))}
           </ul>
+          <Link to="/help#safety" className="group mt-5 inline-flex items-center gap-1.5 font-bold text-brand-hover underline-offset-4 hover:underline">
+            {t('home.safetyLink')}
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+          </Link>
         </div>
       </Container>
     </section>

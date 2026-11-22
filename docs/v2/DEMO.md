@@ -33,6 +33,14 @@ stage. Every account, pet, report and photo shown is **fictional demonstration d
 5. Accounts (password `demo1234`, the seeded demo password): Maria Santos (customer),
    Patricia Lim (Pet Coordinator), Grace Bautista (Super Administrator). The sign-in page also
    has a "Development sign-in" shortcut for each.
+6. **Keep Docker running for the whole session.** Docker Desktop stopped several times during
+   the November UI work with nothing in its logs, which matches the laptop sleeping or the app
+   being closed. On the day: plug the laptop in, set Windows to never sleep while plugged in,
+   and do not accept a Docker Desktop update (an update restarts Docker). If a page suddenly
+   shows "could not be loaded", Docker has stopped: start Docker Desktop, run
+   `docker compose up -d devdb api`, then reload.
+7. Run through the flow once, on its own, about an hour before. Then reset the data again
+   (step 2), so the live run starts from the same numbers.
 
 ## The flow (about 12 minutes)
 
@@ -51,6 +59,20 @@ stage. Every account, pet, report and photo shown is **fictional demonstration d
 | 11 | Patricia or Grace | *Analytics* | Date ranges in Philippine days, defined metrics, CSV export, print/PDF, cities under 3 reports grouped |
 | 12 | Patricia | Ask Paws Data: "How many reports were filed this year?", then "Why did lost reports increase?", then "What is the email of the owner of Milo?" | Facts table under every answer; no invented causes; personal data declined |
 | 13 | — | Switch AI off, then reload any page (see below) | No AI panels; filing, matching and analytics all still work; the AI endpoints say "AI is switched off" |
+
+### The interface refresh (November 2026), where it shows up
+
+Not separate steps — things to point at while walking the flow above.
+
+| Where | Point out |
+| --- | --- |
+| Home, About, Help | One shared motion language: routes that draw in, stops that appear in order, photos that settle. Turned off entirely for anyone whose device asks for reduced motion |
+| Help | The topic menu follows you down the page and marks the section you are reading; "From draft to published" shows a report's life as a route |
+| Explore (step 10 on the way) | Photo-led cards with the date and the city at a glance; applied filters stay visible as chips |
+| A report page (step 10) | "Where this case is": reported → searching → possible match being checked → returned home, read only from the case status. A closed case ends at "Closed" and never claims a reunion |
+| Report wizard (steps 2–7) | Each step slides in from the side you are moving towards |
+| Staff workspace (step 8) | An empty queue says so with a clear "all caught up" panel rather than a blank page |
+| Privacy Notice, Disclaimer | "On this page" beside the text on a laptop |
 
 To switch AI off (step 13), and back on afterwards:
 

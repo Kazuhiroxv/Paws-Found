@@ -50,7 +50,7 @@ export function TrendChart({ points, series, bucket }) {
       </div>
       <div aria-hidden="true" className="flex gap-px sm:gap-1">
         {points.map((point, index) => (
-          <span key={point.bucket} className="flex-1 text-center text-[10px] text-fg-muted">
+          <span key={point.bucket} className="flex-1 text-center text-xs text-fg-muted">
             {index % every === 0 ? label(point.bucket) : ''}
           </span>
         ))}

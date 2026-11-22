@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { RouteFallback } from '@/components/RouteFallback'
 import { OfflineNotice } from '@/components/OfflineNotice'
 import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { m } from 'motion/react'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { SessionNotice } from '@/components/SessionNotice'
@@ -165,9 +166,14 @@ export function RootLayout({
             canvasFor(pathname),
           )}
         />
-        <Suspense fallback={<RouteFallback />}>
-          <Outlet />
-        </Suspense>
+        {/* Each page fades in on arrival (keyed by path, so a filter change
+            in the query string does not replay it). Opacity only — a
+            transform here would trap every fixed element on the page. */}
+        <m.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
+        </m.div>
       </main>
 
       {!isWorkspace && <Footer />}

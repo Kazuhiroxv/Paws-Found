@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
@@ -85,6 +86,7 @@ async function loadMyReports() {
 }
 
 export function MyReportsPage() {
+  const [list] = useAutoAnimate()
   // The tab chosen by the reporter, or by `?tab=` in the address; otherwise
   // the first group that asks something of them (see `defaultTab`).
   const [params] = useSearchParams()
@@ -210,13 +212,13 @@ export function MyReportsPage() {
         {visible.length === 0 ? (
           <GroupEmptyState tab={tab} />
         ) : tab === 'drafts' ? (
-          <ul className="flex flex-col gap-4">
+          <ul ref={list} className="flex flex-col gap-4">
             {visible.map((draft) => (
               <DraftCard key={draft.id} draft={draft} onDelete={() => setDeletingDraft(draft)} />
             ))}
           </ul>
         ) : (
-          <ul className="flex flex-col gap-4">
+          <ul ref={list} className="flex flex-col gap-4">
             {visible.map((report) => (
               <ReportCaseCard
                 key={report.id}

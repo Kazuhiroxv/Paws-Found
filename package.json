@@ -51,8 +51,10 @@
     "test:contract": "node --import ./scripts/alias-hook.mjs --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@formkit/auto-animate": "^0.10.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.31.0",
+    "motion": "^14.14.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-leaflet": "^5.0.0",

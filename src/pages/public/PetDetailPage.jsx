@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   CalendarDays,
   Check,
+  ChevronDown,
   Flag,
   HandHeart,
   Link as LinkIcon,
@@ -18,6 +19,9 @@ import {
 import photoPlaceholder from '@/assets/pet-photo-placeholder.png'
 import { Button, Container, EmptyState, LoadingSkeleton, Textarea } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { Avatar } from '@/components/Avatar'
+import { RouteOrnament } from '@/components/Ornament'
+import { PatternVeil } from '@/components/PatternVeil'
 import { PageHeader } from '@/components/PageHeader'
 import { Breadcrumb } from '@/components/Breadcrumb'
 import { MatchCard } from '@/components/MatchCard'
@@ -30,6 +34,7 @@ import { TriagePanel } from '@/components/TriagePanel'
 import { VisualMatchesPanel } from '@/components/VisualMatchesPanel'
 import { CaseEnvironment, GateEnvironment, NameRoute } from '@/components/report-detail/CaseEnvironment'
 import { CaseGallery } from '@/components/report-detail/CaseGallery'
+import { CaseProgress } from '@/components/report-detail/CaseProgress'
 import { useAiMode } from '@/hooks/useAiMode'
 import { Timeline } from '@/components/Timeline'
 import { FlagReportDialog } from '@/components/FlagReportDialog'
@@ -535,16 +540,28 @@ export function PetDetailPage({ role }) {
       </section>
 
       {/* -------------------------------------------------------- the story */}
-      <section aria-labelledby="story-heading">
-        <Container className={cn(PAGE, 'grid gap-8 pt-4 pb-10 sm:pb-14 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-20 lg:pt-6 lg:pb-20')}>
+      <section aria-labelledby="story-heading" className="relative isolate overflow-hidden">
+        <PatternVeil className="opacity-60" />
+        <RouteOrnament tone="amber" size={560} strength={1.6} className="-top-10 -left-48" />
+        <Container className={cn(PAGE, 'grid gap-8 pt-4 pb-10 sm:pb-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-16 lg:pt-6 lg:pb-20')}>
           <div>
-            <h2 id="story-heading" className="text-[1.75rem] font-bold tracking-tight text-fg">
+            <h2 id="story-heading" className="text-[1.75rem] font-extrabold tracking-tight text-brand-deep sm:text-[2.1rem]">
               {isFound ? t('detail.finderSaid') : t('detail.whatHappened')}
             </h2>
-            <p className="mt-4 max-w-[65ch] leading-relaxed text-fg">{report.description}</p>
+            {/* The reporter's own words, set as the feature of the section:
+                an amber rule and a larger measure, never reworded. */}
+            <blockquote className="relative mt-5 max-w-[62ch] border-l-4 border-accent pl-5 sm:pl-7">
+              <span aria-hidden="true" className="pointer-events-none absolute -top-6 -left-1 font-serif text-[5rem] leading-none text-accent/25 select-none sm:-left-2">
+                &ldquo;
+              </span>
+              <p className="relative text-lg leading-relaxed text-fg sm:text-xl sm:leading-relaxed">{report.description}</p>
+            </blockquote>
+            {/* Under the story rather than in the side card, so a short story
+                does not leave the column empty beside a tall card. */}
+            {isPublished && <CaseProgress report={report} className="mt-8 max-w-3xl rounded-card bg-panel/80 p-5 ring-1 ring-border sm:p-6" />}
           </div>
 
-          <div className="flex flex-col gap-6 border-t border-border pt-6 text-sm lg:border-t-0 lg:border-l lg:pt-1 lg:pl-8">
+          <div className="flex flex-col divide-y divide-border rounded-card bg-panel p-5 text-sm shadow-card ring-1 ring-border sm:p-6 [&>*+*]:pt-5 [&>*:not(:last-child)]:pb-5">
             {isFound && report.condition && (
               <div>
                 <h3 className="font-semibold text-fg-muted">{t('detail.conditionFound')}</h3>
@@ -562,7 +579,10 @@ export function PetDetailPage({ role }) {
             )}
             <div>
               <h3 className="font-semibold text-fg-muted">{t('detail.reportedBy')}</h3>
-              <p className="mt-1 text-base font-semibold text-fg">{reporter.full_name}</p>
+              <p className="mt-2 flex items-center gap-2.5 text-base font-semibold text-fg">
+                <Avatar name={reporter.full_name} size="sm" />
+                {reporter.full_name}
+              </p>
               {/* No phone number, ever (Correction 3): the API does not send
                   one, and nothing here would show it if it did. */}
               {report.contactPreferences.showEmail && (
@@ -589,7 +609,7 @@ export function PetDetailPage({ role }) {
         </svg>
         <Container className={cn(PAGE, 'grid gap-6 py-10 sm:gap-8 sm:py-14 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.35fr)] lg:items-center lg:gap-14 lg:py-20')}>
           <div className="flex flex-col gap-2">
-            <h2 id="where-heading" className="text-[1.75rem] font-bold tracking-tight text-fg">
+            <h2 id="where-heading" className="text-[1.75rem] font-extrabold tracking-tight text-brand-deep sm:text-[2.1rem]">
               {isFound ? t('detail.whereFound') : t('reportForm.review.whereLost')}
             </h2>
             <p className="mt-2 hidden text-xl font-semibold text-fg sm:block">{report.location.label || report.location.city}</p>
@@ -615,7 +635,7 @@ export function PetDetailPage({ role }) {
         <section id="matches" aria-labelledby="matches-heading" className="scroll-mt-24 bg-warm-band">
           <Container className={cn(PAGE, 'flex flex-col gap-6 py-14 lg:py-20')}>
             <div className="max-w-2xl">
-              <h2 id="matches-heading" className="text-[1.75rem] font-bold tracking-tight text-fg">
+              <h2 id="matches-heading" className="text-[1.75rem] font-extrabold tracking-tight text-brand-deep sm:text-[2.1rem]">
                 {t('detail.possibleMatches')}
               </h2>
               {matches.length > 0 && <p className="mt-2 text-fg-muted">{t('detail.possibleMatchesBody')}</p>}
@@ -650,12 +670,12 @@ export function PetDetailPage({ role }) {
           {report.statusHistory.length > 0 && (
             // Native disclosure (Modern Web Guidance: accordion). Open for the
             // reporter and coordinators, who work with it; closed for others.
-            <details open={isOwner || isStaffOrAdmin} className="group max-w-3xl border-y border-border">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold text-fg [&::-webkit-details-marker]:hidden">
+            <details open={isOwner || isStaffOrAdmin} className="group max-w-3xl rounded-card bg-panel px-5 shadow-card ring-1 ring-border sm:px-6">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-bold text-brand-deep [&::-webkit-details-marker]:hidden">
                 {t('detail.history')}
-                <span aria-hidden="true" className="text-fg-muted transition-transform group-open:rotate-180">⌄</span>
+                <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-brand transition-transform group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
-              <div className="pb-6">
+              <div className="border-t border-border pt-4 pb-6">
                 <p className="mb-4 text-sm text-fg-muted">{t('detail.historyHint')}</p>
                 <Timeline entries={report.statusHistory} actorNames={actorNames} />
               </div>

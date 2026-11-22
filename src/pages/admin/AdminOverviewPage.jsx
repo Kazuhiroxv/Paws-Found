@@ -91,12 +91,12 @@ export function AdminOverviewPage() {
   const locked = (users ?? []).filter((user) => user.accountStatus === 'locked')
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="settle-stagger flex flex-col gap-7">
       <ControlHeader />
       <Snapshot stats={stats} metrics={year.metrics} users={users} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="settle-stagger grid items-start gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="settle-stagger flex min-w-0 flex-col gap-6">
           <GovernanceWork open={open} locked={locked} mayAccounts={mayAccounts} />
           <RecentActivity cases={cases} audit={mayLogs ? audit : null} />
         </div>

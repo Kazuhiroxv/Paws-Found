@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { LogOut, Menu, UserRound, X } from 'lucide-react'
 import logoLockup from '@/assets/pawsfound-logo-horizontal.webp'
 import { Button, Container } from '@/components/ui'
@@ -66,6 +67,7 @@ const COMPACT_HIDDEN = ['/', '/about', '/help']
 
 export function Navbar({ role, onRoleChange, onSignOut, user }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const reduceMotion = useReducedMotion()
   // Flat while the page is at the top; once content has scrolled underneath,
   // the header separates from it with a shadow instead of only a hairline.
   const [isScrolled, setIsScrolled] = useState(false)
@@ -267,8 +269,17 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
         </button>
       </Container>
 
+      <AnimatePresence initial={false}>
       {isMenuOpen && (
-        <div id="mobile-menu" className="border-t border-border bg-panel lg:hidden">
+        <m.div
+          id="mobile-menu"
+          key="mobile-menu"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden border-t border-border bg-panel lg:hidden"
+        >
           <Container className="flex flex-col py-4">
             {/* The Report menu flattens here: on a phone a submenu inside a
                 submenu is worse than two plain links. */}
@@ -366,8 +377,9 @@ export function Navbar({ role, onRoleChange, onSignOut, user }) {
               )}
             </div>
           </Container>
-        </div>
+        </m.div>
       )}
+      </AnimatePresence>
     </header>
   )
 }
