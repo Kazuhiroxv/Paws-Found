@@ -63,7 +63,7 @@ test('a report dated today is accepted before 8 AM in Manila, and tomorrow is no
   // 22:00 UTC on the 29th is 06:00 on the 30th in Manila.
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-09-29T22:00:00Z') })
   try {
-    const on = (date) => validateStep('incident', { ...createEmptyValues('found'), incidentDate: date }).incidentDate
+    const on = (date) => validateStep('place', { ...createEmptyValues('found'), incidentDate: date }).incidentDate
     assert.equal(on('2026-09-30'), undefined)
     assert.equal(on('2026-09-29'), undefined)
     assert.equal(on('2026-10-01'), 'The date cannot be in the future.')

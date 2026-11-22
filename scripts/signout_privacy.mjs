@@ -338,7 +338,7 @@ async function signInThroughTheForm(target, email) {
     }
     const colour = [...document.querySelectorAll('label')].find((l) => l.textContent.trim().startsWith('Main colour'))
     const select = colour && document.getElementById(colour.htmlFor)
-    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'Brown')
+    Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(select, 'Brown')
     select.dispatchEvent(new Event('change', { bubbles: true }))
   })
   await pause(300)

@@ -76,7 +76,6 @@ async function chooseRadio(page, name, value) {
 }
 // Only where the page has the tap choices: Explore's Size filter is still a list.
 const hasChoice = (page, name) => page.evaluate((n) => Boolean(document.querySelector(`[data-choice="${n}"]`)), name)
-const checkedChoice = (page, name) => page.evaluate((n) => document.querySelector(`[data-choice="${n}"] input:checked`)?.value ?? null, name)
 async function setField(page, label, value) {
   if (CHOICES[label] && (await hasChoice(page, CHOICES[label]))) return chooseRadio(page, CHOICES[label], value)
   const handle = await fieldByLabel(page, label)
