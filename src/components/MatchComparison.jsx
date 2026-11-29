@@ -282,7 +282,7 @@ const EVIDENCE_ORDER = ['species', 'breed', 'size', 'color', 'location', 'date',
  * still show today's details.
  */
 function Evidence({ match, lost, found, isHistory = false, hideHeading = false }) {
-  const signals = [...match.signals].sort(
+  const signals = match.signals.toSorted(
     (a, b) => EVIDENCE_ORDER.indexOf(a.key) - EVIDENCE_ORDER.indexOf(b.key),
   )
 

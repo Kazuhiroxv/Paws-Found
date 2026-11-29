@@ -160,7 +160,7 @@ export function StaffReportsPage() {
     updated: (report) => report.updatedAt,
   }
   const readValue = sortValues[sort.key]
-  const sorted = [...visible].sort((a, b) => {
+  const sorted = visible.toSorted((a, b) => {
     const left = readValue(a)
     const right = readValue(b)
     if (left === right) return 0

@@ -28,7 +28,7 @@ export function CaseThread({ match, replies, className, title, lost, found }) {
       when: match.updatedAt,
     })
   }
-  for (const reply of [...replies].reverse()) {
+  for (const reply of replies.toReversed()) {
     entries.push({ key: `r${reply.id}`, kind: 'reporter', title: reply.title, titleLang: 'en', body: reply.body, when: reply.createdAt })
   }
 

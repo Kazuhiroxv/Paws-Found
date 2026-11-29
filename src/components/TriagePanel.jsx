@@ -23,7 +23,7 @@ const KIND_ORDER = ['possible_match', 'copied_image', 'photo_quality', 'incomple
 export function TriagePanel({ report, bare = false }) {
   const load = useCallback(() => aiService.getTriage(report.id), [report.id])
   const { data, error, isLoading } = useAsync(load)
-  const flags = [...(data?.flags ?? [])].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
+  const flags = (data?.flags ?? []).toSorted((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
 
   const Frame = bare ? 'section' : Card
   const Body = bare ? 'div' : CardBody

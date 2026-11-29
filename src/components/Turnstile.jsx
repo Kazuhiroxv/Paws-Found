@@ -58,7 +58,7 @@ export function Turnstile({ onToken, attempt = 0 }) {
 
     const render = () => {
       if (!window.turnstile || !node.isConnected) return
-      node.innerHTML = ''
+      node.replaceChildren()
       widgetId = window.turnstile.render(node, {
         sitekey: config.turnstileSiteKey,
         callback: (token) => onToken(token),

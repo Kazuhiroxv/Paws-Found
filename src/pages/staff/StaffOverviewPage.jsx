@@ -126,7 +126,7 @@ function workItems({ review, revisions, byId, awaiting, replies }) {
     // A question still unanswered waits on a reporter, not on the desk.
     if (match.status === MATCH_STATUSES.UNDER_REVIEW && answers.length === 0) continue
     const answered = match.status === MATCH_STATUSES.UNDER_REVIEW
-    const newest = [...answers].sort((a, b) => time(b.createdAt) - time(a.createdAt))[0]
+    const newest = answers.toSorted((a, b) => time(b.createdAt) - time(a.createdAt))[0]
     items.push({
       key: `match-${match.id}`,
       kind: answered ? 'answer' : 'verification',
@@ -381,8 +381,8 @@ function ActiveCases({ reports, pairs }) {
     if (!pair) return 2
     return MATCH_STATUSES_AWAITING_STAFF.includes(pair.match.status) ? 0 : 1
   }
-  const shown = [...reports]
-    .sort((a, b) => rank(a) - rank(b) || time(b.updatedAt) - time(a.updatedAt))
+  const shown = reports
+    .toSorted((a, b) => rank(a) - rank(b) || time(b.updatedAt) - time(a.updatedAt))
     .slice(0, 3)
 
   return (

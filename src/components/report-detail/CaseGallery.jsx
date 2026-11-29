@@ -23,7 +23,7 @@ import { t } from '@/i18n'
  * scroll-snap events (scroll-snap-state-sync).
  */
 export function CaseGallery({ photos, petLabel }) {
-  const ordered = [...photos].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+  const ordered = photos.toSorted((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
   const [activeIndex, setActiveIndex] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [stripIndex, setStripIndex] = useState(0)

@@ -35,7 +35,7 @@ const STATUS_COPY = Object.values(REPORT_STATUSES)
 export function Timeline({ entries, actorNames = {} }) {
   if (!entries || entries.length === 0) return null
 
-  const ordered = [...entries].sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
+  const ordered = entries.toSorted((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
 
   return (
     <ol className="flex flex-col">

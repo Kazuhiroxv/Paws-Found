@@ -54,7 +54,7 @@ export function lastRevisionNotApproved(detail) {
 
 /** The note a coordinator left when they did not approve a report, if any. */
 export function publicationNote(detail) {
-  const entry = [...(detail?.publicationHistory ?? [])].reverse().find((item) => item.state === PUBLICATION_STATUSES.REJECTED || item.state === PUBLICATION_STATUSES.REMOVED)
+  const entry = (detail?.publicationHistory ?? []).findLast((item) => item.state === PUBLICATION_STATUSES.REJECTED || item.state === PUBLICATION_STATUSES.REMOVED)
   return entry?.note ?? ''
 }
 

@@ -64,7 +64,7 @@ export function PublicationPanel({ report, viewer, onChanged, notice = null, bar
   // page itself is the proof. Coordinators still see who approved it.
   if (publication === PUBLICATION_STATUSES.PUBLISHED && !isStaffOrAdmin && !notice) return null
 
-  const latest = (state) => [...report.publicationHistory].reverse().find((entry) => entry.state === state)
+  const latest = (state) => report.publicationHistory.findLast((entry) => entry.state === state)
   const rejection = latest(PUBLICATION_STATUSES.REJECTED)
   const removal = latest(PUBLICATION_STATUSES.REMOVED)
 
