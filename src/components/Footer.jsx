@@ -81,6 +81,16 @@ export function Footer() {
     <footer className="relative isolate mt-auto overflow-hidden border-t border-border bg-surface-warm">
       <WovenVeil />
       <RouteOrnament tone="teal" size={520} className="-top-10 -right-32 rotate-3" />
+      {/* Bold pass: the page's last word, large, with the route running under it. */}
+      <Container className="relative pt-12 pb-2">
+        <p className="max-w-3xl text-[2rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance text-brand-deep sm:text-[2.8rem]" style={{ fontFamily: 'var(--font-display)' }}>
+          {t('about.closingTitle')}
+        </p>
+        <svg aria-hidden="true" viewBox="0 0 1200 30" preserveAspectRatio="none" fill="none" className="mt-4 h-6 w-full">
+          <path d="M0 18C200 4 380 28 600 16S1000 6 1180 16" stroke="#f4a340" strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <circle cx="1188" cy="16" r="6" fill="#157a78" />
+        </svg>
+      </Container>
       {/* Phones: the four link groups sit two by two, tablets four across, with
           the brand block and the call-to-action card spanning the row. Stacked
           one above another they made the footer longer than a phone screen. */}

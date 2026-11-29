@@ -703,17 +703,25 @@ function SubmissionSuccess({ report, values, photoWarning }) {
       className="relative isolate scroll-mt-24 overflow-hidden rounded-[1.75rem] bg-panel/95 p-6 shadow-card ring-1 ring-black/5 outline-none sm:p-10"
     >
       {/* The route, arrived. */}
+      {/* Bold pass: the route draws itself to the finish, then the tick arrives. */}
       <div aria-hidden="true" className="mb-8 flex items-center gap-3">
-        <span className="flex-1 border-t-2 border-dashed border-brand/50" />
-        <PawPrint size={20} className="text-brand/60" />
-        <span className="flex-1 border-t-2 border-dashed border-brand/50" />
-        <span className={cn('flex size-12 items-center justify-center rounded-full shadow-raised ring-4', isLost ? 'bg-accent text-fg ring-accent-soft' : 'bg-brand text-fg-inverted ring-brand-soft')}>
-          <Check size={24} strokeWidth={2.8} />
+        <span className="relative h-[3px] flex-1 overflow-hidden rounded-pill bg-brand/15">
+          <span className="success-route absolute inset-0 origin-left rounded-pill bg-brand" />
+        </span>
+        <PawPrint size={22} className="success-paw text-brand" />
+        <span className="relative h-[3px] flex-1 overflow-hidden rounded-pill bg-brand/15">
+          <span className="success-route absolute inset-0 origin-left rounded-pill bg-brand" style={{ animationDelay: '0.9s' }} />
+        </span>
+        <span className="relative flex size-14 items-center justify-center">
+          <span className={cn('arrival-pulse absolute inset-0 rounded-full', isLost ? 'bg-accent' : 'bg-brand')} />
+          <span className={cn('success-check relative flex size-full items-center justify-center rounded-full shadow-raised ring-4', isLost ? 'bg-accent text-fg ring-accent-soft' : 'bg-brand text-fg-inverted ring-brand-soft')}>
+            <Check size={26} strokeWidth={2.8} />
+          </span>
         </span>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-        <div className="relative overflow-hidden rounded-[1.4rem] bg-surface-muted">
+        <div className="relative -rotate-2 overflow-hidden rounded-card bg-surface-muted shadow-raised ring-[10px] ring-white transition-transform duration-500 hover:rotate-0 motion-reduce:transition-none">
           {photo?.url ? (
             <>
               <img src={photo.url} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" />
@@ -726,7 +734,7 @@ function SubmissionSuccess({ report, values, photoWarning }) {
 
         <div className="flex flex-col gap-5">
           <div>
-            <h2 id="submitted-heading" className="text-[2rem] leading-tight font-bold tracking-tight text-fg sm:text-[2.5rem]">
+            <h2 id="submitted-heading" className="text-[2.2rem] leading-tight font-extrabold tracking-tight text-brand-deep sm:text-[2.8rem]">
               {t('reportForm.success.title')}
             </h2>
             <p className="mt-1 text-lg text-fg-muted">{name}</p>

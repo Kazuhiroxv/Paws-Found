@@ -4,9 +4,10 @@
  * this file; features never talk to a provider themselves.
  *
  *   feature (ai_assist.php, visual.php, ask.php)
- *        -> ai_claude_json() / ai_voyage_embed()     this file
+ *        -> ai_model_json() / ai_voyage_embed()      this file
+ *             -> ai_claude_json() or ai_gemini_json(), by AI_TEXT_PROVIDER
  *        -> ai_http_post()                           one HTTPS adapter
- *        -> Anthropic Messages API / Voyage AI
+ *        -> Anthropic Messages API or Gemini API / Voyage AI
  *
  * MODES (AI_MODE, api/config.php)
  *   live  hosted models, with the keys from the environment
@@ -34,6 +35,7 @@ require_once __DIR__ . '/tokens.php';
 const AI_CLAUDE_URL = 'https://api.anthropic.com/v1/messages';
 const AI_CLAUDE_VERSION = '2026-10-21';
 const AI_VOYAGE_URL = 'https://api.voyageai.com/v1/multimodalembeddings';
+const AI_GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent';
 
 function ai_mode(): string
 {
@@ -167,6 +169,24 @@ function ai_http_post(string $url, array $headers, array $body, int $timeoutSeco
 }
 
 /**
+ * Ask the configured text provider (AI_TEXT_PROVIDER) for JSON that matches
+ * `$schema`. Features call this, never a provider directly, so switching
+ * between Claude and Gemini is a setting. Both adapters take the same
+ * arguments, apply the same cache, budget, validation and logging, and return
+ * the same shape.
+ *
+ * @param array $content  Content blocks in the Messages API shape (text and
+ *                        base64 image); the Gemini adapter translates them.
+ */
+function ai_model_json(string $feature, string $version, string $system, array $content, array $schema,
+                       callable $validate, ?int $userId, int $maxTokens = 1024, bool $cache = true): array
+{
+    return AI_TEXT_PROVIDER === 'gemini'
+        ? ai_gemini_json($feature, $version, $system, $content, $schema, $validate, $userId, $maxTokens, $cache)
+        : ai_claude_json($feature, $version, $system, $content, $schema, $validate, $userId, $maxTokens, $cache);
+}
+
+/**
  * Ask Claude for JSON that matches `$schema`, and check it with `$validate`
  * (which returns the cleaned answer or null). Live mode only; the caller
  * decides what its non-AI path is.
@@ -236,6 +256,92 @@ function ai_claude_json(string $feature, string $version, string $system, array 
 
     return ['ok' => true, 'data' => $clean, 'outcome' => 'ok',
             'request_id' => ai_log($feature, 'anthropic', $model, $version, $hash, 'ok', $ms, $userId, ...$usage)];
+}
+
+/**
+ * The same contract as ai_claude_json(), against Google's Gemini API
+ * (generateContent). The Messages-shaped content is translated to Gemini
+ * parts; the schema goes in as JSON Schema (responseJsonSchema) with a JSON
+ * response type, and the answer is validated here exactly as Claude's is.
+ *
+ * The key travels in the x-goog-api-key header, not the URL, so it can never
+ * end up in a proxy or server log. A blocked prompt or a safety stop is
+ * recorded as refused. Built against the published reference and a local
+ * stub; not yet run against the real service.
+ */
+function ai_gemini_json(string $feature, string $version, string $system, array $content, array $schema,
+                        callable $validate, ?int $userId, int $maxTokens = 1024, bool $cache = true): array
+{
+    $model = AI_TEXT_MODEL;
+    $hash = ai_hash(['gemini', $model, $version, $system, $content, $schema]);
+    $cached = $cache ? ai_cache_get($hash) : null;
+    if ($cached !== null) {
+        return ['ok' => true, 'data' => $cached, 'outcome' => 'cached',
+                'request_id' => ai_log($feature, 'google', $model, $version, $hash, 'cached', 0, $userId)];
+    }
+    $usage = [null, null];
+    $fail = function (string $outcome, ?int $ms = null) use (&$usage, $feature, $model, $version, $hash, $userId) {
+        return ['ok' => false, 'data' => null, 'outcome' => $outcome,
+                'request_id' => ai_log($feature, 'google', $model, $version, $hash, $outcome, $ms, $userId, ...$usage)];
+    };
+    if (GEMINI_API_KEY === '') {
+        return $fail('error');
+    }
+    if (ai_budget_left() <= 0) {
+        return $fail('over_budget');
+    }
+
+    $parts = [];
+    foreach ($content as $block) {
+        if (($block['type'] ?? '') === 'text') {
+            $parts[] = ['text' => (string) $block['text']];
+        } elseif (($block['type'] ?? '') === 'image' && ($block['source']['type'] ?? '') === 'base64') {
+            $parts[] = ['inlineData' => ['mimeType' => (string) $block['source']['media_type'],
+                                         'data' => (string) $block['source']['data']]];
+        }
+    }
+    $url = AI_GEMINI_URL_OVERRIDE ?: sprintf(AI_GEMINI_URL, rawurlencode($model));
+    [$status, $body, $ms, $error] = ai_http_post($url, ['x-goog-api-key: ' . GEMINI_API_KEY], [
+        'systemInstruction' => ['parts' => [['text' => $system]]],
+        'contents' => [['role' => 'user', 'parts' => $parts]],
+        'generationConfig' => [
+            'responseMimeType' => 'application/json',
+            'responseJsonSchema' => $schema,
+            'maxOutputTokens' => $maxTokens,
+        ],
+    ], AI_TIMEOUT_SECONDS);
+
+    if ($error === 'timeout') {
+        return $fail('timeout', $ms);
+    }
+    if ($error !== null || !is_array($body)) {
+        error_log("[pawsandfound] ai {$feature} (gemini): {$error}");   // status only; never the key or the content
+        return $fail('error', $ms);
+    }
+    $usage = [isset($body['usageMetadata']['promptTokenCount']) ? (int) $body['usageMetadata']['promptTokenCount'] : null,
+              isset($body['usageMetadata']['candidatesTokenCount']) ? (int) $body['usageMetadata']['candidatesTokenCount'] : null];
+    $candidate = $body['candidates'][0] ?? null;
+    $blocked = ['SAFETY', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'IMAGE_SAFETY', 'IMAGE_PROHIBITED_CONTENT', 'RECITATION'];
+    if (!empty($body['promptFeedback']['blockReason']) || in_array($candidate['finishReason'] ?? '', $blocked, true)) {
+        return $fail('refused', $ms);
+    }
+    $text = '';
+    foreach ($candidate['content']['parts'] ?? [] as $part) {
+        if (isset($part['text']) && empty($part['thought'])) {
+            $text .= (string) $part['text'];
+        }
+    }
+    $decoded = json_decode($text, true);
+    $clean = is_array($decoded) ? $validate($decoded) : null;
+    if ($clean === null) {
+        return $fail('invalid_output', $ms);
+    }
+    if ($cache) {
+        ai_cache_put($hash, $feature, $model, $version, $clean);
+    }
+
+    return ['ok' => true, 'data' => $clean, 'outcome' => 'ok',
+            'request_id' => ai_log($feature, 'google', $model, $version, $hash, 'ok', $ms, $userId, ...$usage)];
 }
 
 /**

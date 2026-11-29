@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paws&amp;Found 2.0 · System Design diagrams</title>
+<style>
+  :root { --red:#b5121b; --deep:#7e0d13; --soft:#fbe9ea; --gold:#f2b705; --gold-soft:#fff4cc; --ink:#222; --muted:#5f5f5f;
+          --line:#8f8585; --grey:#4b5563; --grey-soft:#f1f2f4; --blue:#1f4e79; --blue-soft:#e8f0f8; --green:#2e6b3a; --green-soft:#e9f4ec; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; padding: 20px; }
+  .diagram { position: relative; width: 1240px; background: #fff; padding: 26px 30px 30px; margin-bottom: 40px; }
+  .diagram.wide { width: 1600px; }
+  h2 { font-size: 25px; font-weight: 700; margin-bottom: 3px; }
+  .sub { font-size: 15px; color: var(--muted); margin-bottom: 20px; }
+  svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+  .canvas { position: relative; }
+  .n { position: relative; z-index: 1; background: #fff; border: 2px solid var(--red); border-radius: 10px; padding: 8px 11px; font-size: 14px; line-height: 1.25; text-align: center; }
+  .n b { display: block; font-size: 15px; }
+  .n small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .n.grey { border-color: var(--grey); background: var(--grey-soft); }
+  .n.gold { border-color: var(--gold); background: var(--gold-soft); }
+  .n.blue { border-color: var(--blue); background: var(--blue-soft); }
+  .n.green { border-color: var(--green); background: var(--green-soft); }
+  .n.dark { border-color: #2b2b2b; background: #2b2b2b; color: #fff; }
+  .n.dark small { color: #ddd; }
+  .n.dashed { border-style: dashed; }
+  .legend { margin-top: 18px; display: flex; gap: 22px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 22px; height: 14px; border: 2px solid var(--red); border-radius: 4px; }
+  .legend i.grey { border-color: var(--grey); background: var(--grey-soft); }
+  .legend i.gold { border-color: var(--gold); background: var(--gold-soft); }
+  .legend i.blue { border-color: var(--blue); background: var(--blue-soft); }
+  .legend i.green { border-color: var(--green); background: var(--green-soft); }
+  .legend i.dashed { border-style: dashed; }
+  .legend i.line { border: 0; height: 0; border-top: 2px solid var(--line); border-radius: 0; }
+  .legend i.dline { border: 0; height: 0; border-top: 2px dashed var(--line); border-radius: 0; }
+
+  /* Layered architecture */
+  .layer { position: relative; z-index: 1; border: 2px solid #d9cfcf; border-radius: 14px; padding: 12px 14px 14px; margin-bottom: 26px; background: #fffdfb; }
+  .layer > .title { font-weight: 700; font-size: 15px; color: var(--deep); margin-bottom: 9px; }
+  .row { display: flex; gap: 14px; align-items: stretch; }
+  .row > .n { flex: 1; }
+
+  /* Use case */
+  .uc-wrap { position: relative; display: grid; grid-template-columns: 170px 1fr 170px; gap: 10px; }
+  .actor { position: relative; z-index: 1; text-align: center; font-size: 14px; font-weight: 600; }
+  .actor svg { display: block; margin: 0 auto 3px; }
+  .boundary { position: relative; z-index: 1; border: 2.5px solid var(--deep); border-radius: 16px; padding: 34px 16px 16px; }
+  .boundary > .title { position: absolute; top: 8px; left: 16px; font-weight: 700; color: var(--deep); }
+  .uc { background: #fff; border: 2px solid var(--red); border-radius: 50%; padding: 9px 12px; font-size: 13px; text-align: center; min-height: 46px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+  .uc.gold { border-color: var(--gold); background: var(--gold-soft); }
+  .uc.grey { border-color: var(--grey); background: var(--grey-soft); }
+  .uc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 18px; }
+  .uc-group { font-size: 12px; font-weight: 700; color: var(--muted); grid-column: 1 / -1; margin-top: 4px; border-bottom: 1px solid #e5dcdc; }
+
+  /* DFD */
+  .proc { position: relative; z-index: 1; border: 2px solid var(--red); border-radius: 50%; background: #fff; width: 190px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 13.5px; padding: 8px; }
+  .proc b { font-size: 13px; color: var(--deep); }
+  .store { position: relative; z-index: 1; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); border-left: 2px solid var(--ink); background: #fff; padding: 7px 12px; font-size: 13.5px; width: 210px; }
+  .store b { display: inline-block; min-width: 34px; border-right: 2px solid var(--ink); margin-right: 8px; }
+  .ent { position: relative; z-index: 1; border: 2px solid var(--ink); background: var(--grey-soft); padding: 12px 14px; font-size: 14px; font-weight: 600; text-align: center; width: 170px; }
+  .abs, .a.abs, .n.abs, .ent.abs, .proc.abs, .store.abs { position: absolute; }
+  .flowdown { text-align: center; font-size: 13px; color: #5f5f5f; margin: -18px 0 8px; position: relative; z-index: 1; }
+  .flowdown b { font-size: 18px; color: #7d7373; }
+
+  /* Activity */
+  .act { display: flex; flex-direction: column; align-items: center; }
+  .a { position: relative; z-index: 1; min-width: 250px; max-width: 330px; border: 2px solid var(--red); border-radius: 22px; background: #fff; padding: 8px 14px; font-size: 13.5px; text-align: center; }
+  .a.gold { border-color: var(--gold); background: var(--gold-soft); }
+  .a.grey { border-color: var(--grey); background: var(--grey-soft); }
+  .a.sys { border-color: var(--blue); background: var(--blue-soft); }
+  .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); position: relative; z-index: 1; }
+  .dot.end { background: #fff; border: 3px solid var(--ink); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 13px var(--ink); }
+  .dia { position: relative; z-index: 1; width: 150px; height: 82px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12.5px; font-weight: 600; }
+  .dia::before { content: ''; position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%) rotate(45deg); border: 2px solid var(--deep); background: #fff; z-index: -1; }
+  .dia span { max-width: 104px; line-height: 1.15; }
+  .gap { height: 26px; }
+  .lanes { display: grid; gap: 24px; }
+
+  /* Sequence */
+  .seq { position: relative; margin-bottom: 44px; }
+  .life { position: absolute; top: 0; width: 170px; text-align: center; }
+  .life .head { border: 2px solid var(--red); background: #fff; border-radius: 8px; padding: 8px 6px; font-size: 13.5px; font-weight: 700; position: relative; z-index: 1; }
+  .life .head small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+
+  /* ERD */
+  .ent-t { position: absolute; z-index: 1; width: 236px; border: 2px solid var(--deep); border-radius: 8px; background: #fff; font-size: 11.5px; overflow: hidden; }
+  .ent-t .h { background: var(--red); color: #fff; font-weight: 700; font-size: 13px; padding: 5px 8px; }
+  .ent-t.ref .h { background: var(--grey); }
+  .ent-t.sec .h { background: #2b2b2b; }
+  .ent-t.ai .h { background: #9a7400; }
+  .ent-t .f { padding: 2px 8px; border-top: 1px solid #eee3e3; display: flex; justify-content: space-between; gap: 6px; }
+  .ent-t .f span:last-child { color: var(--muted); }
+  .k { font-weight: 700; color: var(--deep); }
+  .fk { color: var(--blue); }
+
+  /* Wireframes */
+  .wf { width: 1240px; padding: 22px 30px 28px; }
+  .frame { border: 2px solid #555; border-radius: 10px; overflow: hidden; background: #fafafa; font-size: 13px; color: #333; }
+  .bar { display: flex; align-items: center; gap: 14px; background: #e6e6e6; border-bottom: 2px solid #999; padding: 10px 16px; }
+  .box { border: 2px dashed #888; border-radius: 8px; background: #fff; padding: 8px 10px; color: #444; }
+  .box.solid { border-style: solid; }
+  .ph { background: repeating-linear-gradient(45deg, #ececec, #ececec 8px, #f7f7f7 8px, #f7f7f7 16px); border: 2px solid #aaa; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #777; font-size: 12px; }
+  .btn { display: inline-block; border: 2px solid #444; border-radius: 999px; padding: 4px 12px; background: #fff; font-weight: 600; font-size: 12px; }
+  .btn.fill { background: #444; color: #fff; }
+  .inp { border: 2px solid #888; border-radius: 6px; background: #fff; padding: 6px 8px; color: #888; font-size: 12px; }
+  .lbl { font-size: 11px; font-weight: 700; color: #555; margin-bottom: 2px; }
+  .ann { display: inline-block; background: var(--gold); color: #222; border-radius: 50%; width: 22px; height: 22px; line-height: 22px; text-align: center; font-weight: 700; font-size: 12px; margin-right: 4px; }
+  .grid2 { display: grid; gap: 12px; }
+  .line { height: 9px; background: #d9d9d9; border-radius: 4px; margin: 5px 0; }
+  .line.s { width: 60%; }
+  .notes { margin-top: 12px; font-size: 13px; color: #444; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== 1 -->
+<div class="diagram" id="d-architecture">
+  <h2>Figure 1. System architecture</h2>
+  <p class="sub">A web application in three tiers: a React single-page app (installable as a PWA), a PHP REST API, and MySQL with file storage. External services are called only by the server, except map tiles and speech recognition, which the browser loads itself.</p>
+  <div class="canvas">
+    <div class="layer"><div class="title">1. Presentation layer: the browser (desktop and mobile)</div>
+      <div class="row">
+        <div class="n" id="a-spa"><b>React 19 single-page app</b><small>Vite 8 build · React Router 7 · Tailwind CSS 4 · Motion · English and Filipino</small></div>
+        <div class="n" id="a-pwa"><b>PWA shell</b><small>manifest, service worker: caches the app shell, never /api</small></div>
+        <div class="n" id="a-map"><b>Leaflet map</b><small>approximate pins, area circles</small></div>
+        <div class="n" id="a-voice"><b>Web Speech API</b><small>voice input (fil-PH / en-PH)</small></div>
+      </div>
+    </div>
+    <div class="flowdown"><b>⇅</b> JSON over HTTPS: fetch with the session cookie and a CSRF token on every change</div>
+    <div class="layer"><div class="title">2. Application layer: PHP 8.3 REST API on Apache (api/index.php router)</div>
+      <div class="row">
+        <div class="n grey" id="a-sec"><b>Security gate</b><small>PHP sessions, CSRF token, role + capability checks, rate limits, input validation</small></div>
+        <div class="n" id="a-core"><b>Case modules</b><small>auth, reports, drafts, revisions, publication, matching, matches, notifications</small></div>
+        <div class="n" id="a-adm"><b>Administration</b><small>users and levels, moderation, categories, activity and audit logs</small></div>
+        <div class="n gold" id="a-ai"><b>AI boundary (api/ai.php)</b><small>suggestions, visual similarity, review hints, Ask Paws Data · modes live / test / off</small></div>
+        <div class="n" id="a-ana"><b>Reporting &amp; analytics</b><small>metrics, CSV export, print</small></div>
+      </div>
+    </div>
+    <div class="flowdown"><b>⇅</b> prepared SQL statements (PDO) and file reads/writes; private photos only after an access check</div>
+    <div class="layer"><div class="title">3. Data layer</div>
+      <div class="row">
+        <div class="n blue" id="a-db"><b>MySQL 8.4</b><small>30 tables: accounts, reports, matches, revisions, places (PSGC), logs, AI log</small></div>
+        <div class="n blue" id="a-pub"><b>Public photo storage</b><small>published photos, re-encoded WebP, metadata removed</small></div>
+        <div class="n blue" id="a-priv"><b>Private photo storage</b><small>unpublished and revision photos, served only after an access check</small></div>
+      </div>
+    </div>
+    <div class="flowdown"><b>⇅</b> HTTPS from the server with keys kept in its environment (email, AI); map tiles are fetched by the browser</div>
+    <div class="layer" style="margin-bottom:0"><div class="title">4. External services</div>
+      <div class="row">
+        <div class="n green" id="x-osm"><b>OpenStreetMap tiles</b><small>loaded by the browser</small></div>
+        <div class="n green" id="x-mail"><b>Email (Brevo API or SMTP)</b><small>verification, password reset</small></div>
+        <div class="n green dashed" id="x-llm"><b>Claude or Gemini</b><small>text and photo suggestions, Ask Paws Data · live calls planned</small></div>
+        <div class="n green dashed" id="x-voy"><b>Voyage AI</b><small>image embeddings · live calls planned</small></div>
+        <div class="n green" id="x-psgc"><b>PSGC reference data</b><small>imported into MySQL (no live call)</small></div>
+      </div>
+    </div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend">
+    <span><i></i>Component built and running</span><span><i class="dashed green"></i>External service planned for live use (code built, tested against a stand-in)</span>
+    
+    <span>Deployment: Docker Compose locally (MySQL 8.4, PHP 8.3 Apache, Vite); Railway with HTTPS planned for the presentation</span>
+  </div>
+  
+</div>
+
+<!-- ===================================================================== 2 -->
+<div class="diagram" id="d-usecase">
+  <h2>Figure 2. Use case diagram</h2>
+  <p class="sub">Who uses Paws&amp;Found and for what. A guest is any visitor; a customer is a signed-in owner, finder or volunteer. The three administrator levels share one role.</p>
+  <div class="canvas">
+    <div style="display:grid;grid-template-columns:150px 1fr 1fr 150px;column-gap:40px;row-gap:22px;position:relative">
+      <div style="grid-column:2/4;grid-row:1/4;border:2.5px solid var(--deep);border-radius:16px;position:relative;z-index:1;pointer-events:none"><div style="position:absolute;top:8px;left:16px;font-weight:700;color:var(--deep)">Paws&amp;Found 2.0 (system boundary)</div></div>
+      <div style="grid-column:1;grid-row:1;align-self:center;padding-top:40px"><div class="actor" id="u-guest"><svg width="40" height="62" viewBox="0 0 40 62"><circle cx="20" cy="9" r="8" fill="none" stroke="#222" stroke-width="2.4"/><path d="M20 17v24M4 26h32M20 41 7 60M20 41l13 19" stroke="#222" stroke-width="2.4" fill="none"/></svg>Guest</div></div>
+      <div style="grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:10px;padding:44px 0 0 18px;z-index:2"><div class="uc " id="uc1">UC-01 Register, verify email, sign in</div><div class="uc " id="uc2">UC-02 Explore and search reports</div><div class="uc " id="uc3">UC-03 View a report and its map</div></div>
+      <div style="grid-column:1;grid-row:2;align-self:center"><div class="actor" id="u-cust"><svg width="40" height="62" viewBox="0 0 40 62"><circle cx="20" cy="9" r="8" fill="none" stroke="#222" stroke-width="2.4"/><path d="M20 17v24M4 26h32M20 41 7 60M20 41l13 19" stroke="#222" stroke-width="2.4" fill="none"/></svg>Customer<br><small style="font-weight:400;color:#5f5f5f">owner, finder, volunteer</small></div></div>
+      <div style="grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px;padding-left:18px;z-index:2"><div class="uc " id="uc4">UC-04 File a lost or found report</div><div class="uc gold" id="uc5">UC-05 Get AI suggestions (photo, words, voice)</div><div class="uc " id="uc6">UC-06 Edit a published report (revision)</div><div class="uc " id="uc7">UC-07 Respond to a possible match</div><div class="uc " id="uc8">UC-08 Flag a report</div><div class="uc " id="uc9">UC-09 Read notifications, manage profile</div></div>
+      <div style="grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:10px;padding:44px 18px 0 0;z-index:2"><div class="uc grey" id="uc10">UC-10 Review a new report (approve / not approved)</div><div class="uc grey" id="uc11">UC-11 Review a revision</div><div class="uc grey" id="uc12">UC-12 Verify ownership and decide a match</div><div class="uc " id="uc13">UC-13 Reporting &amp; Analytics Center</div><div class="uc gold" id="uc14">UC-14 Ask Paws Data</div><div class="uc gold" id="uc15">UC-15 See review hints and visual matches</div></div>
+      <div style="grid-column:4;grid-row:1/3;align-self:center"><div class="actor" id="u-staff"><svg width="40" height="62" viewBox="0 0 40 62"><circle cx="20" cy="9" r="8" fill="none" stroke="#222" stroke-width="2.4"/><path d="M20 17v24M4 26h32M20 41 7 60M20 41l13 19" stroke="#222" stroke-width="2.4" fill="none"/></svg>Pet Coordinator</div></div>
+      <div style="grid-column:2/4;grid-row:3;display:flex;gap:12px;padding:0 18px 18px;z-index:2"><div class="uc " id="uc16">UC-16 Moderate flagged reports (all levels)</div><div class="uc " id="uc17">UC-17 Manage accounts and categories (Manager+)</div><div class="uc " id="uc18">UC-18 Roles, levels, logs (Super Admin)</div></div>
+      <div style="grid-column:4;grid-row:3;align-self:center"><div class="actor" id="u-admin"><svg width="40" height="62" viewBox="0 0 40 62"><circle cx="20" cy="9" r="8" fill="none" stroke="#222" stroke-width="2.4"/><path d="M20 17v24M4 26h32M20 41 7 60M20 41l13 19" stroke="#222" stroke-width="2.4" fill="none"/></svg>Administrator<br><small style="font-weight:400;color:#5f5f5f">Moderator · Manager · Super Admin</small></div></div>
+      <div style="grid-column:1;grid-row:3;align-self:center"><div class="actor" id="u-ai"><svg width="44" height="44" viewBox="0 0 44 44"><rect x="3" y="3" width="38" height="38" rx="8" fill="#fff4cc" stroke="#f2b705" stroke-width="2.4"/><text x="22" y="28" font-size="14" text-anchor="middle" font-weight="700" fill="#6b5000">AI</text></svg>AI service<br><small style="font-weight:400;color:#5f5f5f">secondary actor</small></div></div>
+    </div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend"><span><i></i>Use case</span><span><i class="gold"></i>AI-assisted (suggests only; a person decides)</span><span><i class="grey"></i>Human decision only</span><span>A customer also has every guest use case. The Administrator also uses UC-13.</span></div>
+  <script type="application/json" class="links">[
+    ["u-guest","uc1","",{}],["u-guest","uc2","",{}],["u-guest","uc3","",{}],
+    ["u-cust","uc4","",{}],["u-cust","uc5","",{}],["u-cust","uc6","",{}],["u-cust","uc7","",{}],["u-cust","uc8","",{}],["u-cust","uc9","",{}],
+    ["u-staff","uc10","",{}],["u-staff","uc11","",{}],["u-staff","uc12","",{}],["u-staff","uc13","",{}],["u-staff","uc14","",{}],["u-staff","uc15","",{}],
+    ["u-admin","uc16","",{}],["u-admin","uc17","",{}],["u-admin","uc18","",{}],
+    ["u-ai","uc5","",{"dash":1}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 3 -->
+<div class="diagram" id="d-context">
+  <h2>Figure 3. Context diagram (DFD Level 0)</h2>
+  <p class="sub">Paws&amp;Found as a single process, with the people and services that send it data and receive data from it.</p>
+  <div class="canvas" style="height:640px">
+    <div class="proc abs" id="c-sys" style="left:470px;top:250px;width:250px;height:150px"><b>0</b>Paws&amp;Found 2.0<br>Lost and Found Pet System</div>
+    <div class="ent abs" id="c-guest" style="left:20px;top:40px">Guest</div>
+    <div class="ent abs" id="c-cust" style="left:20px;top:290px">Customer<br><small style="font-weight:400">owner / finder</small></div>
+    <div class="ent abs" id="c-staff" style="left:20px;top:520px">Pet Coordinator</div>
+    <div class="ent abs" id="c-admin" style="left:1000px;top:40px">Administrator</div>
+    <div class="ent abs" id="c-mail" style="left:1000px;top:250px">Email service</div>
+    <div class="ent abs" id="c-ai" style="left:1000px;top:420px;border-style:dashed">AI services<br><small style="font-weight:400">Claude / Gemini, Voyage</small></div>
+    <div class="ent abs" id="c-osm" style="left:520px;top:540px">Map tile service</div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend"><span><i class="grey" style="border-color:#222"></i>External entity</span><span><i style="border-radius:50%"></i>Process</span><span><i class="line"></i>Data flow (arrow shows direction)</span><span><i class="dline"></i>Planned live flow</span></div>
+  <script type="application/json" class="links">[
+    ["c-guest","c-sys","search criteria",{"curve":-34}],["c-sys","c-guest","published summaries",{"curve":-34}],
+    ["c-cust","c-sys","reports, photos, edits, replies",{"curve":-34}],["c-sys","c-cust","matches, notifications",{"curve":-34}],
+    ["c-staff","c-sys","decisions, questions",{"curve":-34}],["c-sys","c-staff","queues, hints, analytics",{"curve":-34}],
+    ["c-admin","c-sys","moderation, account changes",{"curve":34}],["c-sys","c-admin","flags, accounts, logs",{"curve":34}],
+    ["c-sys","c-mail","verification and reset messages",{}],
+    ["c-sys","c-ai","photo, text, question",{"dash":1,"curve":-34}],["c-ai","c-sys","JSON, embeddings",{"dash":1,"curve":-34}],
+    ["c-osm","c-sys","map tiles (via browser)",{}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 4 -->
+<div class="diagram wide" id="d-dfd1">
+  <h2>Figure 4. Level 1 data flow diagram</h2>
+  <p class="sub">The main processes inside Paws&amp;Found, the data stores they read and write, and the flows between them. Customer* is the same entity drawn twice to keep lines short.</p>
+  <div class="canvas" style="height:960px">
+    <div class="ent abs" id="e-mail" style="left:10px;top:30px">Email service</div>
+    <div class="ent abs" id="e-cust" style="left:10px;top:230px">Customer</div>
+    <div class="ent abs" id="e-ai" style="left:10px;top:470px;border-style:dashed">AI services</div>
+    <div class="ent abs" id="e-guest" style="left:10px;top:700px">Guest</div>
+    <div class="ent abs" id="e-cust2" style="left:330px;top:880px">Customer*</div>
+    <div class="ent abs" id="e-staff" style="left:1060px;top:20px">Pet Coordinator</div>
+    <div class="ent abs" id="e-admin" style="left:1420px;top:700px">Administrator</div>
+
+    <div class="proc abs" id="p1" style="left:300px;top:10px"><b>1.0</b>Manage accounts and sessions</div>
+    <div class="proc abs" id="p2" style="left:300px;top:220px"><b>2.0</b>File and revise reports</div>
+    <div class="proc abs" id="p6" style="left:300px;top:440px"><b>6.0</b>AI assistance</div>
+    <div class="proc abs" id="p3" style="left:300px;top:660px"><b>3.0</b>Search and view reports</div>
+    <div class="proc abs" id="p4" style="left:900px;top:220px"><b>4.0</b>Review and publish</div>
+    <div class="proc abs" id="p5" style="left:1230px;top:220px"><b>5.0</b>Match and verify ownership</div>
+    <div class="proc abs" id="p7" style="left:900px;top:700px"><b>7.0</b>Notify</div>
+    <div class="proc abs" id="p8" style="left:1230px;top:640px"><b>8.0</b>Moderate, administer, analyse</div>
+
+    <div class="store abs" id="s1" style="left:640px;top:45px"><b>D1</b>Users &amp; sessions</div>
+    <div class="store abs" id="s2" style="left:620px;top:420px"><b>D2</b>Pet reports &amp; photos</div>
+    <div class="store abs" id="s3" style="left:1250px;top:460px"><b>D3</b>Matches &amp; signals</div>
+    <div class="store abs" id="s5" style="left:920px;top:470px"><b>D5</b>Status, publication, audit, AI logs</div>
+    <div class="store abs" id="s4" style="left:620px;top:890px"><b>D4</b>Notifications</div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend"><span><i class="grey" style="border-color:#222"></i>External entity</span><span><i style="border-radius:50%"></i>Process</span><span style="gap:6px"><i style="border:0;border-top:2px solid #222;border-bottom:2px solid #222;border-left:2px solid #222;border-radius:0"></i>Data store</span><span><i class="dline"></i>Planned live flow</span></div>
+  <script type="application/json" class="links">[
+    ["e-cust","p1","registration, sign-in",{}],["p1","e-mail","verification / reset link",{}],["p1","s1","account, session",{}],
+    ["e-cust","p2","report, photos, edits",{}],["p2","s2","pending report / revision",{}],
+    ["p2","p6","photo, words",{"dash":1,"curve":30}],["p6","p2","suggestions to tick",{"dash":1,"curve":30}],["p6","e-ai","WebP photo, text",{"dash":1,"curve":24}],["e-ai","p6","JSON, embeddings",{"dash":1,"curve":24}],
+    ["e-guest","p3","search, filters",{"curve":24}],["p3","e-guest","results, approximate map",{"curve":24}],["s2","p3","published reports",{}],
+    ["s2","p4","pending items",{"curve":-20}],["p4","s2","publication state",{"curve":-20}],["e-staff","p4","approve / not approved",{}],["p4","s5","publication log",{}],
+    ["p4","p5","published report",{}],["e-staff","p5","verification decision",{}],["p5","s3","possible matches, 7 signals",{}],["p5","p7","match events",{}],
+    ["p7","s4","notification",{}],["s4","e-cust2","unread notifications",{}],
+    ["s5","p8","logs, metrics",{}],["e-admin","p8","moderation, account changes",{"curve":24}],["p8","e-admin","queues, analytics, logs",{"curve":24}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 5 -->
+<div class="diagram" id="d-act1">
+  <h2>Figure 5. Activity diagram: filing a lost or found report</h2>
+  <p class="sub">The guided report form, including the optional AI suggestions. Nothing is published until a Pet Coordinator approves it.</p>
+  <div class="canvas"><div class="act">
+    <div class="dot" id="f1-s"></div><div class="gap"></div>
+    <div class="a" id="f1-a">Customer chooses Report a lost pet / Report a found pet</div><div class="gap"></div>
+    <div class="dia" id="f1-d0"><span>Signed in?</span></div><div class="gap"></div>
+    <div class="a" id="f1-b">Add photos (camera on phones) and describe the pet</div><div class="gap"></div>
+    <div class="dia" id="f1-d1"><span>Ask for suggestions?</span></div><div class="gap"></div>
+    <div class="a gold" id="f1-c">System suggests species, colours, size, markings, date; each with its source</div><div class="gap"></div>
+    <div class="a grey" id="f1-d">Customer ticks the suggestions to use (filled fields are never overwritten silently)</div><div class="gap"></div>
+    <div class="a" id="f1-e">Customer fills pet details, look-for features, place (area, city, optional pin), date and story</div><div class="gap"></div>
+    <div class="dia" id="f1-d2"><span>Required fields valid?</span></div><div class="gap"></div>
+    <div class="a" id="f1-f">Review step: customer checks the summary</div><div class="gap"></div>
+    <div class="dia" id="f1-d3"><span>Submit or save draft?</span></div><div class="gap"></div>
+    <div class="a sys" id="f1-g">System re-encodes photos (WebP, metadata removed), saves the report as Waiting for review</div><div class="gap"></div>
+    <div class="a sys" id="f1-h">System notifies Pet Coordinators of a new report</div><div class="gap"></div>
+    <div class="dot end" id="f1-end"></div>
+    <div class="a abs" id="f1-login" style="left:900px;top:150px">Sign in or create an account, then return to the form</div>
+    <div class="a abs" id="f1-err" style="left:900px;top:930px">Show the problem beside each field; reveal the first one</div>
+    <div class="a abs" id="f1-draft" style="left:900px;top:1110px">Save draft (photos are not kept); finish later from My reports</div>
+  </div><svg class="wires"></svg></div>
+  <div class="legend"><span><i></i>Customer action</span><span><i class="blue"></i>System action</span><span><i class="gold"></i>Optional AI suggestion</span><span><i class="grey"></i>Human decision</span></div>
+  <script type="application/json" class="links">[
+    ["f1-s","f1-a","",{}],["f1-a","f1-d0","",{}],["f1-d0","f1-b","yes",{}],["f1-d0","f1-login","no",{}],["f1-login","f1-b","",{"curve":60}],
+    ["f1-b","f1-d1","",{}],["f1-d1","f1-c","yes",{}],["f1-c","f1-d","",{}],["f1-d","f1-e","",{}],["f1-d1","f1-e","no",{"curve":-330}],
+    ["f1-e","f1-d2","",{}],["f1-d2","f1-f","yes",{}],["f1-d2","f1-err","no",{}],["f1-err","f1-e","",{"curve":-50}],
+    ["f1-f","f1-d3","",{}],["f1-d3","f1-g","submit",{}],["f1-d3","f1-draft","draft",{}],["f1-g","f1-h","",{}],["f1-h","f1-end","",{}],["f1-draft","f1-end","",{"curve":40}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 6 -->
+<div class="diagram" id="d-act2">
+  <h2>Figure 6. Activity diagram: Pet Coordinator review and publication</h2>
+  <p class="sub">A new report is reviewed before anyone else sees it. A coordinator never reviews their own report, and a stale decision is refused.</p>
+  <div class="canvas"><div class="act">
+    <div class="dot" id="f2-s"></div><div class="gap"></div>
+    <div class="a" id="f2-a">Coordinator opens New reports and selects a waiting report</div><div class="gap"></div>
+    <div class="a gold" id="f2-b">System shows review hints with reasons (missing details, photo quality, reused photo, strong visual match)</div><div class="gap"></div>
+    <div class="dia" id="f2-d1"><span>Coordinator's own report?</span></div><div class="gap"></div>
+    <div class="dia" id="f2-d2"><span>Report fit to publish?</span></div><div class="gap"></div>
+    <div class="dia" id="f2-d3"><span>Still the version that was opened?</span></div><div class="gap"></div>
+    <div class="a sys" id="f2-c">Publish: photos move to public storage; publication log written</div><div class="gap"></div>
+    <div class="a sys" id="f2-d">Run deterministic matching (species and location first, then 7 weighted signals; score of 65 or more)</div><div class="gap"></div>
+    <div class="a sys" id="f2-e">Notify the reporter; store possible matches and notify both reporters</div><div class="gap"></div>
+    <div class="dot end" id="f2-end"></div>
+    <div class="a abs" id="f2-own" style="left:880px;top:330px">Refused: another coordinator must decide</div>
+    <div class="a grey abs" id="f2-rej" style="left:880px;top:450px">Not approved, with a reason the reporter can read</div>
+    <div class="a abs" id="f2-re" style="left:880px;top:560px">Reporter edits and resubmits; returns to the queue</div>
+    <div class="a abs" id="f2-stale" style="left:60px;top:560px">Refused (409): reload the latest version</div>
+  </div><svg class="wires"></svg></div>
+  <div class="legend"><span><i></i>Coordinator / reporter action</span><span><i class="blue"></i>System action</span><span><i class="gold"></i>AI-assisted hint</span><span><i class="grey"></i>Human decision</span></div>
+  <script type="application/json" class="links">[
+    ["f2-s","f2-a","",{}],["f2-a","f2-b","",{}],["f2-b","f2-d1","",{}],["f2-d1","f2-own","yes",{}],["f2-d1","f2-d2","no",{}],
+    ["f2-d2","f2-rej","no",{}],["f2-rej","f2-re","",{}],["f2-d2","f2-d3","yes",{}],["f2-d3","f2-stale","no",{}],["f2-stale","f2-a","",{"curve":-80}],
+    ["f2-d3","f2-c","yes",{}],["f2-c","f2-d","",{}],["f2-d","f2-e","",{}],["f2-e","f2-end","",{}],["f2-re","f2-a","",{"curve":60}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 7 -->
+<div class="diagram" id="d-act3">
+  <h2>Figure 7. Activity diagram: possible match to reunion</h2>
+  <p class="sub">A possible match is a suggestion. Ownership is checked by a Pet Coordinator before contact details are shared; the handover is arranged between the reporters.</p>
+  <div class="canvas"><div class="act">
+    <div class="dot" id="f3-s"></div><div class="gap"></div>
+    <div class="a sys" id="f3-a">System suggests a possible match and notifies both reporters (score and the signals that agreed and differed)</div><div class="gap"></div>
+    <div class="a" id="f3-b">Reporter opens Possible Matches and compares the two reports side by side</div><div class="gap"></div>
+    <div class="dia" id="f3-d1"><span>Could this be the pet?</span></div><div class="gap"></div>
+    <div class="a" id="f3-c">Reporter asks for verification</div><div class="gap"></div>
+    <div class="a grey" id="f3-d">Coordinator reviews both reports; may ask both sides for proof (earlier photos, unpublished detail)</div><div class="gap"></div>
+    <div class="dia" id="f3-d2"><span>Ownership confirmed?</span></div><div class="gap"></div>
+    <div class="a sys" id="f3-e">Match confirmed: contact details shared with the two reporters only; safety guidance shown</div><div class="gap"></div>
+    <div class="a" id="f3-f">Reporters meet in a public place; owner marks the report Returned</div><div class="gap"></div>
+    <div class="a sys" id="f3-g">Status history records the return; both reports close</div><div class="gap"></div>
+    <div class="dot end" id="f3-end"></div>
+    <div class="a abs" id="f3-no" style="left:880px;top:330px">"Not my pet": pairing dismissed; reports stay open</div>
+    <div class="a grey abs" id="f3-rej" style="left:880px;top:650px">Rejected with a note; reports stay open for other matches</div>
+  </div><svg class="wires"></svg></div>
+  <div class="legend"><span><i></i>Reporter action</span><span><i class="blue"></i>System action</span><span><i class="grey"></i>Coordinator decision</span></div>
+  <script type="application/json" class="links">[
+    ["f3-s","f3-a","",{}],["f3-a","f3-b","",{}],["f3-b","f3-d1","",{}],["f3-d1","f3-no","no",{}],["f3-d1","f3-c","yes",{}],
+    ["f3-c","f3-d","",{}],["f3-d","f3-d2","",{}],["f3-d2","f3-rej","no",{}],["f3-d2","f3-e","yes",{}],["f3-e","f3-f","",{}],["f3-f","f3-g","",{}],["f3-g","f3-end","",{}],
+    ["f3-no","f3-end","",{"curve":120}],["f3-rej","f3-end","",{"curve":80}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 8 -->
+<div class="diagram" id="d-act4">
+  <h2>Figure 8. Activity diagram: sign-in with lockout</h2>
+  <p class="sub">Sign-in, the three-attempt account lock, and the sessions it starts.</p>
+  <div class="canvas"><div class="act">
+    <div class="dot" id="f4-s"></div><div class="gap"></div>
+    <div class="a" id="f4-a">User enters email and password</div><div class="gap"></div>
+    <div class="dia" id="f4-d0"><span>Within the rate limit?</span></div><div class="gap"></div>
+    <div class="dia" id="f4-d1"><span>Account active?</span></div><div class="gap"></div>
+    <div class="dia" id="f4-d2"><span>Password correct?</span></div><div class="gap"></div>
+    <div class="a sys" id="f4-b">Reset the failure count; start a new session (new id, CSRF token, session record)</div><div class="gap"></div>
+    <div class="dia" id="f4-d3"><span>Current Privacy Notice accepted?</span></div><div class="gap"></div>
+    <div class="a" id="f4-c">Open the workspace for the role (customer desk, staff desk, admin centre)</div><div class="gap"></div>
+    <div class="dot end" id="f4-end"></div>
+    <div class="a abs" id="f4-wait" style="left:880px;top:140px">"Too many attempts", with the time to wait</div>
+    <div class="a abs" id="f4-locked" style="left:880px;top:250px">Explain locked / suspended; only an administrator can restore</div>
+    <div class="a sys abs" id="f4-fail" style="left:880px;top:360px">Count the failure; at 3 in a row lock the account and write an audit entry</div>
+    <div class="a abs" id="f4-notice" style="left:880px;top:560px">Show the Privacy Notice; record the acceptance</div>
+  </div><svg class="wires"></svg></div>
+  <div class="legend"><span><i></i>User action</span><span><i class="blue"></i>System action</span></div>
+  <script type="application/json" class="links">[
+    ["f4-s","f4-a","",{}],["f4-a","f4-d0","",{}],["f4-d0","f4-wait","no",{}],["f4-d0","f4-d1","yes",{}],["f4-d1","f4-locked","no",{}],["f4-d1","f4-d2","yes",{}],
+    ["f4-d2","f4-fail","no",{}],["f4-fail","f4-a","",{"curve":-70}],["f4-d2","f4-b","yes",{}],["f4-b","f4-d3","",{}],["f4-d3","f4-notice","no",{}],["f4-notice","f4-c","",{"curve":40}],
+    ["f4-d3","f4-c","yes",{}],["f4-c","f4-end","",{}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 9 -->
+<div class="diagram" id="d-seq1">
+  <h2>Figure 9. Sequence diagram: submitting a report</h2>
+  <p class="sub">How the interface, the API, storage and the database work together when a customer submits the review step.</p>
+  <div class="seq" data-lifelines='["Customer|","Report form|React (browser)","PHP API|reports.php","Photo pipeline|GD / WebP","MySQL|pet_reports, report_images","Notifications|notifications"]' data-height="760"></div>
+  <script type="application/json" class="msgs">[
+    [0,1,"Press Submit on the review step"],
+    [1,1,"Validate every step; show the first problem"],
+    [1,2,"POST /api/reports (fields, photos, CSRF token)"],
+    [2,2,"Check session, CSRF, rate limit (10 per hour)"],
+    [2,2,"Validate fields, place codes, colours, date"],
+    [2,3,"Decode, re-orient, strip metadata, re-encode"],
+    [3,2,"WebP files in private storage",1],
+    [2,4,"BEGIN; INSERT report (pending_review), location, images, status log"],
+    [4,2,"report_id; COMMIT",1],
+    [2,5,"Notify Pet Coordinators: new report"],
+    [2,1,"201 Created: report, publication = pending_review",1],
+    [1,0,"Confirmation: waiting for a Pet Coordinator",1],
+    [2,1,"on failure: 422 with field errors, or 429 with wait time",1]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 10 -->
+<div class="diagram" id="d-seq2">
+  <h2>Figure 10. Sequence diagram: approving a report and finding possible matches</h2>
+  <p class="sub">Publication, the deterministic matching run and the notifications it produces.</p>
+  <div class="seq" data-lifelines='["Pet Coordinator|","Review screen|React (browser)","PHP API|reports.php","Matching|matching.php","MySQL|reports, matches, logs","Notifications|notifications"]' data-height="800"></div>
+  <script type="application/json" class="msgs">[
+    [0,1,"Approve report #n"],
+    [1,2,"PATCH /api/reports/n/publication {approve, version}"],
+    [2,2,"Role = staff? not the reporter? version current?"],
+    [2,4,"UPDATE publication = published; INSERT publication log"],
+    [2,3,"generate_matches_for_report(n)"],
+    [3,4,"SELECT open opposite-type reports (same species, area)"],
+    [4,3,"candidates",1],
+    [3,3,"Score 7 signals (weights total 100); keep 65+"],
+    [3,4,"INSERT match_claims + match_signals; status possible_match"],
+    [3,5,"Notify both reporters: possible match"],
+    [2,5,"Notify the reporter: published"],
+    [2,1,"200 OK: report published, matches found",1],
+    [1,0,"Updated queue and confirmation",1],
+    [2,1,"if stale or not allowed: 409 / 403, nothing changed",1]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 11 -->
+<div class="diagram" id="d-seq3">
+  <h2>Figure 11. Sequence diagram: AI photo suggestion</h2>
+  <p class="sub">The AI boundary with its cache, budget and fallback. In test mode (and whenever the provider fails) the non-AI path answers.</p>
+  <div class="seq" data-lifelines='["Customer|","AI panel|React (browser)","PHP API|ai_assist.php","AI boundary|ai.php","Text model|Claude or Gemini","MySQL|ai_cache, ai_requests"]' data-height="760"></div>
+  <script type="application/json" class="msgs">[
+    [0,1,"Choose a photo, press Suggest details"],
+    [1,2,"POST /api/ai/photo (photo)"],
+    [2,2,"Signed in; rate limits (20 per hour, 60 per day)"],
+    [2,2,"Re-encode to WebP, remove EXIF / GPS"],
+    [2,3,"ai_model_json(photo, schema)"],
+    [3,5,"Same request cached? Daily budget left?"],
+    [5,3,"cache miss, budget ok",1],
+    [3,4,"HTTPS, key in header; JSON schema output"],
+    [4,3,"JSON answer (or refusal / timeout)",1],
+    [3,3,"Validate against vocabulary; drop anything else"],
+    [3,5,"INSERT ai_requests (no prompt, no image); cache answer"],
+    [2,1,"suggestions + source, or colour-only fallback",1],
+    [1,0,"Suggestions to tick; nothing applied yet",1]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 12 -->
+<div class="diagram wide" id="d-erd">
+  <h2>Figure 12. Entity relationship diagram: core case data</h2>
+  <p class="sub">The entities the case workflow runs on. Primary keys in red, foreign keys in blue; 1 and N mark cardinality on each relationship.</p>
+  <div class="canvas" id="erd-canvas" style="height:1000px"></div>
+  <div class="legend"><span><i style="background:#b5121b"></i>Case entity</span><span><i style="background:#4b5563;border-color:#4b5563"></i>Reference data</span><span>PK primary key · FK foreign key · UQ unique · InnoDB, utf8mb4.</span><span>Not drawn, to keep lines clear: users 1–N notifications and moderation_cases; pet_reports 1–N notifications; match_claims 1–N notifications (all shown as FK fields).</span></div>
+</div>
+
+<!-- ===================================================================== 13 -->
+<div class="diagram wide" id="d-erd2">
+  <h2>Figure 13. Entity relationship diagram: accounts, security and AI</h2>
+  <p class="sub">Supporting entities: account tokens, sessions, the activity and audit trail, consent records, rate limits and the AI log.</p>
+  <div class="canvas" id="erd2-canvas" style="height:860px"></div>
+  <div class="legend"><span><i style="background:#2b2b2b;border-color:#2b2b2b"></i>Security and account</span><span><i style="background:#9a7400;border-color:#9a7400"></i>AI</span><span>auth_rate_limits, ai_cache and schema_migrations have no relationships (keyed by hashes or version).</span></div>
+</div>
+
+<!-- ===================================================================== 14 -->
+<div class="diagram" id="d-nav">
+  <h2>Figure 14. Navigation and access structure</h2>
+  <p class="sub">Every page by who can reach it. Workspaces are checked on the server: a customer who types /admin is sent to the not-authorised page, and the API answers 403.</p>
+  <div class="canvas">
+    <div class="n dark" id="nv-root" style="width:420px;margin:0 auto 30px">Paws&amp;Found (header navigation, language switch)</div>
+    <div class="row" style="align-items:flex-start;gap:18px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div class="n" id="nv-pub"><b>Public</b><small>anyone</small></div>
+        <div class="n">Home</div><div class="n">Explore (grid / split / map)</div><div class="n">Report detail<small>summary; full after sign-in</small></div>
+        <div class="n">About · Help</div><div class="n">Privacy Notice · Disclaimer</div><div class="n">Sign in · Register · Reset password</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div class="n gold" id="nv-cust"><b>Customer</b><small>/dashboard</small></div>
+        <div class="n">Overview</div><div class="n">Report a lost / found pet</div><div class="n">My Reports<small>drafts, in review, open, returned, closed</small></div>
+        <div class="n">Possible Matches</div><div class="n">Notifications</div><div class="n">Profile &amp; security</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div class="n grey" id="nv-staff"><b>Pet Coordinator</b><small>/staff</small></div>
+        <div class="n">Operations Desk</div><div class="n">New reports · Revision review</div><div class="n">Open cases</div>
+        <div class="n">Match Queue · Ownership verification</div><div class="n">Notifications</div><div class="n">Reports &amp; analytics · Ask Paws Data</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div class="n dark" id="nv-admin"><b>Administrator</b><small>/admin · level-dependent</small></div>
+        <div class="n">Control Center</div><div class="n">All reports · Moderation<small>all levels</small></div><div class="n">Users &amp; roles · Reference data<small>Manager, Super Admin</small></div>
+        <div class="n">Audit logs<small>Super Admin</small></div><div class="n">Reports &amp; analytics</div>
+      </div>
+    </div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend"><span>Wrong role → "Not authorised" page; signed out → sign-in with a return link; ended session → notice with the reason (idle, password reset, account locked).</span></div>
+  <script type="application/json" class="links">[["nv-root","nv-pub","",{}],["nv-root","nv-cust","sign in",{}],["nv-root","nv-staff","sign in",{}],["nv-root","nv-admin","sign in",{}]]</script>
+</div>
+
+<!-- ===================================================================== 15 -->
+<div class="diagram" id="d-api">
+  <h2>Figure 15. API and external integration diagram</h2>
+  <p class="sub">Paws&amp;Found's own REST API and the outside services it uses. Keys live only in the server's environment; the browser never calls an AI provider.</p>
+  <div class="canvas" style="height:560px">
+    <div class="n abs" id="i-browser" style="left:10px;top:220px;width:200px"><b>Browser / PWA</b><small>React app</small></div>
+    <div class="n grey abs" id="i-api" style="left:330px;top:150px;width:300px;height:230px;text-align:left"><b>Paws&amp;Found REST API</b><small style="text-align:left">/api/auth · /reports · /drafts · /matches · /notifications · /users · /moderation · /reference · /analytics · /logs · /ai (photo, draft, ask, feedback)<br><br>JSON over HTTPS · PHP session cookie · CSRF token on every change · standard status codes (200, 201, 401, 403, 404, 409, 422, 429)</small></div>
+    <div class="n green abs" id="i-mail" style="left:820px;top:10px;width:300px"><b>Brevo email API (or SMTP)</b><small>REST · API key · verification and reset links</small></div>
+    <div class="n green dashed abs" id="i-llm" style="left:820px;top:130px;width:300px"><b>Anthropic Claude / Google Gemini</b><small>REST · key in header · JSON-schema output</small></div>
+    <div class="n green dashed abs" id="i-voy" style="left:820px;top:250px;width:300px"><b>Voyage AI embeddings</b><small>REST · Bearer key · image batch</small></div>
+    <div class="n green abs" id="i-osm" style="left:10px;top:420px;width:260px"><b>OpenStreetMap tiles</b><small>HTTPS image tiles, loaded by Leaflet in the browser</small></div>
+    <div class="n green abs" id="i-psgc" style="left:820px;top:390px;width:300px"><b>PSGC + city boundaries</b><small>files imported into MySQL by a script; no runtime call</small></div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend"><span><i class="green"></i>External service in use</span><span><i class="green dashed"></i>External service built, live use planned</span></div>
+  <script type="application/json" class="links">[
+    ["i-browser","i-api","fetch (JSON)",{}],["i-api","i-mail","POST message",{}],["i-api","i-llm","POST prompt + schema",{"dash":1}],["i-api","i-voy","POST images",{"dash":1}],
+    ["i-browser","i-osm","GET tiles",{}],["i-psgc","i-api","import script",{"dash":0}]
+  ]</script>
+</div>
+
+<!-- ===================================================================== 16 -->
+<div class="diagram" id="d-emerging">
+  <h2>Figure 16. Emerging technology integration: AI assistance</h2>
+  <p class="sub">Every AI feature enters through one boundary, keeps a non-AI path, and ends with a person's decision.</p>
+  <div class="canvas" style="height:600px">
+    <div class="n abs" id="m-in1" style="left:10px;top:20px;width:220px"><b>Photo</b><small>report form, camera</small></div>
+    <div class="n abs" id="m-in2" style="left:10px;top:130px;width:220px"><b>Typed or spoken words</b><small>English, Filipino, Taglish</small></div>
+    <div class="n abs" id="m-in3" style="left:10px;top:240px;width:220px"><b>Published report photos</b><small>matching candidates</small></div>
+    <div class="n abs" id="m-in4" style="left:10px;top:350px;width:220px"><b>Staff question</b><small>Ask Paws Data</small></div>
+    <div class="n abs" id="m-in5" style="left:10px;top:460px;width:220px;border-style:dashed"><b>Help question</b><small>Help assistant (planned)</small></div>
+    <div class="n gold abs" id="m-b" style="left:330px;top:150px;width:270px;height:250px;text-align:left"><b>AI boundary · api/ai.php</b><small style="text-align:left">Mode: live · test · off<br>Cache by request hash<br>Daily ceiling + per-account limits<br>20 s timeout, one retry<br>JSON schema + server validation<br>Log without prompts, images or keys<br>Provider: Claude or Gemini (setting); Voyage for images</small></div>
+    <div class="n green dashed abs" id="m-live" style="left:690px;top:90px;width:230px"><b>Live models</b><small>planned for presentation</small></div>
+    <div class="n blue abs" id="m-test" style="left:690px;top:330px;width:230px"><b>Non-AI path</b><small>photo colours, word rules, keyword routing, colour-and-layout descriptor</small></div>
+    <div class="n abs" id="m-out" style="left:1000px;top:200px;width:200px"><b>Suggestions with sources</b><small>never applied automatically</small></div>
+    <div class="n grey abs" id="m-person" style="left:1000px;top:380px;width:200px"><b>A person decides</b><small>reporter ticks; coordinator approves, verifies</small></div>
+    <svg class="wires"></svg>
+  </div>
+  <div class="legend"><span><i class="gold"></i>AI boundary</span><span><i class="blue"></i>Always available fallback</span><span><i class="green dashed"></i>Live provider (planned)</span><span><i class="grey"></i>Human decision</span></div>
+  <script type="application/json" class="links">[
+    ["m-in1","m-b","",{}],["m-in2","m-b","",{}],["m-in3","m-b","",{}],["m-in4","m-b","",{}],["m-in5","m-b","",{"dash":1}],
+    ["m-b","m-live","live mode",{"dash":1}],["m-b","m-test","test / failure",{}],["m-live","m-out","",{"dash":1}],["m-test","m-out","",{}],["m-out","m-person","",{}]
+  ]</script>
+</div>
+
+<script>
+/* ---- Connector drawing: straight or curved lines between element edges. ---- */
+const NS = 'http://www.w3.org/2000/svg'
+function edgePoint(r, tx, ty) {
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2, dx = tx - cx, dy = ty - cy
+  if (dx === 0 && dy === 0) return [cx, cy]
+  const sx = Math.abs(dx) / (r.w / 2 + 2), sy = Math.abs(dy) / (r.h / 2 + 2)
+  const s = Math.max(sx, sy)
+  return [cx + dx / s, cy + dy / s]
+}
+function rectOf(el, base) {
+  const r = el.getBoundingClientRect()
+  return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }
+}
+function marker(svg, id, color) {
+  if (svg.querySelector('#' + id)) return
+  let defs = svg.querySelector('defs') || svg.appendChild(document.createElementNS(NS, 'defs'))
+  const m = document.createElementNS(NS, 'marker')
+  m.setAttribute('id', id); m.setAttribute('viewBox', '0 0 10 10'); m.setAttribute('refX', '9'); m.setAttribute('refY', '5')
+  m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7'); m.setAttribute('orient', 'auto-start-reverse')
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M0 0L10 5L0 10z'); p.setAttribute('fill', color)
+  m.appendChild(p); defs.appendChild(m)
+}
+function wire(svg, base, from, to, label, opt, arrow = true) {
+  const a = document.getElementById(opt.from || from), b = document.getElementById(to)
+  if (!a || !b) return
+  const ra = rectOf(a, base), rb = rectOf(b, base)
+  const [x1, y1] = edgePoint(ra, rb.x + rb.w / 2, rb.y + rb.h / 2)
+  const [x2, y2] = edgePoint(rb, ra.x + ra.w / 2, ra.y + ra.h / 2)
+  const color = '#7d7373'
+  marker(svg, 'arr', color)
+  const path = document.createElementNS(NS, 'path')
+  let d, lx = (x1 + x2) / 2, ly = (y1 + y2) / 2
+  if (opt.curve) {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, len = Math.hypot(x2 - x1, y2 - y1) || 1
+    const nx = -(y2 - y1) / len, ny = (x2 - x1) / len
+    const cx = mx + nx * opt.curve, cy = my + ny * opt.curve
+    d = `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`; lx = (mx + cx) / 2 + (mx - cx) * 0; ly = (my + cy) / 2
+    lx = 0.25 * x1 + 0.5 * cx + 0.25 * x2; ly = 0.25 * y1 + 0.5 * cy + 0.25 * y2
+  } else d = `M${x1} ${y1} L${x2} ${y2}`
+  path.setAttribute('d', d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', color); path.setAttribute('stroke-width', '2')
+  if (opt.dash) path.setAttribute('stroke-dasharray', '7 5')
+  if (arrow) path.setAttribute('marker-end', 'url(#arr)')
+  svg.appendChild(path)
+  if (label) {
+    const t = document.createElementNS(NS, 'text'); t.textContent = label
+    t.setAttribute('x', lx); t.setAttribute('y', ly - 4); t.setAttribute('text-anchor', 'middle')
+    t.setAttribute('font-size', '12'); t.setAttribute('font-family', 'Segoe UI, Arial'); t.setAttribute('fill', '#3d3535')
+    t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '4')
+    svg.appendChild(t)
+  }
+}
+function drawLinks() {
+  document.querySelectorAll('.diagram').forEach((dia) => {
+    const json = dia.querySelector('script.links'); const svg = dia.querySelector('svg.wires')
+    if (!json || !svg) return
+    const base = svg.getBoundingClientRect()
+    const useCase = dia.id === 'd-usecase' || dia.id === 'd-nav'
+    for (const [from, to, label, opt] of JSON.parse(json.textContent)) wire(svg, base, from, to, label, opt || {}, !useCase)
+  })
+}
+
+/* ---- Sequence diagrams ---- */
+function drawSeq() {
+  document.querySelectorAll('.seq').forEach((seq) => {
+    const lives = JSON.parse(seq.dataset.lifelines), H = +seq.dataset.height
+    const msgs = JSON.parse(seq.parentElement.querySelector('script.msgs').textContent)
+    const W = 1180, gap = W / lives.length
+    seq.style.height = H + 'px'
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H)
+    svg.style.position = 'absolute'; svg.style.left = '0'; svg.style.top = '0'
+    marker(svg, 'sarr', '#5a5050')
+    lives.forEach((l, i) => {
+      const [name, sub] = l.split('|'), x = gap * i + gap / 2
+      const div = document.createElement('div'); div.className = 'life'; div.style.left = (x - 85) + 'px'
+      div.innerHTML = `<div class="head">${name}${sub ? `<small>${sub}</small>` : ''}</div>`
+      seq.appendChild(div)
+      const line = document.createElementNS(NS, 'line'); line.setAttribute('x1', x); line.setAttribute('x2', x)
+      line.setAttribute('y1', 52); line.setAttribute('y2', H - 10); line.setAttribute('stroke', '#9b9191'); line.setAttribute('stroke-dasharray', '5 5')
+      svg.appendChild(line)
+    })
+    const step = (H - 100) / msgs.length
+    msgs.forEach(([a, b, text, ret], k) => {
+      const y = 92 + k * step, xa = gap * a + gap / 2, xb = gap * b + gap / 2
+      const g = (el) => svg.appendChild(el)
+      if (a === b) {
+        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${xa} ${y} h46 v22 h-44`)
+        p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#5a5050'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('marker-end', 'url(#sarr)'); g(p)
+        const t = document.createElementNS(NS, 'text'); t.textContent = text; t.setAttribute('x', xa + 54); t.setAttribute('y', y + 15)
+        t.setAttribute('font-size', '12.5'); t.setAttribute('font-family', 'Segoe UI, Arial'); t.setAttribute('fill', '#222'); g(t)
+      } else {
+        const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', xa); l.setAttribute('x2', xb + (xb > xa ? -3 : 3)); l.setAttribute('y1', y); l.setAttribute('y2', y)
+        l.setAttribute('stroke', ret ? '#7d7373' : '#b5121b'); l.setAttribute('stroke-width', '2'); if (ret) l.setAttribute('stroke-dasharray', '6 5')
+        l.setAttribute('marker-end', 'url(#sarr)'); g(l)
+        const t = document.createElementNS(NS, 'text'); t.textContent = text; t.setAttribute('x', (xa + xb) / 2); t.setAttribute('y', y - 6)
+        t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '12.5'); t.setAttribute('font-family', 'Segoe UI, Arial'); t.setAttribute('fill', '#222')
+        t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '4'); g(t)
+      }
+    })
+    seq.appendChild(svg)
+    const lg = document.createElement('div'); lg.className = 'legend'; lg.style.position = 'absolute'; lg.style.bottom = '-34px'
+    lg.innerHTML = '<span><i class="line" style="border-top-color:#b5121b"></i>Request / call</span><span><i class="dline"></i>Response</span><span>Loop arrow: processing inside one component</span>'
+    seq.appendChild(lg)
+  })
+}
+
+/* ---- ERDs from a compact description ---- */
+const ERD = window.ERD_DATA
+function drawErd(canvasId, entities, rels) {
+  const canvas = document.getElementById(canvasId)
+  for (const e of entities) {
+    const div = document.createElement('div'); div.className = 'ent-t ' + (e.kind || ''); div.id = 'er-' + canvasId + '-' + e.name
+    div.style.left = e.x + 'px'; div.style.top = e.y + 'px'
+    div.innerHTML = `<div class="h">${e.name}</div>` + e.f.map((f) => {
+      const [n, t] = f.split(':'); const cls = n.startsWith('PK ') ? 'k' : n.startsWith('FK ') ? 'fk' : ''
+      return `<div class="f"><span class="${cls}">${n}</span><span>${t || ''}</span></div>`
+    }).join('')
+    canvas.appendChild(div)
+  }
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'wires'); canvas.appendChild(svg)
+  const base = canvas.getBoundingClientRect()
+  for (const [parent, child, label] of rels) {
+    const a = document.getElementById('er-' + canvasId + '-' + parent), b = document.getElementById('er-' + canvasId + '-' + child)
+    const ra = rectOf(a, base), rb = rectOf(b, base)
+    const [x1, y1] = edgePoint(ra, rb.x + rb.w / 2, rb.y + rb.h / 2)
+    const [x2, y2] = edgePoint(rb, ra.x + ra.w / 2, ra.y + ra.h / 2)
+    const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2)
+    l.setAttribute('stroke', '#7d7373'); l.setAttribute('stroke-width', '1.8'); svg.appendChild(l)
+    const put = (x, y, s, bold) => { const t = document.createElementNS(NS, 'text'); t.textContent = s; t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', 'middle')
+      t.setAttribute('font-size', bold ? '13' : '11'); t.setAttribute('font-weight', bold ? '700' : '400'); t.setAttribute('font-family', 'Segoe UI, Arial'); t.setAttribute('fill', bold ? '#7e0d13' : '#3d3535')
+      t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '4'); svg.appendChild(t) }
+    const along = (f) => [x1 + (x2 - x1) * f, y1 + (y2 - y1) * f]
+    const [ax, ay] = along(0.1), [bx, by] = along(0.9), [mx, my] = along(0.5)
+    put(ax, ay + 4, '1', true); put(bx, by + 4, 'N', true); if (label) put(mx, my - 3, label, false)
+  }
+}
+
+window.addEventListener('load', () => {
+  drawSeq()
+  const d = window.ERD_DATA
+  if (d) { drawErd('erd-canvas', d.core.entities, d.core.rels); drawErd('erd2-canvas', d.support.entities, d.support.rels) }
+  drawLinks()
+  document.body.dataset.ready = '1'
+})
+</script>
+<script src="erd-data.js"></script>
+</body>
+</html>

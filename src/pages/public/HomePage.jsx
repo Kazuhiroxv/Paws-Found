@@ -38,6 +38,7 @@ import { formatCardDate, formatDate, parseDateTime } from '@/utils/date'
 import { cn } from '@/utils/cn'
 import { t } from '@/i18n'
 import { Rich } from '@/i18n/Rich'
+import { FeatureBento, ImpactBand, PhotoMarquee } from './HomeShowcase'
 import { errorText } from '@/i18n/apiErrors'
 
 /**
@@ -83,7 +84,10 @@ export function HomePage() {
       <div ref={rootRef} className="-my-8 flex flex-col overflow-x-clip">
         <Hero latest={recent.data?.[0]} />
         <RecentReports {...recent} />
+        <ImpactBand />
         <HowItWorks />
+        <FeatureBento />
+        <PhotoMarquee />
         <Reunions />
         <Safety />
         <ClosingCall />

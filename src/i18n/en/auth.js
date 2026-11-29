@@ -12,7 +12,7 @@ export default {
     explainsBody: 'You see which details lined up, and which did not.',
     coordinator: 'A coordinator checks first',
     coordinatorBody: 'Ownership is verified before a handover is arranged.',
-    imageAlt: 'A cat at the open door of a home, with somebody crouched beside it.',
+    imageAlt: 'A tan and white Aspin resting in an open doorway while someone strokes its head.',
   },
   login: {
     title: 'Sign in',

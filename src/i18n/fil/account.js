@@ -242,6 +242,9 @@ export const profile = {
 
 // My Paws&Found — the personal case desk (2026-11-16).
 export const desk = {
+  morning: 'Magandang umaga, {name}',
+  afternoon: 'Magandang hapon, {name}',
+  evening: 'Magandang gabi, {name}',
   hi: 'Kumusta, {name}',
   welcome: 'Maligayang pagdating, {name}',
   lead: 'Narito ang nangyayari sa mga report mo.',

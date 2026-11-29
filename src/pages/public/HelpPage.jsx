@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronDown, MapPin, PencilLine, Save, Search, ShieldCheck, X } from 'lucide-react'
-import helpHero from '@/assets/img-033-help-hero.webp'
+import { ArrowRight, ChevronDown, MapPin, PencilLine, Save, ShieldCheck } from 'lucide-react'
 import lostPhoto from '@/assets/pet-001-milo-1.jpg'
 import foundPhoto from '@/assets/pet-002-dog.jpg'
 import { Container } from '@/components/ui'
@@ -13,6 +12,9 @@ import { useHashScroll } from '@/hooks/useHashScroll'
 import { motionAllowed, useRevealOnce, useScrollSpy } from '@/hooks/useMotion'
 import { userService } from '@/services'
 import { cn } from '@/utils/cn'
+import { HelpTopics } from './HelpTopics'
+import { SafetyChecklist, ScoreBuilder } from './HelpInteractive'
+import { HelpOpening } from './HelpHero'
 import { t, tList } from '@/i18n'
 
 /** The topic rail, in page order: each is a section id below. */
@@ -68,12 +70,12 @@ export function HelpPage() {
 
   return (
     <div ref={root} className="-my-8 flex flex-col">
-      <Opening
+      <HelpOpening
         query={query}
         onQuery={setQuery}
         placeholder={placeholder}
         resultLine={needle ? (shown.length ? t('help.resultsMatch', { count: shown.length, query }) : t('help.resultsNone', { query })) : ''}
-        signedIn={Boolean(viewer)}
+        actions={<TaskActions signedIn={Boolean(viewer)} className="max-w-xl" />}
       />
       <TopicRail active={needle ? null : active} />
 
@@ -86,6 +88,7 @@ export function HelpPage() {
         </section>
       ) : (
         <>
+          <HelpTopics />
           <Reporting />
           <Matches />
           <SafetyBand />
@@ -126,64 +129,6 @@ function TaskActions({ signedIn, className }) {
   )
 }
 
-/**
- * The opening: words and tools on the left, the street photograph on the
- * right. From lg the photograph is the band itself (its left side is already
- * a soft ivory field for the words); below lg it follows the tools as its own
- * wide picture, so the search and tasks come first on a phone.
- */
-function Opening({ query, onQuery, placeholder, resultLine, signedIn }) {
-  return (
-    <section className="relative isolate overflow-hidden bg-warm-band">
-      <picture>
-        <source media="(min-width: 64rem)" srcSet={helpHero} />
-        <img
-          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-          alt=""
-          fetchPriority="high"
-          className="image-settle absolute inset-0 -z-10 hidden size-full object-cover object-[70%_45%] lg:block"
-        />
-      </picture>
-      <Container className="relative flex flex-col gap-5 pt-9 pb-8 sm:pt-12 lg:min-h-[30rem] lg:justify-center lg:pb-14 xl:min-h-[33rem]">
-        <div className="flex max-w-xl flex-col gap-3 lg:max-w-[42%]">
-          <title>{`${t('help.title')} · Paws&Found`}</title>
-          <h1 className="rise-in text-[2.4rem] leading-[1.03] font-extrabold tracking-[-0.03em] text-brand-deep sm:text-[3.4rem]">{t('help.title')}</h1>
-          <p className="rise-in text-lg text-fg" style={{ '--i': 1 }}>{t('help.lead')}</p>
-        </div>
-
-        <div className="rise-in flex max-w-xl flex-col gap-1.5 lg:max-w-[44%]" style={{ '--i': 2 }}>
-          <label className="relative block">
-            <span className="sr-only">{t('help.searchLabel')}</span>
-            <Search size={19} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-brand" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => onQuery(event.target.value)}
-              placeholder={t(placeholder)}
-              className="h-14 w-full rounded-pill border border-border-strong bg-panel pr-12 pl-12 text-base text-fg shadow-raised placeholder:text-fg-muted"
-            />
-            {query && (
-              <button type="button" onClick={() => onQuery('')} className="absolute top-1/2 right-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-fg-muted hover:bg-surface-muted">
-                <X size={17} aria-hidden="true" />
-                <span className="sr-only">{t('help.clearSearch')}</span>
-              </button>
-            )}
-          </label>
-          <p className="min-h-5 px-2 text-sm font-semibold text-fg" aria-live="polite">{resultLine}</p>
-        </div>
-
-        <div className="rise-in" style={{ '--i': 3 }}>
-          <TaskActions signedIn={signedIn} className="max-w-xl lg:max-w-[46%]" />
-        </div>
-
-        {/* Phones and tablets: the photograph after the tools, cropped to the pair. */}
-        <img src={helpHero} alt="" loading="lazy" className="aspect-[16/9] w-full rounded-[1.75rem] object-cover object-[78%_50%] sm:aspect-[21/9] lg:hidden" />
-      </Container>
-    </section>
-  )
-}
-
-/** One line of topics continuing the opening; scrolls sideways on a phone. */
 /**
  * The topic rail: a floating capsule that straddles the hero's lower edge and
  * then sticks under the header. A single marker slides to the current topic
@@ -385,6 +330,8 @@ function Matches() {
           <MatchPhoto src={foundPhoto} label={t('help.matches.foundLabel')} tone="found" fromX="32px" />
         </div>
 
+        <ScoreBuilder />
+
         {/* What happens next: three stops on a short route, drawn in. */}
         <div className="relative mx-auto w-full max-w-3xl">
           <span aria-hidden="true" className="draw-x absolute top-[1.15rem] right-[16%] left-[16%] hidden border-t-[3px] border-dashed border-accent sm:block" style={{ '--i': 4 }} />
@@ -441,17 +388,7 @@ function SafetyBand() {
         <div id="safety" tabIndex={-1} className="scroll-mt-32 outline-none lg:border-l lg:border-seafoam/20 lg:pl-12">
           <h2 className="text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2.1rem]">{t('help.safety.title')}</h2>
           <p className="mt-1 text-seafoam">{t('help.safety.lead')}</p>
-          <ol className="mt-6 flex flex-col gap-5">
-            {SAFETY_RULES.map((key, index) => (
-              <li key={key} className="soft-enter grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3" style={{ '--i': index + 2 }}>
-                <span aria-hidden="true" className="text-[2.4rem] leading-none font-extrabold text-accent tabular-nums">{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <p className="text-lg font-bold">{t(`help.safety.rules.${key}`)}</p>
-                  <p className="text-seafoam">{t(`help.safety.rules.${key}Body`)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <SafetyChecklist rules={SAFETY_RULES} />
           <p className="mt-6 border-t border-seafoam/20 pt-4 text-sm text-seafoam">{t('help.safety.custody')}</p>
         </div>
       </Container>
@@ -510,7 +447,7 @@ function QuestionRows({ items }) {
     <ul className="divide-y divide-border overflow-hidden rounded-[1.5rem] bg-panel shadow-card ring-1 ring-black/5">
       {items.map((faq) => (
         <li key={faq.q}>
-          <details className="group">
+          <details className="faq-smooth group">
             <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-bold text-fg hover:bg-surface [&::-webkit-details-marker]:hidden">
               {faq.q}
               <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-brand transition-transform group-open:rotate-180 motion-reduce:transition-none" />

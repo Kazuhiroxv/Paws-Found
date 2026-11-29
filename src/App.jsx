@@ -17,8 +17,6 @@ import { useLanguage } from '@/i18n/useLanguage'
 import { HomePage } from '@/pages/public/HomePage'
 import { ExplorePage } from '@/pages/public/ExplorePage'
 import { PetDetailPage } from '@/pages/public/PetDetailPage'
-import { AboutPage } from '@/pages/public/AboutPage'
-import { HelpPage } from '@/pages/public/HelpPage'
 import { PrivacyPage } from '@/pages/public/PrivacyPage'
 import { DisclaimerPage } from '@/pages/public/DisclaimerPage'
 import { LoginPage } from '@/pages/public/LoginPage'
@@ -36,6 +34,12 @@ const dashboardPages = () => import('@/pages/dashboard/dashboardPages')
 const staffPages = () => import('@/pages/staff/staffPages')
 const adminPages = () => import('@/pages/admin/adminPages')
 const page = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })))
+
+// About and Help (2026-11-29): since the bold passes they carry the pinned
+// journey, the roles story and the score builder, which a visitor landing on
+// Home or Explore does not need. Each arrives as its own chunk.
+const AboutPage = page(() => import('@/pages/public/AboutPage'), 'AboutPage')
+const HelpPage = page(() => import('@/pages/public/HelpPage'), 'HelpPage')
 
 const ReportLostPage = page(reportPages, 'ReportLostPage')
 const ReportFoundPage = page(reportPages, 'ReportFoundPage')

@@ -34,6 +34,8 @@ import { useAsync } from '@/hooks/useAsync'
 import { categoryService, petService, referenceService } from '@/services'
 import { t } from '@/i18n'
 import { Rich } from '@/i18n/Rich'
+import { useCountUp } from '@/hooks/useCountUp'
+import { motionAllowed } from '@/hooks/useMotion'
 
 /**
  * Explore reports (UI-1B, 2026-11-08), built to Kyle and Elara's Explore
@@ -203,6 +205,7 @@ export function ExplorePage({ role }) {
 
   const reports = data?.reports
   const total = data?.total ?? 0
+  const [countRef, shownTotal] = useCountUp(data ? total : null, 700)
   const totalPages = data?.totalPages ?? 1
   const { data: categories } = useAsync(loadActiveCategories)
 
@@ -404,7 +407,15 @@ export function ExplorePage({ role }) {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {/* The results' heading (the cards are its h3s), announced when it changes. */}
           <h2 className="text-xl font-extrabold tracking-tight text-brand-deep sm:text-[1.75rem]" aria-live="polite">
-            {isLoading ? t('explore.searching') : t('explore.reportsCount', { count: total })}
+            {isLoading ? (
+              t('explore.searching')
+            ) : (
+              <>
+                {/* Read once, as the final figure; the counting digits are for the eye only. */}
+                <span className="sr-only">{t('explore.reportsCount', { count: total })}</span>
+                <span ref={countRef} aria-hidden="true">{t('explore.reportsCount', { count: shownTotal })}</span>
+              </>
+            )}
           </h2>
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -553,8 +564,9 @@ export function ExplorePage({ role }) {
                     when one name or place runs longer (Modern Web Guidance:
                     css-layout, card). */}
                 <ul
+                  key={cardReports.map((report) => report.id).join(',')}
                   className={cn(
-                    'grid gap-x-4 sm:grid-cols-2 lg:gap-x-5',
+                    'card-rise grid gap-x-4 sm:grid-cols-2 lg:gap-x-5',
                     // Split beside the rail and the map: one column on a small
                     // laptop, two from xl, so a card never drops below ~15rem.
                     shownView === 'split' ? 'lg:grid-cols-1 xl:grid-cols-2' : 'xl:grid-cols-3 2xl:grid-cols-4',
@@ -728,6 +740,28 @@ function QuickFilters({ filters, onChange, categories }) {
  * arrow is a hint, not a second link. Explore-only: the shared PetCard on the
  * dashboards is unchanged. Its four parts sit on the list's subgrid tracks.
  */
+/**
+ * The card's spotlight and tilt (bold visual pass): a warm glow follows the
+ * pointer and the card leans a few degrees towards it. Mouse only; nothing
+ * moves with reduced motion (the .tilt rule lives under no-preference).
+ */
+function followPointer(event) {
+  if (!motionAllowed()) return
+  const card = event.currentTarget
+  const box = card.getBoundingClientRect()
+  const x = event.clientX - box.left
+  const y = event.clientY - box.top
+  card.style.setProperty('--mx', `${x}px`)
+  card.style.setProperty('--my', `${y}px`)
+  card.style.setProperty('--ry', `${((x / box.width) - 0.5) * 6}deg`)
+  card.style.setProperty('--rx', `${(0.5 - y / box.height) * 6}deg`)
+}
+
+function resetPointer(event) {
+  event.currentTarget.style.setProperty('--rx', '0deg')
+  event.currentTarget.style.setProperty('--ry', '0deg')
+}
+
 const ExploreCard = memo(function ExploreCard({ report, highlighted, onPoint }) {
   const photo = report.photos.find((p) => p.isPrimary) ?? report.photos[0]
   const name = report.petName ?? t('common.nameUnknown', { species: speciesLabel(report.species) })
@@ -742,11 +776,15 @@ const ExploreCard = memo(function ExploreCard({ report, highlighted, onPoint }) 
   return (
     <article
       onMouseEnter={() => onPoint(report.id)}
-      onMouseLeave={() => onPoint(null)}
+      onMouseMove={followPointer}
+      onMouseLeave={(event) => {
+        onPoint(null)
+        resetPointer(event)
+      }}
       onFocus={() => onPoint(report.id)}
       onBlur={() => onPoint(null)}
       className={cn(
-        'group relative row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid overflow-hidden rounded-card bg-panel shadow-card ring-1 transition duration-200',
+        'spotlight tilt group relative isolate row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid overflow-hidden rounded-card bg-panel shadow-card ring-1 transition duration-200',
         'hover:shadow-raised hover:ring-border-strong motion-safe:hover:-translate-y-1 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-brand',
         highlighted ? 'shadow-raised ring-2 ring-brand-deep' : 'ring-border',
       )}
@@ -771,7 +809,7 @@ const ExploreCard = memo(function ExploreCard({ report, highlighted, onPoint }) 
       <header className="px-4 pt-3.5">
         <h3 className="text-card-title font-bold tracking-tight text-fg">
           {/* Stretched link: the whole card opens the report; only the name is announced. */}
-          <Link to={`/pet/${report.id}`} className="after:absolute after:inset-0 after:z-10 focus-visible:outline-none">
+          <Link to={`/pet/${report.id}`} className="inline-block min-h-6 after:absolute after:inset-0 after:z-10 focus-visible:outline-none">
             {name}
           </Link>
         </h3>

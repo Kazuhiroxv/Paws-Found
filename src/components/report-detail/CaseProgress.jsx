@@ -52,7 +52,7 @@ export function CaseProgress({ report, className }) {
                   aria-hidden="true"
                   className={cn(
                     'absolute top-6 bottom-0 left-[0.69rem] w-0.5 sm:top-[0.69rem] sm:right-[-0.75rem] sm:bottom-auto sm:left-7 sm:h-0.5 sm:w-auto',
-                    index < current ? 'bg-brand' : 'bg-border',
+                    index < current ? 'progress-fill bg-brand' : 'bg-border',
                   )}
                 />
               )}
@@ -66,7 +66,12 @@ export function CaseProgress({ report, className }) {
                 )}
               >
                 {state === 'done' && <Check size={14} strokeWidth={3} />}
-                {state === 'current' && <span className="size-2 rounded-full bg-fg" />}
+                {state === 'current' && (
+                  <>
+                    <span className="arrival-pulse absolute inset-0 rounded-full bg-accent" />
+                    <span className="relative size-2 rounded-full bg-fg" />
+                  </>
+                )}
               </span>
               <p className={cn('pt-0.5 text-[0.95rem] leading-snug sm:pt-0', state === 'upcoming' ? 'text-fg-muted' : 'font-semibold text-fg')}>
                 {t(`detail.progress.${stop.key}`)}

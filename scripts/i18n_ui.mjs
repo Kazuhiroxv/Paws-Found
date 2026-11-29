@@ -233,7 +233,7 @@ try {
     await open(page, '/dashboard')
     const dash = await text(page)
     check('I18N-08', 'a customer\'s dashboard is in Filipino',
-      dash.includes(fil.desk.hi.replace('{name}', 'Maria')) && dash.includes(fil.nav.myReports), dash.slice(0, 80))
+      ['hi', 'morning', 'afternoon', 'evening'].some((key) => dash.includes(fil.desk[key].replace('{name}', 'Maria'))) && dash.includes(fil.nav.myReports), dash.slice(0, 80))
     check('PRIV-01', 'the Privacy Notice dialog is shown to an account on an older agreement',
       (await dialogOpen(page)) && dash.includes(fil.shell.privacyConsent.title) && dash.includes(fil.shell.privacyConsent.agree))
     check('PRIV-05', 'it offers "Read the full Privacy Notice" and "I agree", no close button and no Decline',

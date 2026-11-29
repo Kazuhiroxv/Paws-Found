@@ -51,6 +51,8 @@
     "test:contract": "node --import ./scripts/alias-hook.mjs --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/figtree": "^5.3.0",
     "@formkit/auto-animate": "^0.10.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.31.0",

@@ -22,6 +22,8 @@ Full analysis: *Paws&Found 2.0 Requirements Analysis* (private doc, linked from
 | D8 | Embeddings are stored as `VARBINARY` and compared in PHP only after V1's gates; no PostgreSQL, PostGIS or pgvector | Accepted 6 Nov 2026 with Phase 0 |
 | D9 | AI providers: Claude Haiku 5.5 (Anthropic Messages API, JSON-schema output) for photo and text suggestions and Ask Paws Data; Voyage `voyage-multimodal-3.5` (default 1,024 dimensions) for image embeddings; the browser's speech recognition for voice. Called with plain HTTPS from `api/ai.php` (no Composer SDK, which the PHP build does not have); revisit if Composer is adopted | Chosen by Kyle 7 Nov 2026; no keys yet, so live mode is built but unverified against the real APIs |
 
+| D10 | **Gemini is a second text provider, chosen by `AI_TEXT_PROVIDER=gemini`** (default `gemini-3.5-flash-lite`), beside Claude, so live AI can be shown without paying. Same boundary (`ai_model_json()` in `api/ai.php`), schema validation, cache, budget and logging; Voyage still does image embeddings. Google's free tier may use inputs to improve its products: demonstration data only, never real reports. Built against the published reference and a local stub (GEM-1 to GEM-7); not yet run against the real service | Chosen by Kyle 24 Nov 2026 |
+
 ## Phase decisions
 
 | Phase | Decision |

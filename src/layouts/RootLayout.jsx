@@ -158,7 +158,7 @@ export function RootLayout({
           site. It is behind the page, above the ground, and fades out well
           before the content ends — the atmosphere belongs to the top of a
           page, not to the whole scroll. */}
-      <main id="main-content" className={cn('relative isolate flex-1', !isWorkspace && 'py-8')}>
+      <main id="main-content" data-area={isWorkspace ? 'workspace' : 'public'} className={cn('relative isolate flex-1', !isWorkspace && 'py-8')}>
         <span
           aria-hidden="true"
           className={cn(

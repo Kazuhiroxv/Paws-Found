@@ -18,6 +18,13 @@ export default {
       'Naka-sign in ka sa device na ito. Para sa seguridad, hindi na valid ang anumang naunang session ng account na ito.',
   },
   navbar: {
+    demoControls: 'Mga kontrol sa demo',
+    reportPet: 'Mag-ulat ng alaga',
+    reportPanel: 'Iuwi natin sila',
+    lostHint: 'Hinahanap ko ang nawawala kong alaga.',
+    foundHint: 'May nakita akong alaga ng iba.',
+    reportGuide: 'Hindi sigurado? Tingnan ang gabay sa pag-uulat',
+    getStarted: 'Magsimula',
     more: 'Iba pa',
     brand: 'Paws&Found',
     account: 'Account',

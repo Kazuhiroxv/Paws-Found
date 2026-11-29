@@ -199,6 +199,9 @@ defined('RATE_LIMITS') || define('RATE_LIMITS', [
     // everybody (Phase 3 security review M-1).
     'ai_assist_day' => [60, 86400],
     'ai_ask' => [30, 3600],
+    // The Help assistant is open to visitors, so it is counted per network
+    // address instead of per account.
+    'ai_help' => [15, 3600],
     // Visual matches and review hints: they decode photos and, in live mode,
     // may call the embedding provider.
     'ai_visual' => [60, 3600],
@@ -208,8 +211,9 @@ defined('RATE_LIMITS') || define('RATE_LIMITS', [
 // AI (V2 Phase 3). Keys come only from the environment (or config.local.php)
 // and stay on the server: never VITE_*, never the bundle, never a log.
 //
-//   AI_MODE  live  hosted models (Claude for text and photos, Voyage for image
-//                  embeddings); needs ANTHROPIC_API_KEY and VOYAGE_API_KEY
+//   AI_MODE  live  hosted models (Claude or Gemini for text and photos, Voyage
+//                  for image embeddings); needs the chosen text provider's key
+//                  and VOYAGE_API_KEY
 //            test  no network; every AI feature answers from its non-AI path.
 //                  The development default.
 //            off   no AI features at all. The production default until the
@@ -222,11 +226,18 @@ defined('AI_MODE') || define('AI_MODE', (function (): string {
     }
     return APP_ENV === 'production' ? 'off' : 'test';
 })());
+// Which provider answers the text-and-photo features (suggestions, Ask Paws
+// Data): anthropic (Claude, paid) or gemini (Google, has a free tier whose
+// inputs Google may use to improve its products: demonstration data only).
+defined('AI_TEXT_PROVIDER') || define('AI_TEXT_PROVIDER',
+    strtolower((string) getenv('AI_TEXT_PROVIDER')) === 'gemini' ? 'gemini' : 'anthropic');
 defined('ANTHROPIC_API_KEY') || define('ANTHROPIC_API_KEY', (string) (getenv('ANTHROPIC_API_KEY') ?: ''));
+defined('GEMINI_API_KEY') || define('GEMINI_API_KEY', (string) (getenv('GEMINI_API_KEY') ?: ''));
 defined('VOYAGE_API_KEY') || define('VOYAGE_API_KEY', (string) (getenv('VOYAGE_API_KEY') ?: ''));
 // The models, in one place and overridable from the environment, so a
 // provider's renamed or newer model is a setting, not a code change.
-defined('AI_TEXT_MODEL') || define('AI_TEXT_MODEL', (string) (getenv('AI_TEXT_MODEL') ?: 'claude-haiku-5-5'));
+defined('AI_TEXT_MODEL') || define('AI_TEXT_MODEL', (string) (getenv('AI_TEXT_MODEL')
+    ?: (AI_TEXT_PROVIDER === 'gemini' ? 'gemini-3.5-flash-lite' : 'claude-haiku-5-5')));
 defined('AI_EMBED_MODEL') || define('AI_EMBED_MODEL', (string) (getenv('AI_EMBED_MODEL') ?: 'voyage-multimodal-3.5'));
 defined('AI_TIMEOUT_SECONDS') || define('AI_TIMEOUT_SECONDS', 20);
 // Live calls per UTC day, all features together: a ceiling on a runaway bill.
@@ -236,6 +247,8 @@ defined('AI_CLAUDE_URL_OVERRIDE') || define('AI_CLAUDE_URL_OVERRIDE',
     APP_ENV === 'production' ? '' : (string) (getenv('AI_CLAUDE_URL_OVERRIDE') ?: ''));
 defined('AI_VOYAGE_URL_OVERRIDE') || define('AI_VOYAGE_URL_OVERRIDE',
     APP_ENV === 'production' ? '' : (string) (getenv('AI_VOYAGE_URL_OVERRIDE') ?: ''));
+defined('AI_GEMINI_URL_OVERRIDE') || define('AI_GEMINI_URL_OVERRIDE',
+    APP_ENV === 'production' ? '' : (string) (getenv('AI_GEMINI_URL_OVERRIDE') ?: ''));
 
 
 // The key that turns an address or an IP into the subject_hash stored in
@@ -378,8 +391,10 @@ function config_problems(): array
         $problems[] = 'DB_PASS / MYSQLPASSWORD (missing)';
     }
     // AI switched on without its keys: refuse, rather than fail on every call.
-    if (AI_MODE === 'live' && (ANTHROPIC_API_KEY === '' || VOYAGE_API_KEY === '')) {
-        $problems[] = 'ANTHROPIC_API_KEY / VOYAGE_API_KEY (required for AI_MODE=live)';
+    $textKey = AI_TEXT_PROVIDER === 'gemini' ? GEMINI_API_KEY : ANTHROPIC_API_KEY;
+    if (AI_MODE === 'live' && ($textKey === '' || VOYAGE_API_KEY === '')) {
+        $problems[] = (AI_TEXT_PROVIDER === 'gemini' ? 'GEMINI_API_KEY' : 'ANTHROPIC_API_KEY')
+            . ' / VOYAGE_API_KEY (required for AI_MODE=live)';
     }
     if (AI_MODE === 'test') {
         $problems[] = 'AI_MODE (test is for development; use live or off)';

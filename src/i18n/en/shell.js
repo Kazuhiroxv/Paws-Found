@@ -20,6 +20,13 @@ export default {
       'Signed in on this device. For security, any previous session for this account is no longer valid.',
   },
   navbar: {
+    demoControls: 'Demo controls',
+    reportPet: 'Report a pet',
+    reportPanel: 'Let’s bring them home',
+    lostHint: 'I’m looking for my missing companion.',
+    foundHint: 'I’ve found someone else’s companion.',
+    reportGuide: 'Not sure what to do? View reporting guidance',
+    getStarted: 'Get started',
     more: 'More',
     brand: 'Paws&Found',
     account: 'Account',

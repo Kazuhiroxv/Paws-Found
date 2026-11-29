@@ -302,7 +302,7 @@ for (const width of [390, 768, 820, 912, 1023, 1024, 1280, 1440, 1920]) {
   await pause(400)
 
   const hasSidebar = await page.evaluate(() => {
-    const aside = document.querySelector('aside')
+    const aside = document.querySelector('main aside')
     return Boolean(aside && aside.getClientRects().length)
   })
   if (!hasSidebar) {

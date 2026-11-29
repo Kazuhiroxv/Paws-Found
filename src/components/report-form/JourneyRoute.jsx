@@ -49,13 +49,14 @@ export function JourneyRoute({ steps, currentIndex, lost }) {
             <li key={step.id} className="relative flex flex-1 flex-col items-center gap-2 text-center">
               {/* The dotted route between this stop and the next. */}
               {index < steps.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute top-6 left-[calc(50%+1.85rem)] w-[calc(100%-3.7rem)] border-t-2 border-dashed',
-                    isDone ? 'border-brand' : 'border-brand/30',
-                  )}
-                />
+                <span aria-hidden="true" className="absolute top-6 left-[calc(50%+1.85rem)] w-[calc(100%-3.7rem)]">
+                  <span className="absolute inset-x-0 top-0 border-t-2 border-dashed border-brand/30" />
+                  {/* Bold pass: the passed stretch fills in solid as you move on. */}
+                  <span
+                    className="absolute inset-x-0 -top-px h-[3px] origin-left rounded-pill bg-brand transition-transform duration-500 ease-out motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${isDone ? 1 : 0})` }}
+                  />
+                </span>
               )}
               <span
                 aria-current={isCurrent ? 'step' : undefined}
@@ -66,8 +67,9 @@ export function JourneyRoute({ steps, currentIndex, lost }) {
                   !isCurrent && !isDone && 'bg-panel text-brand ring-1 ring-brand/25',
                 )}
               >
+                {isCurrent && <span aria-hidden="true" className={cn('arrival-pulse absolute inset-0 rounded-full', lost ? 'bg-accent' : 'bg-brand')} />}
                 <span className="sr-only">{t('reportForm.stepOfSr', { step: index + 1, total: steps.length })}</span>
-                {isDone ? <Check size={20} strokeWidth={2.6} aria-hidden="true" /> : <Icon size={21} aria-hidden="true" />}
+                {isDone ? <Check size={20} strokeWidth={2.6} aria-hidden="true" className="relative" /> : <Icon size={21} aria-hidden="true" className="relative" />}
               </span>
               <span
                 className={cn(

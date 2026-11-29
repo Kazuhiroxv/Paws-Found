@@ -12,7 +12,7 @@ export default {
     explainsBody: 'Makikita mo kung aling mga detalye ang nagtugma, at alin ang hindi.',
     coordinator: 'Isang coordinator muna ang sumusuri',
     coordinatorBody: 'Pinapatunayan ang pagmamay-ari bago ayusin ang pag-aabot.',
-    imageAlt: 'Isang pusa sa bukas na pinto ng bahay, may taong nakaupo sa tabi nito.',
+    imageAlt: 'Isang kayumanggi at puting Aspin na nakahiga sa bukas na pintuan habang hinihimas ang ulo nito.',
   },
   login: {
     title: 'Mag-sign in',

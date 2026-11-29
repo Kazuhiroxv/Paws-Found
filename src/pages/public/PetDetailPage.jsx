@@ -377,6 +377,18 @@ export function PetDetailPage({ role }) {
 
       {/* ------------------------------------------------------ the opening */}
       <section className="relative isolate overflow-hidden" aria-labelledby="case-name">
+        {/* Bold pass: the pet's own photograph, blurred into a colour field, so
+            every report opens in its own colours. Decoration only. */}
+        {(report.photos?.find((p) => p.isPrimary) ?? report.photos?.[0])?.url && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
+            <img
+              src={(report.photos.find((p) => p.isPrimary) ?? report.photos[0]).url}
+              alt=""
+              className="size-full scale-125 object-cover opacity-40 blur-3xl saturate-150"
+            />
+            <span className="absolute inset-0 bg-gradient-to-b from-surface/40 via-surface/70 to-surface" />
+          </span>
+        )}
         <CaseEnvironment tone={tone} />
 
         <Container className={cn(PAGE, 'flex flex-col gap-5 pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pb-24')}>
@@ -747,8 +759,8 @@ function LookFor({ markings, collar, found }) {
         <Search size={13} aria-hidden="true" />
         {t('detail.lookFor')}
       </h2>
-      <div className={cn('rounded-[1.6rem_0.9rem_1.6rem_0.8rem] px-5 pt-6 pb-4', found ? 'bg-seafoam-strong/60' : 'bg-accent-soft')}>
-        {markings && <p className="text-lg leading-snug font-medium text-fg">{markings}</p>}
+      <div className={cn('rounded-[1.6rem_0.9rem_1.6rem_0.8rem] border-l-[6px] px-5 pt-7 pb-5 shadow-card', found ? 'border-brand bg-seafoam-strong/70' : 'border-accent bg-accent-soft')}>
+        {markings && <p className="font-display text-xl leading-snug font-bold text-fg sm:text-2xl">“{markings}”</p>}
         {collar && (
           <span className={cn('inline-flex rounded-pill bg-panel px-3 py-1 text-sm font-semibold text-fg ring-1 ring-border-strong', markings && 'mt-3')}>
             {t('detail.wearsCollar')}

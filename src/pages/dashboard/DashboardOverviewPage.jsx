@@ -18,6 +18,7 @@ import { formatDate, formatShortDate } from '@/utils/date'
 import { loadDashboardSummary } from './dashboardSummary'
 import { t, tList } from '@/i18n'
 import { errorText } from '@/i18n/apiErrors'
+import greetPhoto from '@/assets/img-036-about-hero-sm.webp'
 
 /** How many timeline entries the Overview shows. It summarises; it is not the log. */
 const TIMELINE_LIMIT = 5
@@ -90,6 +91,12 @@ async function loadOverview() {
  *
  * A brand-new account gets a welcome with the two ways to start instead.
  */
+/** Morning, afternoon or evening in Manila, whatever the device's clock zone. */
+function partOfDay() {
+  const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Manila' }).format(new Date()))
+  return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
+}
+
 export function DashboardOverviewPage() {
   const { data, error, isLoading } = useAsync(loadOverview)
 
@@ -129,13 +136,16 @@ export function DashboardOverviewPage() {
     <div className="settle-stagger flex flex-col gap-8">
       <title>{`${t('dashboard.title')} · Paws&Found`}</title>
 
-      {/* A compact greeting; the reports, not a hero, carry the page. */}
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
-          <h1 className="text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-brand-deep sm:text-[3.5rem]">
-            {isNew ? t('desk.welcome', { name: firstName }) : t('desk.hi', { name: firstName })}
+      {/* Bold pass: a greeting band, by the time of day in the Philippines,
+          with the doorway photograph and a route arriving home. */}
+      <header className="relative isolate flex flex-wrap items-end justify-between gap-x-6 gap-y-4 overflow-hidden rounded-environment bg-brand-deep p-6 text-fg-inverted shadow-raised sm:p-8">
+        <img src={greetPhoto} alt="" aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[42%] object-cover object-[60%_50%] opacity-90 md:block" />
+        <span aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 hidden w-[42%] bg-gradient-to-r from-brand-deep via-brand-deep/40 to-transparent md:block" />
+        <div className="max-w-xl">
+          <h1 className="text-[2.3rem] leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[3.2rem]">
+            {isNew ? t('desk.welcome', { name: firstName }) : t(`desk.${partOfDay()}`, { name: firstName })}
           </h1>
-          {!isNew && <p className="mt-1 text-lg text-fg">{t('desk.lead')}</p>}
+          {!isNew && <p className="mt-1 text-lg text-seafoam">{t('desk.lead')}</p>}
         </div>
         {!isNew && <ReportActions />}
       </header>

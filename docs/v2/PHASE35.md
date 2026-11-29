@@ -31,6 +31,9 @@ Never paste a key into a chat, a document, a screenshot or a commit.
      free access shows without a card or purchase (no-payment rule); otherwise stop here
      until Pre-Release.
    - Voyage AI: dashboard.voyageai.com → API keys → Create. Same condition: no payment method.
+   - **Or Gemini instead of Anthropic** (added 24 Nov 2026): aistudio.google.com → Get API key.
+     It has a free tier, but Google may use free-tier inputs to improve its products, so use it
+     with the fictional demonstration data only, never with real people's reports.
 2. **Create `C:\Projects\paws-and-found\.env.ai.local`.** It is git-ignored by `.env.*`; check
    with `git check-ignore .env.ai.local`. Put exactly these lines in it:
 
@@ -43,6 +46,14 @@ Never paste a key into a chat, a document, a screenshot or a commit.
 
    `AI_TEXT_MODEL` and `AI_EMBED_MODEL` may be added to override the defaults
    (`claude-haiku-5-5`, `voyage-multimodal-3.5`) if a provider renames a model.
+
+   For Gemini, replace the `ANTHROPIC_API_KEY` line with these two (the default model is
+   `gemini-3.5-flash-lite`, the free-tier model Google recommends for new projects):
+
+   ```
+   AI_TEXT_PROVIDER=gemini
+   GEMINI_API_KEY=<your Gemini key>
+   ```
 3. **Restart the API so it reads the file:**
 
    ```bash

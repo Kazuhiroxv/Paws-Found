@@ -42,15 +42,31 @@ check('MODE-3', 'AI_MODE=live is respected', str_starts_with($mode(['APP_ENV' =>
 check('MODE-4', 'An unknown AI_MODE falls back to the default', str_starts_with($mode(['APP_ENV' => 'development', 'AI_MODE' => 'yolo']), 'test|'));
 check('MODE-5', 'The stub URL seam is ignored in production',
     str_ends_with($mode(['APP_ENV' => 'production', 'AI_CLAUDE_URL_OVERRIDE' => 'http://127.0.0.1:1/']), 'no-seam'));
+$provider = function (array $env): string {
+    $cmd = '';
+    foreach ($env as $k => $v) {
+        $cmd .= $k . '=' . escapeshellarg($v) . ' ';
+    }
+    return trim((string) shell_exec($cmd . 'php -r ' . escapeshellarg(
+        "require '/app/api/config.php'; echo AI_TEXT_PROVIDER, '|', AI_TEXT_MODEL, '|', AI_GEMINI_URL_OVERRIDE === '' ? 'no-seam' : 'seam';")));
+};
+check('MODE-6', 'The text provider defaults to Claude Haiku', $provider(['APP_ENV' => 'development']) === 'anthropic|claude-haiku-5-5|no-seam');
+check('MODE-7', 'AI_TEXT_PROVIDER=gemini picks Gemini and its default model',
+    $provider(['APP_ENV' => 'development', 'AI_TEXT_PROVIDER' => 'gemini']) === 'gemini|gemini-3.5-flash-lite|no-seam');
+check('MODE-8', 'An unknown provider falls back to Claude; the Gemini seam is ignored in production',
+    str_starts_with($provider(['APP_ENV' => 'development', 'AI_TEXT_PROVIDER' => 'other']), 'anthropic|')
+    && str_ends_with($provider(['APP_ENV' => 'production', 'AI_GEMINI_URL_OVERRIDE' => 'http://127.0.0.1:1/']), 'no-seam'));
 
 // ---- LIVE: this process plays a live deployment pointed at the stub.
 define('AI_MODE', 'live');
 define('ANTHROPIC_API_KEY', 'stub-key-not-real-0123456789');
 define('VOYAGE_API_KEY', 'stub-voyage-key-not-real');
+define('GEMINI_API_KEY', 'stub-gemini-key-not-real');
 define('AI_TIMEOUT_SECONDS', 2);
 define('AI_DAILY_LIVE_CALLS', 1000);
 define('AI_CLAUDE_URL_OVERRIDE', 'http://127.0.0.1:9911/claude');
 define('AI_VOYAGE_URL_OVERRIDE', 'http://127.0.0.1:9911/voyage');
+define('AI_GEMINI_URL_OVERRIDE', 'http://127.0.0.1:9911/gemini');
 require '/app/api/ai.php';
 require '/app/api/ask.php';
 require '/app/api/ai_assist.php';
@@ -138,6 +154,38 @@ $scenario('claude_ok');
 $r = $call('q8');
 check('LIVE-14', 'Over the daily ceiling, no call is made', !$r['ok'] && $r['outcome'] === 'over_budget' && $hits() === 0, "hits {$hits()}");
 db()->exec("DELETE FROM ai_requests WHERE feature = 'unit_budget'");
+
+// ---- GEM: the Gemini adapter against the same stub, called directly (this
+// process's provider is Claude; the setting only chooses which one runs).
+$gem = fn (string $q, array $content = []) => ai_gemini_json('unit_test', 'unit-v1', 'System prompt for the unit test.',
+    $content ?: [['type' => 'text', 'text' => $q . ' ' . bin2hex(random_bytes(4))]], $schema, $validate, null, 100);
+$scenario('gemini_ok');
+$r = $gem('g1', [['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/webp', 'data' => base64_encode('webp-bytes')]],
+                 ['type' => 'text', 'text' => 'Describe this pet ' . bin2hex(random_bytes(4))]]);
+$req = $lastRequest();
+check('GEM-1', 'Gemini: a valid answer comes back validated', $r['ok'] && $r['data']['answer'] === 'There were 18 lost reports.', json_encode($r));
+check('GEM-2', 'Gemini request: key in x-goog-api-key (not the URL), system instruction, image as inlineData, JSON schema output',
+    ($req['headers']['x-goog-api-key'] ?? '') === GEMINI_API_KEY && !str_contains((string) ($req['path'] ?? ''), 'key=')
+    && ($req['body']['systemInstruction']['parts'][0]['text'] ?? '') === 'System prompt for the unit test.'
+    && ($req['body']['contents'][0]['parts'][0]['inlineData']['mimeType'] ?? '') === 'image/webp'
+    && ($req['body']['generationConfig']['responseMimeType'] ?? '') === 'application/json'
+    && ($req['body']['generationConfig']['responseJsonSchema']['required'] ?? null) === ['answer'],
+    json_encode(['path' => $req['path'] ?? null, 'config' => $req['body']['generationConfig'] ?? null]));
+$row = db()->query('SELECT provider, outcome, CONCAT(input_units, "/", output_units) AS units FROM ai_requests ORDER BY ai_request_id DESC LIMIT 1')->fetch();
+check('GEM-3', 'Gemini calls are logged as google, with the token counts it reports',
+    $row['provider'] === 'google' && $row['outcome'] === 'ok' && $row['units'] === '130/12', json_encode($row));
+$scenario('gemini_blocked');
+$r = $gem('g2');
+check('GEM-4', 'Gemini: a blocked prompt is recorded as refused', !$r['ok'] && $r['outcome'] === 'refused');
+$scenario('gemini_safety');
+$r = $gem('g3');
+check('GEM-5', 'Gemini: a safety stop is recorded as refused', !$r['ok'] && $r['outcome'] === 'refused');
+$scenario('gemini_malformed');
+$r = $gem('g4');
+check('GEM-6', 'Gemini: prose instead of JSON is rejected, not guessed at', !$r['ok'] && $r['outcome'] === 'invalid_output');
+$scenario('gemini_flaky');
+$r = $gem('g5');
+check('GEM-7', 'Gemini: a 503 is retried once, then succeeds', $r['ok'] && $hits() === 2, "hits {$hits()}, {$r['outcome']}");
 
 // Live Ask Paws Data with a model sentence that invents a number falls back to the template.
 $facts = [['label' => 'Lost reports filed', 'value' => 18, 'unit' => null]];
