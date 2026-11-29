@@ -5,6 +5,7 @@ import { Button, Input } from '@/components/ui'
 import { createId } from '@/utils/id'
 import { cn } from '@/utils/cn'
 import { LIMITS, PHOTO_RULES } from './reportFormModel'
+import { PetCheck } from './PetCheck'
 import { t } from '@/i18n'
 
 /**
@@ -20,7 +21,7 @@ import { t } from '@/i18n'
  * checked as files are chosen and again by the server. Files are previewed
  * with object URLs, revoked when a photo is removed.
  */
-export function PhotosStep({ values, onChange, isEditing = false, aiOffer = null }) {
+export function PhotosStep({ values, onChange, isEditing = false, aiOffer = null, petCheck = false }) {
   const [isDraggingOver, setIsDraggingOver] = useState(false)
   const [fileErrors, setFileErrors] = useState([])
   const inputRef = useRef(null)
@@ -71,6 +72,12 @@ export function PhotosStep({ values, onChange, isEditing = false, aiOffer = null
       remaining[0] = { ...remaining[0], isPrimary: true }
     }
     onChange('photos', remaining)
+  }
+
+  // As on the pet step: a breed belongs to one species, so a new species clears it.
+  const chooseSpecies = (species) => {
+    if (species !== values.species) onChange('breed', '')
+    onChange('species', species)
   }
 
   const setPrimary = (id) => onChange('photos', values.photos.map((photo) => ({ ...photo, isPrimary: photo.id === id })))
@@ -179,6 +186,8 @@ export function PhotosStep({ values, onChange, isEditing = false, aiOffer = null
               </li>
             )}
           </ul>
+
+          {petCheck && <PetCheck photo={main} species={values.species} onUseSpecies={chooseSpecies} />}
 
           {aiOffer}
 

@@ -187,6 +187,16 @@ export default {
     count: '{length} / {min} pinakamababa',
     countEnough: '{length} / {min} pinakamababa — sapat na',
   },
+  petCheck: {
+    checking: 'Sinusuri ang pangunahing larawan sa device na ito…',
+    likely: 'Mukhang {species}',
+    possibly: 'Posibleng {species}',
+    onDevice: 'Sinuri sa device na ito. Hindi ipinadala kahit saan ang larawan para rito.',
+    use: 'Gamitin ang “{species}” bilang uri ng hayop',
+    matches: 'Tugma sa uri ng hayop na pinili mo.',
+    noneTitle: 'Walang nakitang aso, pusa o ibon sa pangunahing larawan',
+    noneBody: 'Ayos lang kung maliit o bahagyang nakatago ang alaga. Mas madaling makilala ang alaga sa malinaw na larawan ng buong katawan.',
+  },
   photos: {
     tooMany: 'Hanggang {max} na larawan lang ang maidadagdag mo.',
     wrongType: 'Hindi JPEG, PNG o WebP na larawan ang {name}.',

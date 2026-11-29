@@ -187,6 +187,16 @@ export default {
     count: '{length} / {min} minimum',
     countEnough: '{length} / {min} minimum — enough',
   },
+  petCheck: {
+    checking: 'Checking the main photo on this device…',
+    likely: 'Looks like a {species}',
+    possibly: 'Possibly a {species}',
+    onDevice: 'Checked on this device. The photo was not sent anywhere for this.',
+    use: 'Use “{species}” as the kind of animal',
+    matches: 'Matches the kind of animal you chose.',
+    noneTitle: 'No dog, cat or bird spotted in the main photo',
+    noneBody: 'That is fine if the pet is small or partly hidden. A clear photo of the whole animal helps people recognise it.',
+  },
   photos: {
     tooMany: 'You can add up to {max} photos.',
     wrongType: '{name} is not a JPEG, PNG or WebP image.',

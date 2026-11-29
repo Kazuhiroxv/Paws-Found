@@ -145,8 +145,8 @@ function search_rules(string $query, array $v): array
 {
     $text = mb_strtolower($query);
 
-    $type = search_has($text, ['found', 'saw', 'seen', 'stray', 'nakita', 'natagpuan', 'napulot', 'gala']) ? 'found'
-        : (search_has($text, ['lost', 'missing', 'nawawala', 'nawala', 'hinahanap']) ? 'lost' : null);
+    $type = search_has($text, ['found', 'saw', 'seen', 'stray', 'nakita', 'nakitang', 'natagpuan', 'natagpuang', 'napulot', 'gala', 'galang']) ? 'found'
+        : (search_has($text, ['lost', 'missing', 'nawawala', 'nawawalang', 'nawala', 'nawalang', 'hinahanap']) ? 'lost' : null);
 
     $speciesWords = [
         'dog' => ['dog', 'dogs', 'puppy', 'aso', 'asong', 'tuta', 'tutang', 'aspin'],

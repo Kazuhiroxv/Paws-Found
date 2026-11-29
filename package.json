@@ -54,6 +54,7 @@
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/figtree": "^5.3.0",
     "@formkit/auto-animate": "^0.10.2",
+    "@mediapipe/tasks-vision": "^1.2.3",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.31.0",
     "motion": "^14.14.0",

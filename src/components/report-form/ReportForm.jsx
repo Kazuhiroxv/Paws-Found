@@ -426,6 +426,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
                 onChange={handleChange}
                 isEditing={isEditing}
                 aiOffer={offerAi && <AiOffer source="photo" values={values} onChange={handleChange} mode={aiMode} />}
+                petCheck={aiMode !== 'off'}
               />
             )}
             {step.id === 'pet' && <PetStep values={values} errors={errors} onChange={handleChange} speciesOptions={speciesOptions} />}
