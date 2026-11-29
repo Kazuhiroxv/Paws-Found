@@ -26,12 +26,14 @@ import { ActiveFilters } from '@/components/ActiveFilters'
 import { PrintReportList } from '@/components/PrintReportList'
 import { PET_SEX_LABELS, PET_SIZE_LABELS, REPORT_STATUSES, REPORT_TYPE_LABELS, colourLabel, speciesLabel } from '@/constants'
 import { describeFilters } from '@/utils/filterDescriptions'
-import { datePresetOf, formatCardDate } from '@/utils/date'
+import { datePresetOf, daysAgoAsInputValue, formatCardDate } from '@/utils/date'
 import { hasCoordinates } from '@/utils/location'
 import { cn } from '@/utils/cn'
 import { errorText } from '@/i18n/apiErrors'
 import { useAsync } from '@/hooks/useAsync'
-import { categoryService, petService, referenceService } from '@/services'
+import { aiService, categoryService, petService, referenceService } from '@/services'
+import { useAiMode } from '@/hooks/useAiMode'
+import { MeaningButton, MeaningNotice } from './ExploreMeaning'
 import { t } from '@/i18n'
 import { Rich } from '@/i18n/Rich'
 import { useCountUp } from '@/hooks/useCountUp'
@@ -290,6 +292,51 @@ export function ExplorePage({ role }) {
     setPage(1) // Page 3 of one ordering is not page 3 of another.
   }
 
+  // Search by meaning: the sentence in the box becomes the page's own filters
+  // (api/search_assistant.php). Undo puts back the filters from before.
+  const aiMode = useAiMode()
+  const [meaning, setMeaning] = useState(null)
+  const readMeaning = async () => {
+    const sentence = searchDraft.trim()
+    if (!sentence) {
+      setMeaning({ status: 'empty' })
+      searchRef.current?.focus()
+      return
+    }
+    setMeaning({ status: 'reading', sentence })
+    try {
+      const { basis, filters: read } = await aiService.searchByMeaning(sentence)
+      const next = {
+        ...EMPTY_FILTERS,
+        reportType: read.report_type ?? '',
+        species: read.species ?? '',
+        size: read.size ?? '',
+        color: read.color ?? '',
+        city: read.city ?? '',
+        dateFrom: read.within_days ? daysAgoAsInputValue(read.within_days) : '',
+        text: read.keyword ?? '',
+      }
+      if (Object.values(next).every((value) => value === '')) {
+        setMeaning({ status: 'none', sentence })
+        return
+      }
+      setMeaning({ status: 'done', sentence, basis, canUndo: true, previous: { filters, draft: searchDraft } })
+      setFilters(next)
+      setSearchDraft(next.text)
+      setPage(1)
+    } catch {
+      setMeaning({ status: 'error', sentence })
+    }
+  }
+  const undoMeaning = () => {
+    if (meaning?.previous) {
+      setFilters(meaning.previous.filters)
+      setSearchDraft(meaning.previous.draft)
+      setPage(1)
+    }
+    setMeaning(null)
+  }
+
   const submitSearch = (event) => {
     event.preventDefault()
     changeFilter('text', searchDraft.trim())
@@ -392,10 +439,12 @@ export function ExplorePage({ role }) {
               placeholder={t(placeholder)}
               className="h-11 min-w-0 flex-1 bg-transparent text-base text-fg placeholder:text-fg-muted focus-visible:outline-none"
             />
+            {aiMode !== 'off' && <MeaningButton reading={meaning?.status === 'reading'} onClick={readMeaning} />}
             <Button type="submit" className="h-11 shrink-0 px-5 sm:px-7">
               {t('explore.search')}
             </Button>
           </form>
+          <MeaningNotice state={meaning} onUndo={undoMeaning} onDismiss={() => setMeaning(null)} />
 
           <QuickFilters filters={filters} onChange={changeFilter} categories={categories} />
         </Container>

@@ -41,6 +41,10 @@ function handle_ai(string $method, ?string $identifier): never
         require __DIR__ . '/help_assistant.php';
         help_assistant();
     }
+    if ($identifier === 'search') {
+        require __DIR__ . '/search_assistant.php';
+        search_assistant();
+    }
     if ($identifier === 'ask') {
         require __DIR__ . '/ask.php';
         ask_paws_data();

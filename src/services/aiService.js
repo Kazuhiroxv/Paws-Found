@@ -41,6 +41,24 @@ export async function ask(question) {
   return payload.data
 }
 
+/**
+ * The Help assistant: a question plus the Help passages the page chose for it.
+ * Open to visitors; the server answers only from those passages.
+ */
+export async function askHelp(question, language, passages) {
+  const payload = await apiFetch('/ai/help', { method: 'POST', body: JSON.stringify({ question, language, passages }) })
+  return payload.data
+}
+
+/**
+ * Search by meaning: a sentence turned into Explore's own filters. Open to
+ * visitors; `basis` says whether AI ('ai') or plain word rules ('rules') read it.
+ */
+export async function searchByMeaning(query) {
+  const payload = await apiFetch('/ai/search', { method: 'POST', body: JSON.stringify({ query }) })
+  return payload.data
+}
+
 /** Possible visual matches for a published report (owner, coordinators, administrators). */
 export async function getVisualMatches(reportId) {
   const payload = await apiFetch(`/reports/${reportId}/visual-matches`)

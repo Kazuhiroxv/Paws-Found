@@ -15,6 +15,7 @@ import { cn } from '@/utils/cn'
 import { HelpTopics } from './HelpTopics'
 import { SafetyChecklist, ScoreBuilder } from './HelpInteractive'
 import { HelpOpening } from './HelpHero'
+import { HelpAssistant } from './HelpAssistant'
 import { t, tList } from '@/i18n'
 
 /** The topic rail, in page order: each is a section id below. */
@@ -67,6 +68,17 @@ export function HelpPage() {
   const needle = query.trim().toLowerCase()
   const questions = allQuestions()
   const shown = needle ? questions.filter((item) => `${item.q} ${item.a}`.toLowerCase().includes(needle)) : questions
+  // From an assistant answer to the section it came from: leave the search so
+  // the sections are on the page again, then go to the anchor.
+  const openSection = (href) => {
+    setQuery('')
+    window.setTimeout(() => {
+      window.history.replaceState(null, '', href)
+      const target = document.querySelector(href)
+      target?.scrollIntoView({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' })
+      target?.focus({ preventScroll: true })
+    }, 60)
+  }
 
   return (
     <div ref={root} className="-my-8 flex flex-col">
@@ -84,6 +96,7 @@ export function HelpPage() {
           <Container className="flex flex-col gap-4">
             <h2 id="results-heading" className="text-2xl font-extrabold tracking-tight text-brand-deep">{t('help.faq.title')}</h2>
             {shown.length > 0 && <QuestionRows items={shown} />}
+            <HelpAssistant question={query.trim()} fill={fill} onOpen={openSection} />
           </Container>
         </section>
       ) : (

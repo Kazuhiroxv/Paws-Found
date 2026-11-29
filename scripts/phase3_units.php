@@ -269,6 +269,32 @@ check('VIS-2', 'Local descriptor: a resized copy scores higher than a different 
     sprintf('%.3f vs %.3f', ai_cosine($va, visual_local_vector($b)), ai_cosine($va, visual_local_vector($c))));
 check('VIS-3', 'Vectors survive packing to float32 and back', abs(ai_cosine($va, ai_unpack_vector(ai_pack_vector($va))) - 1) < 1e-5);
 
+// ---- SRCH: search by meaning (api/search_assistant.php) ---------------------
+require_once '/app/api/search_assistant.php';
+$v = ai_vocabulary();
+$r = search_rules('brown dog with a red collar lost near Marikina last week', $v);
+check('SRCH-1', 'Rules: lost, dog, Brown (not the colour of the collar), Marikina, 7 days, "collar"',
+    $r === ['report_type' => 'lost', 'species' => 'dog', 'color' => 'Brown', 'size' => null, 'city' => 'Marikina', 'within_days' => 7, 'keyword' => 'collar'],
+    json_encode($r));
+$r = search_rules('nakita ko ang pusang itim kahapon sa Makati', $v);
+check('SRCH-2', 'Rules, Filipino: found, cat, Black, Makati, 7 days',
+    $r['report_type'] === 'found' && $r['species'] === 'cat' && $r['color'] === 'Black' && $r['city'] === 'Makati' && $r['within_days'] === 7,
+    json_encode($r));
+$r = search_rules('where did everyone go', $v);
+check('SRCH-3', 'Rules: a sentence with no pet details sets nothing', array_filter($r) === [], json_encode($r));
+$q = 'small white dog lost in Pasig';
+$r = search_validate(['report_type' => 'lost', 'species' => 'unicorn', 'color' => 'Plaid', 'size' => 'huge',
+    'city' => 'Cebu', 'within_days' => 3, 'keyword' => 'microchip'], $q, $v);
+check('SRCH-4', 'Validate: an unknown species, colour, size, an unwritten place, an odd day count and an unwritten keyword are all dropped',
+    $r === ['report_type' => 'lost', 'species' => null, 'color' => null, 'size' => null, 'city' => null, 'within_days' => null, 'keyword' => null],
+    json_encode($r));
+$r = search_validate(['report_type' => 'found', 'species' => 'Dog', 'color' => 'white', 'size' => 'small',
+    'city' => 'City of Pasig', 'within_days' => 30, 'keyword' => '<b>white</b>'], $q, $v);
+check('SRCH-5', 'Validate: list values matched without case, "City of" taken off, markup stripped',
+    $r['species'] === 'dog' && $r['color'] === 'White' && $r['city'] === 'Pasig' && $r['within_days'] === 30 && $r['keyword'] === 'white',
+    json_encode($r));
+check('SRCH-6', 'Validate: an answer without the filter fields is rejected', search_validate(['answer' => 'x'], $q, $v) === null);
+
 $failed = count(array_filter($results, fn ($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " passed\n";
 exit($failed === 0 ? 0 : 1);

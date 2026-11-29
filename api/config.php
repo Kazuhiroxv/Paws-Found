@@ -202,6 +202,8 @@ defined('RATE_LIMITS') || define('RATE_LIMITS', [
     // The Help assistant is open to visitors, so it is counted per network
     // address instead of per account.
     'ai_help' => [15, 3600],
+    // Search by meaning on Explore: open to visitors too, per network address.
+    'ai_search' => [20, 3600],
     // Visual matches and review hints: they decode photos and, in live mode,
     // may call the embedding provider.
     'ai_visual' => [60, 3600],

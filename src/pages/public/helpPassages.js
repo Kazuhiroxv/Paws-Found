@@ -52,10 +52,20 @@ export function helpPassages(fill = (text) => text) {
 
 // Words that carry no meaning for matching, in English and Filipino.
 const STOP = new Set(
-  'a an the is are was were be to of in on at for and or but if it its my me i you your we our do does did can could how what when where why who which this that with from by as not no ba ang ng sa na ko mo ako ikaw ka si ni kung paano ano saan kailan bakit mga may ay po ito iyan iyon'.split(
+  'a an the is are was were be to of in on at for and or but if it its my me i you your we our do does did can could how what when where why who which this that with from by as not no ba ang ng sa na ko mo ako ikaw ka si ni kung paano ano saan kailan bakit mga may ay po ito iyan iyon pet pets alaga hayop'.split(
     ' ',
   ),
 )
+
+// A few everyday words people ask with that Help writes differently. Kept
+// short on purpose: each line is a pair a student can point at.
+const SAME = {
+  prove: 'proof', proving: 'proof', patunayan: 'proof', patunay: 'proof',
+  mine: 'owner', own: 'owner', ownership: 'owner', 'ari': 'owner',
+  delete: 'remove', erase: 'remove', burahin: 'remove',
+  picture: 'photo', pictures: 'photo', pic: 'photo', larawan: 'photo', litrato: 'photo',
+  safe: 'safety', meet: 'meeting', meetup: 'meeting',
+}
 
 const words = (text) =>
   text
@@ -64,6 +74,7 @@ const words = (text) =>
     .replace(/[̀-ͯ]/g, '')
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length > 2 && !STOP.has(word))
+    .map((word) => SAME[word] ?? word)
 
 /**
  * The passages closest to a question, best first: how many of the question's
