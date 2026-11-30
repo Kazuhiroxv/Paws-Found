@@ -46,6 +46,7 @@ export default {
     browseLost: 'Browse lost pets',
     browseFound: 'Browse found pets',
     searchAll: 'Search all reports',
+    homeAgain: 'Pets back home',
     report: 'Report',
     reportLost: 'Report a lost pet',
     reportFound: 'Report a found pet',

@@ -44,6 +44,7 @@ export default {
     browseLost: 'Tingnan ang mga nawawalang alaga',
     browseFound: 'Tingnan ang mga natagpuang alaga',
     searchAll: 'Hanapin sa lahat ng report',
+    homeAgain: 'Mga alagang nakauwi na',
     report: 'Mag-report',
     reportLost: 'I-report ang nawawalang alaga',
     reportFound: 'I-report ang natagpuang alaga',

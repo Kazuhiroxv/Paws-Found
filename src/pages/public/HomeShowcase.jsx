@@ -55,7 +55,12 @@ export function ImpactBand() {
           <Figure value={data?.matching} label={t('home.impact.matching')} />
           <Figure value={data?.returned} label={t('home.impact.returned')} />
         </div>
-        <p className="mt-6 text-center text-sm text-seafoam/90">{t('home.impact.note')}</p>
+        <p className="mt-6 text-center text-sm text-seafoam/90">
+          {t('home.impact.note')}{' '}
+          <Link to="/home-again" className="inline-flex min-h-6 items-center font-bold text-accent underline underline-offset-4 hover:text-white">
+            {t('home.reunions.seeAll')}
+          </Link>
+        </p>
       </div>
     </section>
   )

@@ -21,6 +21,7 @@ const COLUMNS = [
       { to: '/explore?type=lost', key: 'browseLost' },
       { to: '/explore?type=found', key: 'browseFound' },
       { to: '/explore', key: 'searchAll' },
+      { to: '/home-again', key: 'homeAgain' },
     ],
   },
   {
