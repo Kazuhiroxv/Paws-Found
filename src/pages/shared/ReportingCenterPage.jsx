@@ -6,6 +6,7 @@ import { BreakdownBars } from '@/components/BreakdownBars'
 import { ShareDonut } from '@/components/LineTrend'
 import { TrendChart } from '@/components/TrendChart'
 import { AskPawsData } from '@/components/AskPawsData'
+import { PlacesMap } from '@/components/LazyMaps'
 import { useAiMode } from '@/hooks/useAiMode'
 import { CAPABILITIES, ROLES } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
@@ -178,7 +179,7 @@ export function ReportingCenterPage({ user }) {
             </p>
             {/* The section the data is for, not the tab: for one render after a
                 tab change the previous section's data is still here. */}
-            <SectionBody section={data.section} data={data} />
+            <SectionBody section={data.section} data={data} range={range} />
           </div>
           {/* Ask Paws Data beside the figures it reads, with its own period:
               the controls above do not apply to it. */}
@@ -191,9 +192,9 @@ export function ReportingCenterPage({ user }) {
   )
 }
 
-function SectionBody({ section, data }) {
+function SectionBody({ section, data, range }) {
   if (section === 'overview') return <Overview data={data} />
-  if (section === 'recovery') return <Recovery data={data} />
+  if (section === 'recovery') return <Recovery data={data} range={range} />
   if (section === 'operations') return <Operations data={data} />
   if (section === 'quality') return <Quality data={data} />
   return <Security data={data} />
@@ -297,7 +298,7 @@ function Overview({ data }) {
   )
 }
 
-function Recovery({ data }) {
+function Recovery({ data, range }) {
   const m = data.metrics
   return (
     <div className="flex flex-col gap-6">
@@ -326,6 +327,7 @@ function Recovery({ data }) {
         </Panel>
       </div>
       <Panel title={t('analytics.byPlace')}>
+        <PlacesPanelMap range={range} />
         <SimpleTable
           columns={[t('analytics.col.place'), t('analytics.col.filed'), t('analytics.col.returned')]}
           rows={data.by_place.map((row) => [
@@ -334,6 +336,28 @@ function Recovery({ data }) {
         />
       </Panel>
     </div>
+  )
+}
+
+/**
+ * The by-city counts on a map, above the table that says the same in words.
+ * Its own request, so the table never waits for the boundaries.
+ */
+function PlacesPanelMap({ range }) {
+  // The page rebuilds `range` on every render; depend on its values, not the object.
+  const { range: key, from, to } = range
+  const load = useCallback(() => analyticsService.getPlacesMap({ range: key, from, to }), [key, from, to])
+  const { data } = useAsync(load)
+  if (!data) return null
+  if (data.cities.length === 0) return <p className="mb-4 text-sm text-fg-muted">{t('analytics.map.none', { min: data.min_cell })}</p>
+  return (
+    <figure className="mb-5 flex flex-col gap-2">
+      <PlacesMap cities={data.cities} />
+      <figcaption className="text-sm text-fg-muted">
+        {t('analytics.map.caption', { min: data.min_cell })}
+        {data.not_shown.filed > 0 && ` ${t('analytics.map.notShown', { count: data.not_shown.filed })}`}
+      </figcaption>
+    </figure>
   )
 }
 

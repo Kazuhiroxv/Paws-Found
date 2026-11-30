@@ -29,6 +29,12 @@ export async function getSection(section, range) {
   return payload.data
 }
 
+/** Reports by city with each city's boundary, for the map (cities under 3 reports left out). */
+export async function getPlacesMap(range) {
+  const payload = await apiFetch(`/analytics/places-map${queryString(rangeQuery(range))}`)
+  return payload.data
+}
+
 /** The address of the CSV for a section and range; the browser downloads it with the session cookie. */
 export function exportUrl(section, range) {
   return apiUrl(`analytics/export${queryString({ section, ...rangeQuery(range) })}`)

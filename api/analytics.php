@@ -8,6 +8,7 @@
  *   GET /api/analytics/quality      staff, administrators
  *   GET /api/analytics/security     administrators with view_security_logs
  *   GET /api/analytics/export?section=…   the same numbers as CSV
+ *   GET /api/analytics/places-map  staff, administrators: by_place on a map
  *
  * Every endpoint takes the same range: ?range=today|7d|30d|month|year|custom
  * (&from=YYYY-MM-DD&to=YYYY-MM-DD for custom). analytics_range() is the only
@@ -49,6 +50,10 @@ function handle_analytics(string $method, ?string $identifier): never
     $user = require_role('staff', 'admin');
     if ($identifier === 'export') {
         analytics_export($user);
+    }
+    if ($identifier === 'places-map') {
+        $range = analytics_range();
+        json_response(['data' => ['range' => analytics_public_range($range)] + analytics_places_map($range)]);
     }
     if (!in_array($identifier, ANALYTICS_SECTIONS, true)) {
         json_error('No such report.', 404);
@@ -415,6 +420,48 @@ function analytics_places(array $range): array
     }
 
     return $shown;
+}
+
+/**
+ * The same counts as analytics_places(), drawn on a map (1 Dec 2026): each
+ * city's simplified boundary (migration 015) with its reports filed in the
+ * range. The same privacy rule: a city with fewer than ANALYTICS_MIN_CELL
+ * reports is not drawn, only counted in `not_shown`, with reports whose place
+ * has no city code. Boundaries are public reference data, never a location.
+ */
+function analytics_places_map(array $range): array
+{
+    $rows = analytics_rows(
+        "SELECT counted.city_code, pc.city_name, pa.area_name, counted.filed, counted.returned,
+                ST_AsGeoJSON(b.boundary, 5) AS geometry
+           FROM (SELECT l.city_code, COUNT(*) AS filed, SUM(r.status = 'returned') AS returned
+                   FROM pet_reports r JOIN locations l ON l.location_id = r.location_id
+                  WHERE r.created_at >= :from AND r.created_at < :to AND r.publication_status = 'published'
+                    AND l.city_code IS NOT NULL
+                  GROUP BY l.city_code) counted
+           JOIN ph_cities pc ON pc.city_code = counted.city_code
+           JOIN ph_areas pa ON pa.area_code = pc.area_code
+      LEFT JOIN ph_city_boundaries b ON b.city_code = counted.city_code
+          ORDER BY counted.filed DESC, pc.city_name", $range);
+    $uncoded = (int) (analytics_rows(
+        "SELECT COUNT(*) AS n FROM pet_reports r JOIN locations l ON l.location_id = r.location_id
+          WHERE r.created_at >= :from AND r.created_at < :to AND r.publication_status = 'published' AND l.city_code IS NULL",
+        $range)[0]['n'] ?? 0);
+
+    $cities = [];
+    $notShown = ['places' => 0, 'filed' => $uncoded];
+    foreach ($rows as $row) {
+        if ((int) $row['filed'] < ANALYTICS_MIN_CELL || $row['geometry'] === null) {
+            $notShown['places']++;
+            $notShown['filed'] += (int) $row['filed'];
+            continue;
+        }
+        $cities[] = ['city_code' => $row['city_code'], 'city' => $row['city_name'], 'area' => $row['area_name'],
+                     'filed' => (int) $row['filed'], 'returned' => (int) $row['returned'],
+                     'geometry' => json_decode($row['geometry'], true)];
+    }
+
+    return ['cities' => $cities, 'not_shown' => $notShown, 'min_cell' => ANALYTICS_MIN_CELL];
 }
 
 function analytics_operations(array $range): array

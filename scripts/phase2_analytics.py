@@ -208,6 +208,18 @@ def privacy_cases():
     check(C, 'ANA-31', 'Small cities fold into one "Other places" row; nothing is lost', f'{published} in all',
           f"{total} in all, other = {other[0]['filed'] if other else 0} over {other[0]['places'] if other else 0} cities",
           total == published and len(other) <= 1)
+    # The map (1 Dec 2026): the same rule, and every report accounted for.
+    code, payload = get('staff', f'/analytics/places-map?{SEED}')
+    mapped = payload.get('data', {})
+    drawn = mapped.get('cities', [])
+    check(C, 'ANA-34', 'Map: no city with fewer than 3 reports is drawn, and each drawn city has a boundary', 'none small',
+          [(c['city'], c['filed']) for c in drawn if c['filed'] < 3 or not c.get('geometry')],
+          code == 200 and bool(drawn) and all(c['filed'] >= 3 and c.get('geometry', {}).get('type') in ('Polygon', 'MultiPolygon') for c in drawn))
+    shown_total = sum(c['filed'] for c in drawn) + mapped.get('not_shown', {}).get('filed', 0)
+    check(C, 'ANA-35', 'Map: drawn plus not drawn is every published report in the range', f'{published}', f'{shown_total}',
+          shown_total == published)
+    denied = get('customer', f'/analytics/places-map?{SEED}')[0]
+    check(C, 'ANA-36', 'Map: a customer cannot open it', 403, denied, denied == 403)
     leaks = {}
     for section in SECTIONS:
         text = json.dumps(get('admin', f'/analytics/{section}?{SEED}')[1])

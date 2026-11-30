@@ -50,6 +50,12 @@ export default {
   species: 'Reports filed, by kind of animal',
   statusNow: 'Published reports now, by status',
   bySpecies: 'Recovery by kind of animal (lost reports)',
+  map: {
+    tip: '{filed} reports filed, {returned} back home',
+    caption: 'Darker means more published reports filed in this range. Only cities with at least {min} reports are drawn, so no shape points to one report. The table below has the same numbers.',
+    notShown: { one: '{count} report is in smaller places, or has no city, and is not drawn.', other: '{count} reports are in smaller places, or have no city, and are not drawn.' },
+    none: 'No city has {min} or more reports in this range, so there is no map. The table below has the numbers.',
+  },
   byPlace: 'Reports by city',
   otherPlaces: 'Other places ({count} cities with fewer than 3 reports each)',
   aging: 'Open reports, by days since filing',

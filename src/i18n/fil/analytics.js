@@ -50,6 +50,12 @@ export default {
   species: 'Mga report na naisampa, ayon sa uri ng hayop',
   statusNow: 'Mga nakalathalang report ngayon, ayon sa status',
   bySpecies: 'Pagbabalik ayon sa uri ng hayop (mga report ng Nawawala)',
+  map: {
+    tip: '{filed} report ang naisampa, {returned} ang nakauwi na',
+    caption: 'Mas madilim, mas maraming nakalathalang report na naisampa sa saklaw na ito. Iginuguhit lang ang mga lungsod na may hindi bababa sa {min} report, kaya walang hugis na tumuturo sa iisang report. Nasa talahanayan sa ibaba ang parehong mga bilang.',
+    notShown: { one: '{count} report ang nasa mas maliliit na lugar, o walang lungsod, at hindi iginuhit.', other: '{count} report ang nasa mas maliliit na lugar, o walang lungsod, at hindi iginuhit.' },
+    none: 'Walang lungsod na may {min} o higit pang report sa saklaw na ito, kaya walang mapa. Nasa talahanayan sa ibaba ang mga bilang.',
+  },
   byPlace: 'Mga report ayon sa lungsod',
   otherPlaces: 'Iba pang lugar ({count} lungsod na may mas mababa sa 3 report bawat isa)',
   aging: 'Mga bukas na report, ayon sa araw mula nang isampa',

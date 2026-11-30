@@ -26,6 +26,11 @@ const ExploreMapImpl = lazy(() =>
   import('./ExploreMap').then((module) => ({ default: module.ExploreMap })),
 )
 
+// Reports by city (Reporting Center, 1 Dec 2026): the same lazy chunk treatment.
+const PlacesMapImpl = lazy(() =>
+  import('./PlacesMap').then((module) => ({ default: module.PlacesMap })),
+)
+
 const LocationPickerImpl = lazy(() =>
   import('./LocationPicker').then((module) => ({ default: module.LocationPicker })),
 )
@@ -60,6 +65,14 @@ export function ExploreMap({ height = 'h-96', ...props }) {
   return (
     <Suspense fallback={<MapFallback height={height} />}>
       <ExploreMapImpl height={height} {...props} />
+    </Suspense>
+  )
+}
+
+export function PlacesMap({ height = 'h-80 sm:h-96', ...props }) {
+  return (
+    <Suspense fallback={<MapFallback height={height} />}>
+      <PlacesMapImpl height={height} {...props} />
     </Suspense>
   )
 }
