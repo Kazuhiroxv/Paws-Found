@@ -162,6 +162,7 @@ Focused, during the phase:
 ## J. Open pre-release items
 
 - Railway activation and public deployment (Pre-Release Gate).
+- Web Push on Railway (D14): generate a **separate production** key pair with `scripts/vapid_keys.php` and set `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a real team `mailto:`) as Railway variables; never reuse the development key. Push needs HTTPS, which Railway provides.
 - Live Anthropic and Voyage validation, if free access is not available (no-payment rule).
 - Legacy-photo migration on production (`scripts/privatize_legacy_photos.php`).
 - The consented photo evaluation set and the Taglish held-out set (`docs/v2/evaluation/`).

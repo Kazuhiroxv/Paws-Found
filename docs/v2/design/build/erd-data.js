@@ -1,6 +1,6 @@
 /* global window */
 // ERD content for diagrams.html, taken from the local development database
-// (information_schema, MySQL 8.4, 26 Nov 2026). Positions are hand-placed.
+// (information_schema, MySQL 8.4, 26 Nov 2026; push_subscriptions added 30 Nov 2026). Positions are hand-placed.
 window.ERD_DATA = {
   core: {
     entities: [
@@ -45,11 +45,12 @@ window.ERD_DATA = {
       { name: 'image_embeddings', x: 620, y: 700, kind: 'ai', f: ['PK,FK image_id:INT', 'PK model:VARCHAR(60)', 'dimensions:SMALLINT', 'source_sha256:CHAR(64)', 'vector:VARBINARY(8192)'] },
       { name: 'report_images', x: 330, y: 640, f: ['PK image_id:INT', 'FK report_id:INT', '(see Figure 12)'] },
       { name: 'auth_rate_limits', x: 940, y: 20, kind: 'sec', f: ['PK rate_limit_id:INT', 'action:VARCHAR(40)', 'subject_hash:CHAR(64)', 'attempt_count:SMALLINT'] },
+      { name: 'push_subscriptions', x: 420, y: 20, kind: 'sec', f: ['PK push_subscription_id:INT', 'FK user_id:INT', 'endpoint:VARCHAR(600)', 'endpoint_hash UQ:CHAR(64)', 'created_at:TIMESTAMP'] },
       { name: 'ai_cache', x: 940, y: 600, kind: 'ai', f: ['PK request_hash:CHAR(64)', 'feature / model:VARCHAR', 'response_json:MEDIUMTEXT'] },
     ],
     rels: [
       ['users', 'auth_tokens', ''], ['users', 'login_attempts', '1 : 0..1'], ['users', 'privacy_consents', ''], ['users', 'user_sessions', ''],
-      ['users', 'user_activity_logs', ''], ['user_sessions', 'user_activity_logs', ''], ['users', 'audit_logs', 'actor'], ['users', 'ai_requests', ''],
+      ['users', 'user_activity_logs', ''], ['user_sessions', 'user_activity_logs', ''], ['users', 'audit_logs', 'actor'], ['users', 'ai_requests', ''], ['users', 'push_subscriptions', 'alerts'],
       ['report_images', 'image_embeddings', 'per model'],
     ],
   },

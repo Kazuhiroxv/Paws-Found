@@ -248,6 +248,7 @@ TABLE_PURPOSE = {
     'ai_requests': 'One row per AI call: feature, mode, provider, model, outcome, latency (no content).',
     'ai_cache': 'Cached AI answers by request hash.',
     'image_embeddings': 'Image vectors per photo and model for visual similarity.',
+    'push_subscriptions': 'Browsers that turned on alerts: the push service address only (no keys, no content).',
     'schema_migrations': 'Which numbered migrations have been applied.',
 }
 
@@ -277,6 +278,7 @@ DESC = {
     'ai_requests.input_units': 'Tokens (or images) the provider reported as input.', 'ai_requests.output_units': 'Tokens the provider reported as output.',
     'image_embeddings.vector': 'float32 vector packed as binary.', 'image_embeddings.source_sha256': 'Hash of the photo the vector was made from.',
     'ph_city_boundaries.boundary': 'Simplified polygon (about 100 m precision).',
+    'push_subscriptions.endpoint': 'The browser's push service address (a known push service only).',
 }
 
 

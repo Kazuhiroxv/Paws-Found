@@ -498,43 +498,46 @@
 <div class="diagram" id="d-api">
   <h2>Figure 15. API and external integration diagram</h2>
   <p class="sub">Paws&amp;Found's own REST API and the outside services it uses. Keys live only in the server's environment; the browser never calls an AI provider.</p>
-  <div class="canvas" style="height:560px">
+  <div class="canvas" style="height:640px">
     <div class="n abs" id="i-browser" style="left:10px;top:220px;width:200px"><b>Browser / PWA</b><small>React app</small></div>
-    <div class="n grey abs" id="i-api" style="left:330px;top:150px;width:300px;height:230px;text-align:left"><b>Paws&amp;Found REST API</b><small style="text-align:left">/api/auth · /reports · /drafts · /matches · /notifications · /users · /moderation · /reference · /analytics · /logs · /ai (photo, draft, ask, feedback)<br><br>JSON over HTTPS · PHP session cookie · CSRF token on every change · standard status codes (200, 201, 401, 403, 404, 409, 422, 429)</small></div>
+    <div class="n grey abs" id="i-api" style="left:330px;top:150px;width:300px;height:230px;text-align:left"><b>Paws&amp;Found REST API</b><small style="text-align:left">/api/auth · /reports · /drafts · /matches · /notifications · /users · /moderation · /reference · /analytics · /logs · /ai (photo, draft, ask, help, search, feedback) · /push (subscribe, unsubscribe)<br><br>JSON over HTTPS · PHP session cookie · CSRF token on every change · standard status codes (200, 201, 401, 403, 404, 409, 422, 429)</small></div>
     <div class="n green abs" id="i-mail" style="left:820px;top:10px;width:300px"><b>Brevo email API (or SMTP)</b><small>REST · API key · verification and reset links</small></div>
     <div class="n green dashed abs" id="i-llm" style="left:820px;top:130px;width:300px"><b>Anthropic Claude / Google Gemini</b><small>REST · key in header · JSON-schema output</small></div>
     <div class="n green dashed abs" id="i-voy" style="left:820px;top:250px;width:300px"><b>Voyage AI embeddings</b><small>REST · Bearer key · image batch</small></div>
     <div class="n green abs" id="i-osm" style="left:10px;top:420px;width:260px"><b>OpenStreetMap tiles</b><small>HTTPS image tiles, loaded by Leaflet in the browser</small></div>
     <div class="n green abs" id="i-psgc" style="left:820px;top:390px;width:300px"><b>PSGC + city boundaries</b><small>files imported into MySQL by a script; no runtime call</small></div>
+    <div class="n green dashed abs" id="i-push" style="left:820px;top:520px;width:300px"><b>Browser push services</b><small>Web Push · empty message signed with VAPID · needs server keys</small></div>
     <svg class="wires"></svg>
   </div>
   <div class="legend"><span><i class="green"></i>External service in use</span><span><i class="green dashed"></i>External service built, live use planned</span></div>
   <script type="application/json" class="links">[
     ["i-browser","i-api","fetch (JSON)",{}],["i-api","i-mail","POST message",{}],["i-api","i-llm","POST prompt + schema",{"dash":1}],["i-api","i-voy","POST images",{"dash":1}],
-    ["i-browser","i-osm","GET tiles",{}],["i-psgc","i-api","import script",{"dash":0}]
+    ["i-browser","i-osm","GET tiles",{}],["i-psgc","i-api","import script",{"dash":0}],["i-api","i-push","POST (no content)",{"dash":1}]
   ]</script>
 </div>
 
 <!-- ===================================================================== 16 -->
 <div class="diagram" id="d-emerging">
   <h2>Figure 16. Emerging technology integration: AI assistance</h2>
-  <p class="sub">Every AI feature enters through one boundary, keeps a non-AI path, and ends with a person's decision.</p>
-  <div class="canvas" style="height:600px">
+  <p class="sub">Every hosted-AI feature enters through one boundary and keeps a non-AI path; the pet detector runs on the device. Every one ends with a person's decision.</p>
+  <div class="canvas" style="height:680px">
     <div class="n abs" id="m-in1" style="left:10px;top:20px;width:220px"><b>Photo</b><small>report form, camera</small></div>
     <div class="n abs" id="m-in2" style="left:10px;top:130px;width:220px"><b>Typed or spoken words</b><small>English, Filipino, Taglish</small></div>
     <div class="n abs" id="m-in3" style="left:10px;top:240px;width:220px"><b>Published report photos</b><small>matching candidates</small></div>
     <div class="n abs" id="m-in4" style="left:10px;top:350px;width:220px"><b>Staff question</b><small>Ask Paws Data</small></div>
-    <div class="n abs" id="m-in5" style="left:10px;top:460px;width:220px;border-style:dashed"><b>Help question</b><small>Help assistant (planned)</small></div>
-    <div class="n gold abs" id="m-b" style="left:330px;top:150px;width:270px;height:250px;text-align:left"><b>AI boundary · api/ai.php</b><small style="text-align:left">Mode: live · test · off<br>Cache by request hash<br>Daily ceiling + per-account limits<br>20 s timeout, one retry<br>JSON schema + server validation<br>Log without prompts, images or keys<br>Provider: Claude or Gemini (setting); Voyage for images</small></div>
-    <div class="n green dashed abs" id="m-live" style="left:690px;top:90px;width:230px"><b>Live models</b><small>planned for presentation</small></div>
-    <div class="n blue abs" id="m-test" style="left:690px;top:330px;width:230px"><b>Non-AI path</b><small>photo colours, word rules, keyword routing, colour-and-layout descriptor</small></div>
+    <div class="n abs" id="m-in5" style="left:10px;top:460px;width:220px"><b>Help question</b><small>Help assistant, from Help's own text</small></div>
+    <div class="n abs" id="m-in6" style="left:10px;top:570px;width:220px"><b>A sentence on Explore</b><small>search by meaning → filters</small></div>
+    <div class="n blue abs" id="m-dev" style="left:330px;top:10px;width:270px"><b>On-device detector</b><small>MediaPipe in the browser: dog, cat or bird in the photo; the photo stays on the device</small></div>
+    <div class="n gold abs" id="m-b" style="left:330px;top:190px;width:270px;height:250px;text-align:left"><b>AI boundary · api/ai.php</b><small style="text-align:left">Mode: live · test · off<br>Cache by request hash<br>Daily ceiling + per-account limits<br>20 s timeout, one retry<br>JSON schema + server validation<br>Log without prompts, images or keys<br>Provider: Claude or Gemini (setting); Voyage for images</small></div>
+    <div class="n green dashed abs" id="m-live" style="left:690px;top:240px;width:230px"><b>Live models</b><small>planned for presentation</small></div>
+    <div class="n blue abs" id="m-test" style="left:690px;top:400px;width:230px"><b>Non-AI path</b><small>photo colours, word rules, keyword routing, colour-and-layout descriptor</small></div>
     <div class="n abs" id="m-out" style="left:1000px;top:200px;width:200px"><b>Suggestions with sources</b><small>never applied automatically</small></div>
-    <div class="n grey abs" id="m-person" style="left:1000px;top:380px;width:200px"><b>A person decides</b><small>reporter ticks; coordinator approves, verifies</small></div>
+    <div class="n grey abs" id="m-person" style="left:1000px;top:420px;width:200px"><b>A person decides</b><small>reporter ticks; coordinator approves, verifies</small></div>
     <svg class="wires"></svg>
   </div>
   <div class="legend"><span><i class="gold"></i>AI boundary</span><span><i class="blue"></i>Always available fallback</span><span><i class="green dashed"></i>Live provider (planned)</span><span><i class="grey"></i>Human decision</span></div>
   <script type="application/json" class="links">[
-    ["m-in1","m-b","",{}],["m-in2","m-b","",{}],["m-in3","m-b","",{}],["m-in4","m-b","",{}],["m-in5","m-b","",{"dash":1}],
+    ["m-in1","m-b","",{}],["m-in2","m-b","",{}],["m-in3","m-b","",{}],["m-in4","m-b","",{}],["m-in5","m-b","",{}],["m-in6","m-b","",{}],["m-in1","m-dev","",{}],["m-dev","m-out","",{}],
     ["m-b","m-live","live mode",{"dash":1}],["m-b","m-test","test / failure",{}],["m-live","m-out","",{"dash":1}],["m-test","m-out","",{}],["m-out","m-person","",{}]
   ]</script>
 </div>
