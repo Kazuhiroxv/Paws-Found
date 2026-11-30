@@ -352,6 +352,7 @@ function moderation_notify_owner(array $case, string $title, string $body): void
         ':body' => $body,
         ':report_id' => (int) $case['report_id'],
     ]);
+    push_queue_user((int) $case['owner_id']);
 }
 
 

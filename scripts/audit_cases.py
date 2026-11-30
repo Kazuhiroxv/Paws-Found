@@ -121,9 +121,9 @@ def sql_injection():
     # 26 since migration 014 (report_revisions, revision_images); 27 since 015
     # (ph_city_boundaries, V2 Phase 2); 30 since 016 (ai_requests, ai_cache,
     # image_embeddings, V2 Phase 3).
-    check(C, 'SQL-12', 'Schema intact afterwards', '30 tables',
+    check(C, 'SQL-12', 'Schema intact afterwards', '31 tables',
           sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pawsandfound';") + ' tables',
-          sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pawsandfound';") == '30')
+          sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='pawsandfound';") == '31')
     # 26 after migration 009 (ph_cities -> ph_areas, locations -> ph_cities);
     # 32 after 010 (publication_logs -> pet_reports, users; report_drafts ->
     # users, pet_categories, ph_areas, ph_cities); 35 after 011 (user_sessions
@@ -138,7 +138,7 @@ def sql_injection():
     # reviewer); revision_images -> report_revisions.
     # 39 since 015: ph_city_boundaries -> ph_cities; 41 since 016: ai_requests
     # -> users, image_embeddings -> report_images.
-    check(C, 'SQL-14', 'Foreign keys match the ERD', '41 keys', fks + ' keys', fks == '41')
+    check(C, 'SQL-14', 'Foreign keys match the ERD', '42 keys', fks + ' keys', fks == '42')
     roles = sql('SELECT GROUP_CONCAT(role ORDER BY user_id) FROM users WHERE user_id<=3;')
     check(C, 'SQL-13', 'No account was promoted', 'user,user,user', roles, roles == 'user,user,user')
 
@@ -408,10 +408,11 @@ def authentication():
     data = body.get('data', {}) if isinstance(body, dict) else {}
     check(C, 'AU-36', 'The public config answers', 200, code, code == 200)
     # V2 Phase 3 adds ai_mode (live, test or off) — a mode, never a key.
-    check(C, 'AU-37', 'It offers only the Turnstile flag and site key, and the AI mode',
-          'ai_mode, turnstile_enabled, turnstile_site_key',
+    # push_public_key (D14) is the public half of the VAPID pair, null when off.
+    check(C, 'AU-37', 'It offers only the Turnstile flag and site key, the AI mode and the push public key',
+          'ai_mode, push_public_key, turnstile_enabled, turnstile_site_key',
           ', '.join(sorted(data.keys())) or 'nothing',
-          set(data.keys()) == {'turnstile_enabled', 'turnstile_site_key', 'ai_mode'}
+          set(data.keys()) == {'turnstile_enabled', 'turnstile_site_key', 'ai_mode', 'push_public_key'}
           and data.get('ai_mode') in ('live', 'test', 'off'))
 
     # Named rather than pattern-matched: a key is only a long string, and a

@@ -108,7 +108,8 @@ def files(folder):
                save('j-013.sql', current('database/migrations/013_remove_unused_staff_assignment.sql')),
                save('k-014.sql', current('database/migrations/014_report_revisions.sql')),
                save('l-015.sql', current('database/migrations/015_city_boundaries.sql')),
-               save('m-016.sql', current('database/migrations/016_ai_foundation.sql'))]
+               save('m-016.sql', current('database/migrations/016_ai_foundation.sql')),
+               save('n-017.sql', current('database/migrations/017_push_subscriptions.sql'))]
     upgrade.append(upgrade[-1])
     MIGRATIONS.update(os.path.basename(path) for path in upgrade[2:])
     fresh = [save('e-schema.sql', current('database/schema.sql')),
@@ -205,8 +206,8 @@ def compare(engine, run, dump, upgrade, fresh):
     # removal in publication_logs, and no 'closed' case entry left for it.
     # 014 adds report_revisions (3 foreign keys) and revision_images (1);
     # 015 adds ph_city_boundaries (1); 016 adds ai_requests (1), ai_cache (0)
-    # and image_embeddings (1).
-    expected = ('30 | 41 | 001,002,003,004,005,006,007,008,009,010,011,012,013,014,015,016 | province=82,ncr=1,special_area=1'
+    # and image_embeddings (1); 017 adds push_subscriptions (1).
+    expected = ('31 | 42 | 001,002,003,004,005,006,007,008,009,010,011,012,013,014,015,016,017 | province=82,ncr=1,special_area=1'
                 ' | 1642 | 17 | 32 | 0 | 43697479206F66204C6173205069C3B16173'
                 ' | published/active=19,published/possible_match=6,published/returned=4,'
                 'published/closed=2,removed/active=1 | 9:10:published:removed | 0 | 4 | 0 | 0'

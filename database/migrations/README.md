@@ -78,6 +78,9 @@ both. Every `information_schema` lookup inside them uses `DATABASE()`.
                             answers by request hash), image_embeddings (one
                             vector per photo per model), and fingerprint columns
                             on report_images for the duplicate-photo warning.
+    017_push_subscriptions.sql  V2 (D14): push_subscriptions, one push service
+                            endpoint per browser that turned alerts on. No keys,
+                            no message content.
 
 **013 is the one migration that removes something.** Every other file here is
 additive. 013 drops a column only after evidence that it held nothing, and it

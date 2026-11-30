@@ -170,6 +170,16 @@ export const myMatches = {
 }
 
 export const notifications = {
+  push: {
+    title: 'Alerts on this device',
+    off: 'Get an alert on this phone or computer when something happens with your reports, even with Paws&Found closed.',
+    on: 'On for this browser. You will get an alert when a new notification arrives.',
+    blocked: 'Alerts are blocked for this site. Allow notifications for Paws&Found in your browser settings to turn them on.',
+    unsupported: 'This browser cannot show alerts from Paws&Found. On an iPhone, add Paws&Found to your Home Screen first.',
+    failed: 'That did not work just now. Please try again.',
+    turnOn: 'Turn on alerts',
+    turnOff: 'Turn off',
+  },
   priority: { action: 'Needs action', important: 'Important', updates: 'Updates' },
   description: 'Updates on your reports, possible matches and verification requests.',
   failed: 'Your notifications could not be loaded: {message}',

@@ -28,6 +28,7 @@
     "test:scores": "php scripts/match_scores.php",
     "test:controls": "python scripts/report_controls.py",
     "test:report-ui": "node scripts/report_ui.mjs",
+    "test:features-ui": "node scripts/features_ui.mjs",
     "check:psgc": "python scripts/psgc_reference.py check",
     "test:migrations": "python scripts/migration_parity.py",
     "test:publication": "python scripts/publication_workflow.py",

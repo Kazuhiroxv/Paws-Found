@@ -86,13 +86,18 @@ def unit_cases():
 
 
 # ====================================================================== CFG
+# Keys that are public by design: Turnstile's site key and Web Push's VAPID
+# public key (D14) are meant to be in the page.
+PUBLIC_KEYS = ('turnstile_site_key', 'push_public_key')
+
+
 def config_cases():
     C = 'CFG. Configuration and access'
     code, payload = call('guest', 'GET', '/config')
     check(C, 'CFG-1', 'The browser is told the AI mode, and nothing secret', 'test, no key',
-          f"{payload.get('data', {}).get('ai_mode')}, keys: {[k for k in payload.get('data', {}) if 'key' in k and k != 'turnstile_site_key']}",
+          f"{payload.get('data', {}).get('ai_mode')}, keys: {[k for k in payload.get('data', {}) if 'key' in k and k not in PUBLIC_KEYS]}",
           payload.get('data', {}).get('ai_mode') == 'test'
-          and not [k for k in payload.get('data', {}) if 'key' in k and k != 'turnstile_site_key'])
+          and not [k for k in payload.get('data', {}) if 'key' in k and k not in PUBLIC_KEYS])
     for path in ('/ai/photo', '/ai/draft', '/ai/ask', '/ai/feedback'):
         code = call('guest', 'POST', path, {})[0]
         check(C, 'CFG-2', f'A guest cannot call {path}', 401, code, code == 401)
@@ -392,7 +397,7 @@ def ask_cases():
         check(C, tid, f'Declined: "{q[:50]}"', reason, f"{code} {d.get('declined')} facts={len(d.get('facts', []))}",
               code == 200 and d.get('declined') == reason and d.get('facts') == [])
     tables = sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'pawsandfound';")
-    check(C, 'ASK-17', 'Nothing a question says reaches SQL', '30 tables', tables, tables == '30')
+    check(C, 'ASK-17', 'Nothing a question says reaches SQL', '31 tables', tables, tables == '31')
     code = call('staff', 'POST', '/ai/ask', {'question': 'x' * 301})[0]
     check(C, 'ASK-18', 'A question over 300 characters is refused', 422, code, code == 422)
     code, payload = call('admin', 'POST', '/ai/ask', {'question': 'How many reports are active right now?'})

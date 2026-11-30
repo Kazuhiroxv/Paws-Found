@@ -104,6 +104,8 @@ try {
                 'turnstile_site_key' => TURNSTILE_ENABLED ? TURNSTILE_SITE_KEY : null,
                 // live, test or off (V2 Phase 3): whether to offer AI help. Never a key.
                 'ai_mode' => AI_MODE,
+                // Web Push (D14): the public half of the VAPID pair, or null when off.
+                'push_public_key' => push_enabled() ? push_public_key() : null,
             ]]);
 
             // no break — json_response() exits.
@@ -119,6 +121,9 @@ try {
         case 'matches':
             require __DIR__ . '/matches.php';
             handle_matches($method, $identifier);
+
+        case 'push':
+            handle_push($method, $identifier);
 
         case 'notifications':
             require __DIR__ . '/notifications.php';

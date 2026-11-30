@@ -102,6 +102,8 @@ STEPS = [
     ('workflow-ui', npm('test:workflow-ui'), True),
     ('session-ui', npm('test:session-ui'), True),
     ('admin-levels-ui', npm('test:admin-levels-ui'), True),
+    # V2 D11-D14: Help assistant, search by meaning, pet detection, push (test mode).
+    ('features-ui', npm('test:features-ui'), True),
     ('a11y', npm('a11y'), True),
     ('city', php('city_fallback.php'), False),
     ('calendar', php('calendar_today.php'), False),

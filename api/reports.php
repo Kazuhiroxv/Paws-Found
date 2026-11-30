@@ -576,6 +576,7 @@ function notify_report_owner(int $userId, int $reportId, string $type, string $t
         ':body' => $body,
         ':report_id' => $reportId,
     ]);
+    push_queue_user($userId);
 }
 
 /** Edit a report. Only the person who filed it may change its details. */

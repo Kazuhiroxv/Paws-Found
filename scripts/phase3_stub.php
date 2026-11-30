@@ -87,6 +87,14 @@ switch ($scenario) {
     case 'voyage_short':
         echo json_encode(['object' => 'list', 'data' => [['embedding' => [0.1, 0.2], 'index' => 0]]]);
         break;
+    case 'push_ok':
+        http_response_code(201);
+        echo '{}';
+        break;
+    case 'push_gone':
+        http_response_code(410);
+        echo '{}';
+        break;
     default:
         http_response_code(500);
         echo '{}';

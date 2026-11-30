@@ -418,6 +418,7 @@ function dismiss_open_pairings_for_report(int $reportId, array $user, ?int $keep
                 ':report_id' => $otherReport,
                 ':match_id' => (int) $match['match_id'],
             ]);
+            push_queue_user($otherUser);
         }
     }
 }
@@ -469,6 +470,7 @@ function match_provide_information(array $match, array $user, string $answer): v
             ':report_id' => $reportId,
             ':match_id' => (int) $match['match_id'],
         ]);
+        push_queue_user((int) $staffId);
     }
 }
 
@@ -706,6 +708,7 @@ function notify_both(array $match, string $type, string $title, ?string $body): 
             ':report_id' => $reportId,
             ':match_id' => (int) $match['match_id'],
         ]);
+        push_queue_user($userId);
     }
 }
 

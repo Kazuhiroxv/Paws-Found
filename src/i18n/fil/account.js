@@ -170,6 +170,16 @@ export const myMatches = {
 }
 
 export const notifications = {
+  push: {
+    title: 'Mga alerto sa device na ito',
+    off: 'Makatanggap ng alerto sa phone o computer na ito kapag may nangyari sa mga report mo, kahit nakasara ang Paws&Found.',
+    on: 'Naka-on sa browser na ito. Makakatanggap ka ng alerto kapag may bagong abiso.',
+    blocked: 'Naka-block ang mga alerto para sa site na ito. Payagan ang notifications para sa Paws&Found sa settings ng browser mo para i-on ito.',
+    unsupported: 'Hindi kayang magpakita ng alerto ng browser na ito. Sa iPhone, idagdag muna ang Paws&Found sa Home Screen.',
+    failed: 'Hindi iyon gumana ngayon. Pakisubukang muli.',
+    turnOn: 'I-on ang mga alerto',
+    turnOff: 'I-off',
+  },
   priority: { action: 'Kailangang aksyunan', important: 'Mahalaga', updates: 'Mga update' },
   description: 'Mga update sa mga report mo, mga posibleng tugma at mga kahilingan sa beripikasyon.',
   failed: 'Hindi ma-load ang mga abiso mo: {message}',

@@ -55,6 +55,7 @@ CREATE DATABASE IF NOT EXISTS pawsandfound
 USE pawsandfound;
 
 -- Dropped in reverse dependency order so the file can be re-run while we build.
+DROP TABLE IF EXISTS push_subscriptions;
 DROP TABLE IF EXISTS image_embeddings;
 DROP TABLE IF EXISTS ai_cache;
 DROP TABLE IF EXISTS ai_requests;
@@ -1052,6 +1053,26 @@ CREATE TABLE image_embeddings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
+-- push_subscriptions — browsers that asked for alerts (V2, migration 017, D14)
+-- -----------------------------------------------------------------------------
+CREATE TABLE push_subscriptions (
+  push_subscription_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id              INT UNSIGNED NOT NULL,
+  -- The push service's address for one browser. Its keys are not stored:
+  -- pushes carry no content (D14), so they are never needed.
+  endpoint             VARCHAR(600) NOT NULL,
+  endpoint_hash        CHAR(64)     NOT NULL,
+  created_at           TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (push_subscription_id),
+  UNIQUE KEY uq_push_subscriptions_endpoint (endpoint_hash),
+  KEY idx_push_subscriptions_user (user_id, created_at),
+  CONSTRAINT fk_push_subscriptions_user
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
 -- Infrastructure, not a domain table, and not on the ERD.
 --
 -- A database built from this file already contains everything the migrations
@@ -1066,14 +1087,14 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A fresh import of this file already contains everything migrations 001 to
--- 016 do, so it records all sixteen as applied. Otherwise somebody running the
+-- 017 do, so it records all seventeen as applied. Otherwise somebody running the
 -- migrations afterwards would re-apply changes that are already here.
 --
 -- 004 and 005 were missing from this list: the baseline had their schema
 -- changes but claimed only three migrations had run. Harmless until somebody
 -- trusted the list.
 INSERT INTO schema_migrations (version)
-VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015'), ('016')
+VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015'), ('016'), ('017')
   ON DUPLICATE KEY UPDATE version = version;
 
 

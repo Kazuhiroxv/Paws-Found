@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button, EmptyState, LoadingSkeleton } from '@/components/ui'
 import { PageHeader } from '@/components/PageHeader'
+import { PushToggle } from '@/components/PushToggle'
 import { NOTIFICATION_TYPES } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { notificationService, petService, userService } from '@/services'
@@ -123,6 +124,7 @@ export function NotificationsPage({
   return (
     <div className="flex flex-col gap-6">
       {header}
+      <PushToggle />
 
       {/* Underlined tabs, like My Reports and Possible Matches. The action sits
           on the same rule, lifted clear of it. */}

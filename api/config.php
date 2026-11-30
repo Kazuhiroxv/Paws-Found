@@ -252,6 +252,15 @@ defined('AI_VOYAGE_URL_OVERRIDE') || define('AI_VOYAGE_URL_OVERRIDE',
 defined('AI_GEMINI_URL_OVERRIDE') || define('AI_GEMINI_URL_OVERRIDE',
     APP_ENV === 'production' ? '' : (string) (getenv('AI_GEMINI_URL_OVERRIDE') ?: ''));
 
+// Web Push (V2, D14; api/push.php). A base64-encoded P-256 private key in PEM:
+// scripts/vapid_keys.php makes one. Unset, alerts on a device are simply not
+// offered. The subject is how a push service can reach whoever runs the site.
+defined('VAPID_PRIVATE_KEY') || define('VAPID_PRIVATE_KEY', (string) (getenv('VAPID_PRIVATE_KEY') ?: ''));
+defined('VAPID_SUBJECT') || define('VAPID_SUBJECT', (string) (getenv('VAPID_SUBJECT') ?: 'mailto:pawsandfound.demo@example.com'));
+// Test seam: send every push to a local stub instead. Ignored in production.
+defined('PUSH_URL_OVERRIDE') || define('PUSH_URL_OVERRIDE',
+    APP_ENV === 'production' ? '' : (string) (getenv('PUSH_URL_OVERRIDE') ?: ''));
+
 
 // The key that turns an address or an IP into the subject_hash stored in
 // auth_rate_limits. The table counts; it does not need to know who.

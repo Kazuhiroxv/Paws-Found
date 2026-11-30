@@ -67,6 +67,11 @@ define('AI_DAILY_LIVE_CALLS', 1000);
 define('AI_CLAUDE_URL_OVERRIDE', 'http://127.0.0.1:9911/claude');
 define('AI_VOYAGE_URL_OVERRIDE', 'http://127.0.0.1:9911/voyage');
 define('AI_GEMINI_URL_OVERRIDE', 'http://127.0.0.1:9911/gemini');
+// Web Push (D14): a throwaway key made for this run only, never stored.
+$pushKey = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+openssl_pkey_export($pushKey, $pushPem);
+define('VAPID_PRIVATE_KEY', base64_encode($pushPem));
+define('PUSH_URL_OVERRIDE', 'http://127.0.0.1:9911/push');
 require '/app/api/ai.php';
 require '/app/api/ask.php';
 require '/app/api/ai_assist.php';
@@ -294,6 +299,48 @@ check('SRCH-5', 'Validate: list values matched without case, "City of" taken off
     $r['species'] === 'dog' && $r['color'] === 'White' && $r['city'] === 'Pasig' && $r['within_days'] === 30 && $r['keyword'] === 'white',
     json_encode($r));
 check('SRCH-6', 'Validate: an answer without the filter fields is rejected', search_validate(['answer' => 'x'], $q, $v) === null);
+
+// ---- PUSH: Web Push (api/push.php) ----------------------------------------
+$ok = ['https://fcm.googleapis.com/fcm/send/abc', 'https://updates.push.services.mozilla.com/wpush/v2/abc',
+    'https://web.push.apple.com/QAbc', 'https://wns2-sg2p.notify.windows.com/w/?token=abc'];
+$bad = ['http://fcm.googleapis.com/fcm/send/abc', 'https://example.com/push', 'https://fcm.googleapis.com.evil.test/x',
+    'https://user@fcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/x', 'https://notfcm.googleapis.com.evil/x', 42];
+check('PUSH-1', 'Endpoints: only https addresses of the four push services are accepted',
+    array_filter($ok, fn ($u) => push_clean_endpoint($u) === null) === [] && array_filter($bad, fn ($u) => push_clean_endpoint($u) !== null) === []);
+$public = base64_decode(strtr(push_public_key(), '-_', '+/') . '==');
+check('PUSH-2', 'The public key is an uncompressed P-256 point (65 bytes, 0x04 first)', strlen($public) === 65 && ord($public[0]) === 4);
+// Verify the token with OpenSSL: back from JWT's r||s to DER first.
+$jwt = push_vapid_jwt('https://fcm.googleapis.com');
+[$h, $c, $sig] = explode('.', $jwt);
+$raw = base64_decode(strtr($sig, '-_', '+/') . str_repeat('=', (4 - strlen($sig) % 4) % 4));
+$int = function (string $n): string { $n = ltrim($n, chr(0)); if ($n === '' || ord($n[0]) & 0x80) { $n = chr(0) . $n; } return chr(2) . chr(strlen($n)) . $n; };
+$der = $int(substr($raw, 0, 32)) . $int(substr($raw, 32));
+$der = chr(0x30) . chr(strlen($der)) . $der;
+$claims = json_decode(base64_decode(strtr($c, '-_', '+/')), true);
+check('PUSH-3', 'VAPID token: ES256 signature verifies; audience, subject and a 12-hour expiry',
+    strlen($raw) === 64 && openssl_verify("{$h}.{$c}", $der, openssl_pkey_get_details(push_private_key())['key'], OPENSSL_ALGO_SHA256) === 1
+    && $claims['aud'] === 'https://fcm.googleapis.com' && str_starts_with($claims['sub'], 'mailto:')
+    && $claims['exp'] > time() + 11 * 3600 && $claims['exp'] <= time() + 12 * 3600);
+$server = proc_open(['php', '-S', '127.0.0.1:9911', '/app/scripts/phase3_stub.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+usleep(400_000);
+$scenario('push_ok');
+$status = push_send('https://fcm.googleapis.com/fcm/send/unit');
+$req = $lastRequest();
+check('PUSH-4', 'A push is empty, carries the VAPID header and a TTL, and reports the status',
+    $status === 201 && str_starts_with($req['headers']['authorization'] ?? '', 'vapid t=') && str_contains($req['headers']['authorization'], ', k=' . push_public_key())
+    && ($req['headers']['ttl'] ?? '') === '86400' && $req['body'] === null, json_encode([$status, $req['headers']['ttl'] ?? null]));
+$owner = (int) db()->query("SELECT user_id FROM users WHERE role = 'user' ORDER BY user_id LIMIT 1")->fetchColumn();
+db()->prepare('DELETE FROM push_subscriptions WHERE user_id = :u')->execute([':u' => $owner]);
+db()->prepare('INSERT INTO push_subscriptions (user_id, endpoint, endpoint_hash) VALUES (:u, :e, :h)')
+    ->execute([':u' => $owner, ':e' => 'https://fcm.googleapis.com/fcm/send/unit-gone', ':h' => hash('sha256', 'https://fcm.googleapis.com/fcm/send/unit-gone')]);
+$scenario('push_gone');
+push_notify_user($owner);
+$left = (int) db()->query("SELECT COUNT(*) FROM push_subscriptions WHERE endpoint = 'https://fcm.googleapis.com/fcm/send/unit-gone'")->fetchColumn();
+proc_terminate($server);
+check('PUSH-5', 'A browser the push service says is gone (410) is forgotten', $hits() === 1 && $left === 0, "hits {$hits()}, left {$left}");
+$seam = trim((string) shell_exec("APP_ENV=production PUSH_URL_OVERRIDE='http://127.0.0.1:1/' php -r " . escapeshellarg(
+    "require '/app/api/config.php'; echo PUSH_URL_OVERRIDE === '' ? 'no-seam' : 'seam';")));
+check('PUSH-6', 'The push stub seam is ignored in production', $seam === 'no-seam', $seam);
 
 $failed = count(array_filter($results, fn ($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " passed\n";

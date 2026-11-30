@@ -48,6 +48,10 @@ services:
     env_file:
       - path: .env.ai.local
         required: false
+      # Web Push keys (V2, D14): made by scripts/vapid_keys.php, git-ignored.
+      # Optional: without it, alerts on a device are not offered.
+      - path: .env.push.local
+        required: false
     environment:
       APP_ENV: development
       DB_HOST: devdb

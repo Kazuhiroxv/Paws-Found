@@ -310,6 +310,7 @@ function matching_store(array $suggestions): array
                     ':report' => $side['report_id'],
                     ':match' => $matchId,
                 ]);
+                push_queue_user((int) $side['user_id']);
             }
 
             matching_mark_possible($suggestion['lost']['report_id'], $suggestion['lost']['status']);
