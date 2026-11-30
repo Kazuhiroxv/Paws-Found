@@ -40,6 +40,8 @@ const page = (load, name) => lazy(() => load().then((module) => ({ default: modu
 // Home or Explore does not need. Each arrives as its own chunk.
 const AboutPage = page(() => import('@/pages/public/AboutPage'), 'AboutPage')
 const HelpPage = page(() => import('@/pages/public/HelpPage'), 'HelpPage')
+// The printable poster (1 Dec 2026): its own chunk, with the QR encoder.
+const PosterPage = page(() => import('@/pages/public/PosterPage'), 'PosterPage')
 
 const ReportLostPage = page(reportPages, 'ReportLostPage')
 const ReportFoundPage = page(reportPages, 'ReportFoundPage')
@@ -180,6 +182,7 @@ export default function App() {
               administrator included: their Moderation, Records and Overview
               link to it. The rest of the community site is not theirs. */}
           <Route path="/pet/:id" element={<PetDetailPage role={role} />} />
+          <Route path="/pet/:id/poster" element={<PosterPage />} />
           <Route
             path="/login"
             element={<LoginPage onSignedIn={setSignedInUser} onDemoSignIn={changeRole} />}

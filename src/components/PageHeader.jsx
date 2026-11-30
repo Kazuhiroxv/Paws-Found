@@ -42,7 +42,7 @@ export function PageHeader({
   onArtwork = false,
 }) {
   return (
-    <div className="flex flex-col gap-2.5 border-b border-border pb-5">
+    <div className="desk-head flex flex-col gap-2.5 border-b border-border pb-5">
       <title>{`${title} · Paws&Found`}</title>
 
       {breadcrumb && <Breadcrumb items={breadcrumb} />}

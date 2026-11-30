@@ -42,6 +42,8 @@ import { t } from '@/i18n'
  */
 export function WorkspaceLayout({ label, items, loadCounts, standalone = false, user, onSignOut, mobileTabs = false }) {
   const { pathname, state } = useLocation()
+  // Which desk this is, for the header band's colour (index.css, "Desk headers").
+  const tone = pathname.startsWith('/staff') ? 'staff' : pathname.startsWith('/admin') ? 'admin' : 'customer'
   const navigate = useNavigate()
 
   // As in RootLayout: home first, then the session, so the workspace is not
@@ -81,9 +83,11 @@ export function WorkspaceLayout({ label, items, loadCounts, standalone = false, 
           )}
           {/* The pages read the signed-in account from here
               (useWorkspaceUser) to decide which actions to offer. */}
-          <Suspense fallback={<RouteFallback />}>
-            <Outlet context={{ user }} />
-          </Suspense>
+          <div data-desk={tone}>
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet context={{ user }} />
+            </Suspense>
+          </div>
         </Container>
       </WorkspaceShell>
     )
@@ -102,7 +106,7 @@ export function WorkspaceLayout({ label, items, loadCounts, standalone = false, 
       )}
       <Sidebar label={label} items={visibleItems} counts={counts} mobileTabs={mobileTabs} />
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1" data-desk={tone}>
         <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>

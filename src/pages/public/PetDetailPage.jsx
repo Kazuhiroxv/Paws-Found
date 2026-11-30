@@ -11,6 +11,7 @@ import {
   Lock,
   MapPin,
   Pencil,
+  Printer,
   Search,
   SearchX,
   ShieldCheck,
@@ -504,6 +505,10 @@ export function PetDetailPage({ role }) {
                         <LinkIcon size={16} aria-hidden="true" />
                         {copied ? t('detail.copied') : t('detail.share')}
                       </Button>
+                      <Button as={Link} to={`/pet/${report.id}/poster`} variant="ghost">
+                        <Printer size={16} aria-hidden="true" />
+                        {t('detail.poster.link')}
+                      </Button>
                     </div>
                     <p className="max-w-md text-sm text-fg-muted">{isFound ? t('detail.yoursBody') : t('detail.seenBody')}</p>
                   </div>
@@ -702,6 +707,10 @@ export function PetDetailPage({ role }) {
                   {copied ? t('detail.copied') : t('detail.share')}
                 </Button>
               )}
+              <Button as={Link} to={`/pet/${report.id}/poster`} variant="ghost" size="sm">
+                <Printer size={15} aria-hidden="true" />
+                {t('detail.poster.link')}
+              </Button>
               {role ? (
                 <Button variant="ghost" size="sm" onClick={() => setIsFlagOpen(true)}>
                   <Flag size={15} aria-hidden="true" />

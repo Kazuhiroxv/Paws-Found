@@ -22,7 +22,7 @@ import queueClear from '@/assets/empty-queue-clear.webp'
  */
 export function StaffHeader({ title, workload, back, children }) {
   return (
-    <header className="flex flex-col gap-3">
+    <header className="desk-head flex flex-col gap-3">
       <title>{`${title} · Paws&Found`}</title>
       {back && (
         <Link to={back.to} className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand-hover hover:underline">
