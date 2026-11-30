@@ -187,6 +187,16 @@ export default {
     count: '{length} / {min} pinakamababa',
     countEnough: '{length} / {min} pinakamababa — sapat na',
   },
+  offlineKeep: {
+    keep: 'Itago sa device na ito',
+    hint: 'Itago ang report na ito, kasama ang mga larawan, sa browser na ito at ipadala kapag online ka na ulit.',
+    kept: 'Nakatago sa device na ito. Buksan ulit ang “Mag-report ng alaga” kapag online ka na para maipadala ito.',
+    failed: 'Hindi ito maitago ng browser na ito. Subukan ang I-save bilang draft kapag online ka na ulit.',
+    waitingTitle: 'May report na naghihintay sa device na ito',
+    waitingBody: { one: 'Itinago mo ito {when}, kasama ang {count} larawan. Ituloy ito para suriin at ipadala.', other: 'Itinago mo ito {when}, kasama ang {count} larawan. Ituloy ito para suriin at ipadala.' },
+    continue: 'Ituloy ito',
+    discard: 'Itapon',
+  },
   petCheck: {
     checking: 'Sinusuri ang pangunahing larawan sa device na ito…',
     likely: 'Mukhang {species}',

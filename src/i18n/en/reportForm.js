@@ -187,6 +187,16 @@ export default {
     count: '{length} / {min} minimum',
     countEnough: '{length} / {min} minimum — enough',
   },
+  offlineKeep: {
+    keep: 'Keep on this device',
+    hint: 'Keep this report, photos included, in this browser and send it when you are back online.',
+    kept: 'Kept on this device. Open “Report a pet” again when you are online to send it.',
+    failed: 'This browser could not keep it. Try Save draft once you are back online.',
+    waitingTitle: 'A report is waiting on this device',
+    waitingBody: { one: 'You kept it {when}, with {count} photo. Continue it to check and send it.', other: 'You kept it {when}, with {count} photos. Continue it to check and send it.' },
+    continue: 'Continue it',
+    discard: 'Discard',
+  },
   petCheck: {
     checking: 'Checking the main photo on this device…',
     likely: 'Looks like a {species}',

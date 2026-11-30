@@ -12,6 +12,8 @@ import { revealFirstInvalid, useRevealWhen } from '@/utils/reveal'
 import { useAiMode } from '@/hooks/useAiMode'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { AiOffer } from './AiOffer'
+import { OfflineKeep } from './OfflineKeep'
+import { discardOffline } from '@/utils/offlineDraft'
 import { JourneyRoute } from './JourneyRoute'
 import { STEP_ICONS } from './stepIcons'
 import { LookForStep } from './LookForStep'
@@ -86,6 +88,15 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   const aiMode = useAiMode()
   // V2 Phase 4A: nothing pretends to be sent while offline.
   const online = useOnlineStatus()
+  // The signed-in account, read once while the form opens (online), so a
+  // report kept offline can be filed under it (OfflineKeep).
+  const [userId, setUserId] = useState(null)
+  useEffect(() => {
+    if (report) return undefined
+    let live = true
+    userService.getCurrentUser().then((user) => { if (live) setUserId(user?.id ?? null) }).catch(() => {})
+    return () => { live = false }
+  }, [report])
   const [isAskingAboutPhoto, setIsAskingAboutPhoto] = useState(false)
   const navigate = useNavigate()
 
@@ -343,6 +354,8 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
         )
       }
 
+      // Sent: a copy kept on this device for it is no longer needed.
+      discardOffline(user.id, values.reportType)
       setCreatedReport(created)
     } catch (caught) {
       setSubmitError(caught instanceof Error ? caught : new Error(String(caught)))
@@ -373,6 +386,9 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
     // the right, and the actions in a deep-teal band that stays in reach.
     <div ref={formAreaRef} className="flex flex-col gap-5 sm:gap-7" onKeyDown={handleKeyDown}>
       <JourneyRoute steps={STEPS} currentIndex={stepIndex} lost={isLost} />
+      {!isEditing && online && (
+        <OfflineKeep userId={userId} reportType={values.reportType} values={values} online={online} onRestore={(kept) => { setValues(kept); setStepIndex(0) }} />
+      )}
 
       <div className={cn('grid items-start gap-6 lg:gap-8', !isReview && 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}>
         <section aria-labelledby="step-heading" className="min-w-0 rounded-[1.75rem] bg-panel/95 p-5 shadow-card ring-1 ring-black/5 sm:p-8 lg:p-10">
@@ -453,6 +469,9 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
               <p role="status" className="text-sm font-semibold text-fg" data-offline-form>
                 {t('reportForm.offline')}
               </p>
+            )}
+            {!isEditing && !online && (
+              <OfflineKeep userId={userId} reportType={values.reportType} values={values} online={online} onRestore={setValues} />
             )}
             {submitError && (
               <p role="alert" className="text-sm text-danger">
