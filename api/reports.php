@@ -434,6 +434,9 @@ function report_publication(int $id): never
                 log_status_change($id, (int) $user['user_id'], null, (string) $report['status'], 'Published after review.');
                 notify_report_owner($owner, $id, 'report_published', 'Your report is published',
                     'A Pet Coordinator approved your report. It is now public and is being compared with other reports.');
+                // Saved searches (018): anyone whose alert this report fits.
+                require_once __DIR__ . '/saved_searches.php';
+                saved_searches_notify($id);
             } elseif ($action === 'reject') {
                 notify_report_owner($owner, $id, 'report_rejected', 'Your report was not approved', $note);
             } else {

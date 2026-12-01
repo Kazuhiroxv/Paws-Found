@@ -397,7 +397,7 @@ def ask_cases():
         check(C, tid, f'Declined: "{q[:50]}"', reason, f"{code} {d.get('declined')} facts={len(d.get('facts', []))}",
               code == 200 and d.get('declined') == reason and d.get('facts') == [])
     tables = sql("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'pawsandfound';")
-    check(C, 'ASK-17', 'Nothing a question says reaches SQL', '31 tables', tables, tables == '31')
+    check(C, 'ASK-17', 'Nothing a question says reaches SQL', '32 tables', tables, tables == '32')
     code = call('staff', 'POST', '/ai/ask', {'question': 'x' * 301})[0]
     check(C, 'ASK-18', 'A question over 300 characters is refused', 422, code, code == 422)
     code, payload = call('admin', 'POST', '/ai/ask', {'question': 'How many reports are active right now?'})

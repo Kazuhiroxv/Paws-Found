@@ -9,6 +9,11 @@ export default {
   placeholderNarrow: 'Search',
   searchLabel: 'Search reports',
   search: 'Search',
+  alert: {
+    button: 'Alert me about new reports like this',
+    saved: 'Alert saved. You will be told when a new report fits it.',
+    manage: 'See your alerts',
+  },
   meaning: {
     button: 'By meaning',
     buttonLabel: 'Search by meaning: turn the sentence in the box into filters',

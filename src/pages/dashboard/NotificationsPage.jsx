@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button, EmptyState, LoadingSkeleton } from '@/components/ui'
 import { PageHeader } from '@/components/PageHeader'
 import { PushToggle } from '@/components/PushToggle'
+import { SavedSearches } from '@/components/SavedSearches'
 import { NOTIFICATION_TYPES } from '@/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { notificationService, petService, userService } from '@/services'
@@ -25,6 +26,7 @@ const IMPORTANCE = {
   [NOTIFICATION_TYPES.MATCH_REJECTED]: 'important',
   [NOTIFICATION_TYPES.PET_RETURNED]: 'important',
   [NOTIFICATION_TYPES.REPORT_PUBLISHED]: 'important',
+  [NOTIFICATION_TYPES.SEARCH_ALERT]: 'important',
   [NOTIFICATION_TYPES.REPORT_REJECTED]: 'important',
   [NOTIFICATION_TYPES.REPORT_REMOVED]: 'important',
   revision_approved: 'important',
@@ -125,6 +127,7 @@ export function NotificationsPage({
     <div className="flex flex-col gap-6">
       {header}
       <PushToggle />
+      <SavedSearches />
 
       {/* Underlined tabs, like My Reports and Possible Matches. The action sits
           on the same rule, lifted clear of it. */}

@@ -9,6 +9,11 @@ export default {
   placeholderNarrow: 'Hanapin',
   searchLabel: 'Maghanap ng report',
   search: 'Hanapin',
+  alert: {
+    button: 'Abisuhan ako sa mga bagong report na ganito',
+    saved: 'Nai-save ang alerto. Sasabihan ka kapag may bagong report na tumugma rito.',
+    manage: 'Tingnan ang mga alerto mo',
+  },
   meaning: {
     button: 'Ayon sa kahulugan',
     buttonLabel: 'Maghanap ayon sa kahulugan: gawing filter ang pangungusap sa kahon',

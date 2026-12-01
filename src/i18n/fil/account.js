@@ -170,6 +170,13 @@ export const myMatches = {
 }
 
 export const notifications = {
+  alerts: {
+    title: 'Mga alerto mo',
+    empty: 'Wala pang alerto. Sa Explore, pumili ng filter gaya ng Natagpuan, Aso at isang lungsod, saka ang “Abisuhan ako sa mga bagong report na ganito”.',
+    explore: 'Pumunta sa Explore',
+    lead: { one: 'Mayroon kang {count} sa {max}. Ipinapadala rito ang bagong nakalathalang report na tumutugma sa isa.', other: 'Mayroon kang {count} sa {max}. Ipinapadala rito ang bagong nakalathalang report na tumutugma sa isa.' },
+    remove: 'Alisin ang alertong {label}',
+  },
   push: {
     title: 'Mga alerto sa device na ito',
     off: 'Makatanggap ng alerto sa phone o computer na ito kapag may nangyari sa mga report mo, kahit nakasara ang Paws&Found.',

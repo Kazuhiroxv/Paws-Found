@@ -21,6 +21,7 @@ import * as logService from './logService'
 import * as analyticsService from './analyticsService'
 import * as aiService from './aiService'
 import * as pushService from './pushService'
+import * as savedSearchService from './savedSearchService'
 
 export {
   petService,
@@ -34,5 +35,6 @@ export {
   analyticsService,
   aiService,
   pushService,
+  savedSearchService,
 }
 export { NotFoundError } from './errors'

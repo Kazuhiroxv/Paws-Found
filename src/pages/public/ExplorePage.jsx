@@ -34,6 +34,7 @@ import { useAsync } from '@/hooks/useAsync'
 import { aiService, categoryService, petService, referenceService } from '@/services'
 import { useAiMode } from '@/hooks/useAiMode'
 import { MeaningButton, MeaningNotice } from './ExploreMeaning'
+import { ExploreAlert } from './ExploreAlert'
 import { t } from '@/i18n'
 import { Rich } from '@/i18n/Rich'
 import { useCountUp } from '@/hooks/useCountUp'
@@ -533,6 +534,7 @@ export function ExplorePage({ role }) {
         </div>
 
         <ActiveFilters filters={filters} names={filterNames} onRemove={removeFilter} onClearAll={clearFilters} />
+        <ExploreAlert filters={filters} />
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0">
           {/* Filters: a flat rail on a laptop, a sheet below it. */}

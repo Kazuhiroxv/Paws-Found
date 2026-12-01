@@ -170,6 +170,13 @@ export const myMatches = {
 }
 
 export const notifications = {
+  alerts: {
+    title: 'Your alerts',
+    empty: 'No alerts yet. On Explore, choose filters such as Found, Dog and a city, then “Alert me about new reports like this”.',
+    explore: 'Go to Explore',
+    lead: { one: 'You have {count} of {max}. A newly published report that fits one is sent to you here.', other: 'You have {count} of {max}. A newly published report that fits one is sent to you here.' },
+    remove: 'Remove the alert {label}',
+  },
   push: {
     title: 'Alerts on this device',
     off: 'Get an alert on this phone or computer when something happens with your reports, even with Paws&Found closed.',

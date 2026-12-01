@@ -225,6 +225,8 @@ export const NOTIFICATION_TYPES = {
   REPORT_PUBLISHED: 'report_published',
   REPORT_REJECTED: 'report_rejected',
   REPORT_REMOVED: 'report_removed',
+  // Saved searches (migration 018): a new report fits one of your alerts.
+  SEARCH_ALERT: 'search_alert',
 }
 
 /**

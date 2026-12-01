@@ -342,6 +342,22 @@ $seam = trim((string) shell_exec("APP_ENV=production PUSH_URL_OVERRIDE='http://1
     "require '/app/api/config.php'; echo PUSH_URL_OVERRIDE === '' ? 'no-seam' : 'seam';")));
 check('PUSH-6', 'The push stub seam is ignored in production', $seam === 'no-seam', $seam);
 
+// ---- SAVE: saved searches (api/saved_searches.php, migration 018) --------
+require_once '/app/api/saved_searches.php';
+$clean = saved_search_clean(['report_type' => 'FOUND', 'species' => 'Dog', 'size' => 'huge', 'color' => 'brown', 'city' => ' <b>Makati</b> ', 'q' => 'x']);
+check('SAVE-1', 'Cleaning: list values matched without case, unknown values and unknown filters dropped, markup removed',
+    $clean === ['city' => 'Makati', 'color' => 'Brown', 'report_type' => 'found', 'species' => 'dog'], json_encode($clean));
+check('SAVE-2', 'Cleaning: nothing usable is refused (null), not saved as "everything"',
+    saved_search_clean(['size' => 'huge', 'city' => '']) === null && saved_search_clean('x') === null);
+$report = ['report_type' => 'found', 'species' => 'dog', 'size' => 'medium', 'primary_color' => 'Black', 'secondary_color' => 'Brown', 'city' => 'City of Makati'];
+check('SAVE-3', 'Fits: every set filter must hold; the colour may be either colour; the city is matched inside the place name',
+    saved_search_fits(['report_type' => 'found', 'color' => 'brown', 'city' => 'makati'], $report)
+    && !saved_search_fits(['report_type' => 'lost'], $report)
+    && !saved_search_fits(['species' => 'cat'], $report)
+    && !saved_search_fits(['city' => 'Pasig'], $report)
+    && !saved_search_fits(['size' => 'small'], $report));
+check('SAVE-4', 'Label reads as one line', saved_search_label(['report_type' => 'found', 'species' => 'dog', 'city' => 'Makati']) === 'Found · dog · Makati');
+
 $failed = count(array_filter($results, fn ($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " passed\n";
 exit($failed === 0 ? 0 : 1);
