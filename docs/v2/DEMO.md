@@ -71,6 +71,16 @@ Run these after step 12, before switching AI off. All four work in test mode.
 | 16 | Maria | *Report a lost pet* → add `pet-001-milo-1.jpg` | "Looks like a dog", with a box around it, checked on this laptop; the photo is not sent anywhere for it. *Use "Dog" as the kind of animal* is a button, never automatic. The first time, it downloads about 7.5 MB, so open the photo step once before the session |
 | 17 | Maria | *Notifications* → *Turn on alerts* → Allow. Then, as Grace in another browser profile, do anything that notifies Maria (for example step 9) | A Windows alert arrives with the site closed; clicking it opens Notifications. Needs Chrome (not Incognito), Windows notifications allowed, and the push keys from `scripts/vapid_keys.php`. **Skip it if the venue has no internet**: alerts go through Google's push service |
 
+### Added 1 December 2026
+
+| # | Who | Do | Point out |
+| --- | --- | --- | --- |
+| 18 | Maria | A report page → *Print a poster* | One A4 page with a QR code back to the report; no phone number or address on it |
+| 19 | Anyone | Home → *See every pet back home* | "Home again": the returned cases, nothing invented |
+| 20 | Maria | *Explore* → choose Found + Dog → *Alert me about new reports like this*; then *Notifications* → *Your alerts* | When a coordinator publishes a fitting report, an alert arrives (and a push if step 17 was done) |
+| 21 | Maria | *Possible matches* | The side-by-side board: each characteristic, aligned or not, with its points |
+| 22 | Patricia | *Reports & analytics* → Recovery | Reports by city on a map; cities under 3 reports are not drawn |
+
 ### The interface refresh (November 2026), where it shows up
 
 Not separate steps — things to point at while walking the flow above.
