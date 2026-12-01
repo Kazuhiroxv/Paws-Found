@@ -88,15 +88,6 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
   const aiMode = useAiMode()
   // V2 Phase 4A: nothing pretends to be sent while offline.
   const online = useOnlineStatus()
-  // The signed-in account, read once while the form opens (online), so a
-  // report kept offline can be filed under it (OfflineKeep).
-  const [userId, setUserId] = useState(null)
-  useEffect(() => {
-    if (report) return undefined
-    let live = true
-    userService.getCurrentUser().then((user) => { if (live) setUserId(user?.id ?? null) }).catch(() => {})
-    return () => { live = false }
-  }, [report])
   const [isAskingAboutPhoto, setIsAskingAboutPhoto] = useState(false)
   const navigate = useNavigate()
 
@@ -386,8 +377,10 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
     // the right, and the actions in a deep-teal band that stays in reach.
     <div ref={formAreaRef} className="flex flex-col gap-5 sm:gap-7" onKeyDown={handleKeyDown}>
       <JourneyRoute steps={STEPS} currentIndex={stepIndex} lost={isLost} />
-      {!isEditing && online && (
-        <OfflineKeep userId={userId} reportType={values.reportType} values={values} online={online} onRestore={(kept) => { setValues(kept); setStepIndex(0) }} />
+      {/* One instance, always mounted, so it already knows the account when
+          the connection drops: offline it offers to keep, online to continue. */}
+      {!isEditing && (
+        <OfflineKeep reportType={values.reportType} values={values} online={online} onRestore={(kept) => { setValues(kept); setStepIndex(0) }} />
       )}
 
       <div className={cn('grid items-start gap-6 lg:gap-8', !isReview && 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}>
@@ -470,9 +463,7 @@ export function ReportForm({ reportType, report, draft = null, guidance }) {
                 {t('reportForm.offline')}
               </p>
             )}
-            {!isEditing && !online && (
-              <OfflineKeep userId={userId} reportType={values.reportType} values={values} online={online} onRestore={setValues} />
-            )}
+
             {submitError && (
               <p role="alert" className="text-sm text-danger">
                 {t('reportForm.submitFailed', { message: errorText(submitError) })}

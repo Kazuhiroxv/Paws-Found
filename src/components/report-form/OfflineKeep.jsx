@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HardDriveDownload, History, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui'
+import { userService } from '@/services'
 import { discardOffline, keepOffline, loadOffline } from '@/utils/offlineDraft'
 import { formatRelativeTime } from '@/utils/date'
 import { t } from '@/i18n'
@@ -16,13 +17,21 @@ import { t } from '@/i18n'
  * report, and the kept copy is deleted then (ReportForm).
  *
  * @param {Object} props
- * @param {number|null} props.userId   The signed-in account, read when the form opened.
  * @param {string} props.reportType
  * @param {Object} props.values        The form as it is now.
  * @param {boolean} props.online
  * @param {(values: Object) => void} props.onRestore
  */
-export function OfflineKeep({ userId, reportType, values, online, onRestore }) {
+export function OfflineKeep({ reportType, values, online, onRestore }) {
+  // The signed-in account, read here once (online, as the form opens) rather
+  // than in ReportForm: its arrival re-renders only this, never the whole form
+  // mid-step (that moved focus in the 820 px wizard test, SB-820a).
+  const [userId, setUserId] = useState(null)
+  useEffect(() => {
+    let live = true
+    userService.getCurrentUser().then((user) => { if (live) setUserId(user?.id ?? null) }).catch(() => {})
+    return () => { live = false }
+  }, [])
   const [kept, setKept] = useState(null)
   const [state, setState] = useState(null) // 'keeping' | 'kept' | 'failed'
 
