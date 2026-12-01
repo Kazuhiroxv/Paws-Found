@@ -33,7 +33,7 @@ import { t } from '@/i18n'
  * @param {number} [props.mineId]  The owner's own report (My Paws&Found): the
  *   sides are labelled "Your report" / "Possible match", the stage pill under
  *   the score is left out (the page says the stage once), and the reasons are
- *   folded behind "Why were these reports paired?".
+ *   under "Why were these reports paired?", open by default.
  * @param {{ visual_similarity: number, visual_basis: string }} [props.visual]
  *   A visual similarity for this pair, when one was computed: shown beside the
  *   match score, never merged with it.
@@ -113,8 +113,9 @@ export function MatchPairCard({ match, lost, found, badge, headingAs: Heading = 
 
         {isHistory && <HistoricalNote />}
         {owner ? (
-          // Folded for the owner: the photographs and the decision come first.
-          <details className="group rounded-card bg-surface-alt px-4 py-1">
+          // For the owner, open by default since the board (1 Dec 2026): the
+          // side-by-side is what they came to read. Still folds away.
+          <details open className="group rounded-card bg-surface-alt px-4 py-1">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand-hover">{t('matching.whyPairedQuestion')}</summary>
             <div className="pb-3">
               <Evidence match={match} lost={lost} found={found} isHistory={isHistory} hideHeading />
@@ -286,60 +287,62 @@ function Evidence({ match, lost, found, isHistory = false, hideHeading = false }
     (a, b) => EVIDENCE_ORDER.indexOf(a.key) - EVIDENCE_ORDER.indexOf(b.key),
   )
 
+  // A "spot the difference" board (bold pass, 1 Dec 2026): the lost report's
+  // value on the left, the found report's on the right, and between them what
+  // was compared, whether it aligned and how much it weighs in the score.
+  // Every row says aligned or not in words; the colour only repeats it.
   return (
     <section aria-label={t('matching.evidence')} className="flex flex-col gap-2">
       {!hideHeading && <h3 className="text-sm font-semibold text-fg">{t('matching.whyPaired')}</h3>}
-      <ul className="divide-y divide-border rounded-card border border-border">
+      <div className="hidden grid-cols-[minmax(0,1fr)_12rem_minmax(0,1fr)] gap-3 px-3 text-xs font-bold tracking-wide text-fg-muted sm:grid" aria-hidden="true">
+        <span>{t('matching.board.lostSide')}</span>
+        <span className="text-center">{t('matching.board.compared')}</span>
+        <span className="text-right">{t('matching.board.foundSide')}</span>
+      </div>
+      <ul className="flex flex-col gap-1.5">
         {signals.map((signal) => {
           const values = isHistory ? null : compareValues(signal.key, lost, found)
+          const tone = signal.matched ? 'bg-success-soft/70 ring-success/25' : 'bg-accent-soft/80 ring-accent/40'
 
           return (
             <li
               key={signal.key}
-              className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-4 py-2.5 sm:grid-cols-[auto_11rem_minmax(0,1fr)]"
+              className={cn('grid grid-cols-2 items-center gap-x-3 gap-y-1.5 rounded-card px-3 py-2.5 ring-1 sm:grid-cols-[minmax(0,1fr)_12rem_minmax(0,1fr)]', tone)}
             >
-              <span
-                className={cn(
-                  'mt-0.5 flex size-5 items-center justify-center rounded-full',
-                  signal.matched ? 'bg-success-soft text-success-ink' : 'bg-danger-soft text-danger',
-                )}
-              >
-                {signal.matched ? (
-                  <Check size={12} strokeWidth={3} aria-hidden="true" />
-                ) : (
-                  <X size={12} strokeWidth={3} aria-hidden="true" />
-                )}
-              </span>
-
-              <span className="text-sm">
-                <span className="font-semibold text-fg">{signal.label}</span>
+              {/* The middle first on a phone (a full row), then the two values side by side. */}
+              <span className="col-span-2 flex items-center justify-center gap-2 text-sm sm:order-2 sm:col-span-1 sm:flex-col sm:gap-0.5 sm:text-center">
                 <span
                   className={cn(
-                    'block text-xs',
-                    signal.matched ? 'text-success-ink' : 'text-danger',
+                    'flex size-6 shrink-0 items-center justify-center rounded-full',
+                    signal.matched ? 'bg-success text-white' : 'bg-accent text-fg',
                   )}
                 >
+                  {signal.matched ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : <X size={14} strokeWidth={3} aria-hidden="true" />}
+                </span>
+                <span className="font-bold text-fg">{signal.label}</span>
+                <span className={cn('text-xs font-semibold', signal.matched ? 'text-success-ink' : 'text-lost')}>
                   {isHistory
                     ? signal.matched ? t('matching.alignedWhenPaired') : t('matching.didNotAlign')
                     : signal.matched ? t('matching.aligns') : t('matching.doesNotAlign')}
+                  {signal.weight != null && ` · ${t('matching.board.points', { count: signal.weight })}`}
                 </span>
               </span>
-
-              <span className="col-start-2 text-sm sm:col-start-3">
-                {values && (
-                  <span className="block font-semibold text-fg">
+              {values ? (
+                <>
+                  <span className="min-w-0 text-left font-display text-base font-extrabold break-words text-brand-deep sm:order-1 sm:text-lg">
+                    <span className="sr-only">{t('matching.board.lostSide')}: </span>
                     {values[0]}
-                    <span className="text-fg-muted" aria-hidden="true">
-                      {' '}
-                      ↔{' '}
-                    </span>
-                    <span className="sr-only"> {t('matching.comparedWith')} </span>
+                  </span>
+                  <span className="min-w-0 text-right font-display text-base font-extrabold break-words text-brand-deep sm:order-3 sm:text-lg">
+                    <span className="sr-only">{t('matching.board.foundSide')}: </span>
                     {values[1]}
                   </span>
-                )}
-                {/* Written by the server when the pairing was scored, in English. */}
-                <span lang="en" className="text-fg-muted">{signal.detail}</span>
-              </span>
+                </>
+              ) : (
+                <span className="col-span-2 text-center text-sm text-fg-muted sm:order-1 sm:col-span-1 sm:text-left" />
+              )}
+              {/* Written by the server when the pairing was scored, in English. */}
+              <span lang="en" className="col-span-2 text-center text-xs text-fg-muted sm:order-4 sm:col-span-3">{signal.detail}</span>
             </li>
           )
         })}

@@ -35,6 +35,12 @@ export default {
   scoreBasis: 'Mula sa mga detalye ng report, ayon sa mga patakaran (hindi AI)',
   yourReport: 'Ang report mo',
   theirReport: 'Posibleng tugma',
+  board: {
+    lostSide: 'Report ng nawawala',
+    foundSide: 'Report ng natagpuan',
+    compared: 'Pinaghambing',
+    points: { one: '{count} puntos', other: '{count} puntos' },
+  },
   whyPairedQuestion: 'Bakit itinambal ang mga report na ito?',
   evidence: 'Mga ebidensya ng paghahambing',
   whyPaired: 'Kung bakit itinambal ang mga ito',

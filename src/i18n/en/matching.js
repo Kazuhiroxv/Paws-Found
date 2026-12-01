@@ -35,6 +35,12 @@ export default {
   scoreBasis: 'From the report details, by rules (not AI)',
   yourReport: 'Your report',
   theirReport: 'Possible match',
+  board: {
+    lostSide: 'Lost report',
+    foundSide: 'Found report',
+    compared: 'Compared',
+    points: { one: '{count} point', other: '{count} points' },
+  },
   whyPairedQuestion: 'Why were these reports paired?',
   evidence: 'Comparison evidence',
   whyPaired: 'Why these were paired',
