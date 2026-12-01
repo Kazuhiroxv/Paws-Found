@@ -55,7 +55,8 @@ const SECTION_KEYS = ['collect', 'why', 'public', 'inside', 'matching', 'keep', 
 export function PrivacyPage() {
   return (
     <ReadingLayout sections={SECTION_KEYS.map((key) => ({ id: `privacy-${key}`, title: t(`privacy.${key}.title`) }))}>
-      <div className="flex flex-col gap-3">
+      {/* The legal pages' title on the same band as the account pages (1 Dec 2026). */}
+      <div className="flex flex-col gap-3" data-desk="legal">
         <PageHeader title={t('privacy.title')} description={t('privacy.description')} />
         <p className="text-sm text-fg-muted">
           {t('privacy.updated', { version: PRIVACY_NOTICE_VERSION })}

@@ -23,7 +23,8 @@ const SECTIONS = ['academic', 'payments', 'affiliation', 'accuracy', 'guarantee'
 export function DisclaimerPage() {
   return (
     <ReadingLayout sections={SECTIONS.map((id) => ({ id: `disclaimer-${id}`, title: t(`disclaimer.sections.${id}.title`) }))}>
-      <div className="flex flex-col gap-3">
+      {/* The legal pages' title on the same band as the account pages (1 Dec 2026). */}
+      <div className="flex flex-col gap-3" data-desk="legal">
         <PageHeader title={t('disclaimer.title')} description={t('disclaimer.description')} />
         <p className="text-sm text-fg-muted">{t('disclaimer.updated')}</p>
         <p className="leading-relaxed text-fg">{t('disclaimer.intro')}</p>
