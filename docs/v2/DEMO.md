@@ -5,7 +5,7 @@ stack in **AI test mode**: no call to an external AI service, so no timeout can 
 stage. Every account, pet, report and photo shown is **fictional demonstration data**
 (`database/seed.sql`, generated from `src/mock/`). Nothing here touches production.
 
-## Before the session (10 minutes)
+## Before the session (15 minutes)
 
 1. Start Docker Desktop, then run:
 
@@ -41,6 +41,27 @@ stage. Every account, pet, report and photo shown is **fictional demonstration d
    `docker compose up -d devdb api`, then reload.
 7. Run through the flow once, on its own, about an hour before. Then reset the data again
    (step 2), so the live run starts from the same numbers.
+8. **Restart Chrome** (and accept any pending Chrome update) before the session. In early
+   December the test browsers on this laptop hung on closing until Chrome was restarted.
+9. **Warm up the pet detector (step 16):** open *Report a lost pet* once and add a photo. The
+   first time downloads about 7.5 MB; after that it loads from the browser's cache and the
+   "Looks like a dog" result appears in about a second.
+10. **Push alerts (steps 17 and 20) need internet and Chrome**, not Incognito, with Windows
+    notifications allowed and Do not disturb off. `.env.push.local` must exist (it does on this
+    laptop); check `http://localhost:5173/api/config` shows a `push_public_key`. With no
+    internet, skip them: the same notifications appear on the Notifications page.
+11. **AI stays in test mode** unless the live Gemini check has been done and passed. Test mode
+    is what this script describes, and what is safest on stage.
+12. Close other heavy programs. Docker, Vite and Chrome together are what the demo needs.
+
+### Pre-flight check (2 minutes, after step 3)
+
+All 32 demo pages, as guest, Maria, Patricia and Grace, were walked by a script on
+2 December 2026: every one loaded its heading with no error and no sideways scrolling. To
+repeat it quickly by hand: open Home, Explore, Help, About, *Home again*; sign in as Maria and
+open *Possible matches* and *Report a lost pet*; as Patricia, *Operations Desk* and *Reports &
+analytics → Recovery*; as Grace, *Admin Control Center*. If any page says "could not be
+loaded", Docker has stopped (step 6).
 
 ## The flow (about 12 minutes)
 
