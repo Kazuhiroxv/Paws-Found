@@ -1,13 +1,13 @@
 /* global window */
 // ERD content for diagrams.html, taken from the local development database
-// (information_schema, MySQL 8.4, 26 Nov 2026; push_subscriptions added 30 Nov 2026). Positions are hand-placed.
+// (information_schema, MySQL 8.4, 26 Nov 2026; push_subscriptions added 30 Nov 2026; saved_searches and sms_messages 4 Dec 2026). Positions are hand-placed.
 window.ERD_DATA = {
   core: {
     entities: [
-      { name: 'users', x: 20, y: 20, f: ['PK user_id:INT', 'first_name:VARCHAR(60)', 'last_name:VARCHAR(60)', 'email UQ:VARCHAR(190)', 'password_hash:VARCHAR(255)', 'contact_number:VARCHAR(30)', 'role:ENUM user|staff|admin', 'admin_level:ENUM', 'account_status:ENUM', 'session_version:INT', 'created_at:TIMESTAMP'] },
+      { name: 'users', x: 20, y: 20, f: ['PK user_id:INT', 'first_name:VARCHAR(60)', 'last_name:VARCHAR(60)', 'email UQ:VARCHAR(190)', 'password_hash:VARCHAR(255)', 'contact_number:VARCHAR(30)', 'role:ENUM user|staff|admin', 'admin_level:ENUM', 'account_status:ENUM', 'session_version:INT', 'sms_alerts:BOOLEAN', 'created_at:TIMESTAMP'] },
       { name: 'report_drafts', x: 20, y: 330, f: ['PK draft_id:INT', 'FK user_id:INT', 'FK category_id:INT', 'FK area_code:CHAR(10)', 'FK city_code:CHAR(10)', 'report_type:ENUM', 'pet details…:(as report)', 'updated_at:TIMESTAMP'] },
       { name: 'moderation_cases', x: 20, y: 560, f: ['PK case_id:INT', 'FK report_id:INT', 'FK reported_by_user_id:INT', 'FK resolved_by_admin_id:INT', 'reason:ENUM', 'case_status:ENUM', 'resolution_note:VARCHAR(255)', 'created_at:TIMESTAMP'] },
-      { name: 'notifications', x: 20, y: 800, f: ['PK notification_id:INT', 'FK user_id:INT', 'FK report_id:INT', 'FK match_id:INT', 'notification_type:ENUM (16)', 'title:VARCHAR(160)', 'is_read:BOOLEAN', 'created_at:TIMESTAMP'] },
+      { name: 'notifications', x: 20, y: 800, f: ['PK notification_id:INT', 'FK user_id:INT', 'FK report_id:INT', 'FK match_id:INT', 'notification_type:ENUM (17)', 'title:VARCHAR(160)', 'is_read:BOOLEAN', 'created_at:TIMESTAMP'] },
       { name: 'pet_reports', x: 650, y: 20, f: ['PK report_id:INT', 'FK user_id:INT', 'FK category_id:INT', 'FK breed_id:INT', 'FK location_id:INT', 'report_type:ENUM lost|found', 'status:ENUM (4)', 'publication_status:ENUM (4)', 'content_version:INT', 'pet_name:VARCHAR(80)', 'pet_size / pet_sex:ENUM', 'primary_color:VARCHAR(40)', 'distinct_features:TEXT', 'description:TEXT', 'incident_date:DATE', 'show_email / show_phone:BOOLEAN', 'created_at:TIMESTAMP'] },
       { name: 'report_images', x: 330, y: 230, f: ['PK image_id:INT', 'FK report_id:INT', 'image_path:VARCHAR(255)', 'is_primary_photo:BOOLEAN', 'is_public:BOOLEAN', 'content_sha256:CHAR(64)', 'phash:CHAR(16)'] },
       { name: 'report_revisions', x: 330, y: 420, f: ['PK revision_id:INT', 'FK report_id:INT', 'FK submitted_by:INT', 'FK reviewed_by:INT', 'revision_number:SMALLINT', 'base_version:INT', 'status:ENUM (4)', 'proposed_changes:JSON', 'review_note:VARCHAR(255)'] },
@@ -46,11 +46,13 @@ window.ERD_DATA = {
       { name: 'report_images', x: 330, y: 640, f: ['PK image_id:INT', 'FK report_id:INT', '(see Figure 12)'] },
       { name: 'auth_rate_limits', x: 940, y: 20, kind: 'sec', f: ['PK rate_limit_id:INT', 'action:VARCHAR(40)', 'subject_hash:CHAR(64)', 'attempt_count:SMALLINT'] },
       { name: 'push_subscriptions', x: 420, y: 20, kind: 'sec', f: ['PK push_subscription_id:INT', 'FK user_id:INT', 'endpoint:VARCHAR(600)', 'endpoint_hash UQ:CHAR(64)', 'created_at:TIMESTAMP'] },
+      { name: 'saved_searches', x: 20, y: 640, kind: 'sec', f: ['PK saved_search_id:INT', 'FK user_id:INT', 'filters:JSON', 'label:VARCHAR(120)', 'created_at:TIMESTAMP'] },
+      { name: 'sms_messages', x: 680, y: 20, kind: 'sec', f: ['PK sms_message_id:INT', 'FK user_id:INT', 'to_last4:CHAR(4)', 'body:VARCHAR(320)', 'status:ENUM simulated|sent|failed', 'created_at:TIMESTAMP'] },
       { name: 'ai_cache', x: 940, y: 600, kind: 'ai', f: ['PK request_hash:CHAR(64)', 'feature / model:VARCHAR', 'response_json:MEDIUMTEXT'] },
     ],
     rels: [
       ['users', 'auth_tokens', ''], ['users', 'login_attempts', '1 : 0..1'], ['users', 'privacy_consents', ''], ['users', 'user_sessions', ''],
-      ['users', 'user_activity_logs', ''], ['user_sessions', 'user_activity_logs', ''], ['users', 'audit_logs', 'actor'], ['users', 'ai_requests', ''], ['users', 'push_subscriptions', 'alerts'],
+      ['users', 'user_activity_logs', ''], ['user_sessions', 'user_activity_logs', ''], ['users', 'audit_logs', 'actor'], ['users', 'ai_requests', ''], ['users', 'push_subscriptions', 'alerts'], ['users', 'saved_searches', ''], ['users', 'sms_messages', 'texts'],
       ['report_images', 'image_embeddings', 'per model'],
     ],
   },

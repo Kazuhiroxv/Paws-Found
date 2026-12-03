@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 import content as C  # noqa: E402
 
 SCHEMA_DIR = os.environ.get('SCHEMA_DIR', 'C:/Users/kylem/AppData/Local/Temp/claude/9919beaa12ed540b/dcdef09e-f4cf-4fa0-beb9-446c8bc817c3/scratchpad/le2')
-OUT = os.path.join(os.path.dirname(HERE), 'PawsAndFound_ITS120P_System_Design_v1.docx')
+OUT = os.path.join(os.path.dirname(HERE), 'PawsAndFound_ITS120P_System_Design_v2.docx')
 RED, DEEP, GOLD, INK = 'B5121B', '7E0D13', 'F2B705', '222222'
 
 doc = Document()
@@ -249,6 +249,8 @@ TABLE_PURPOSE = {
     'ai_cache': 'Cached AI answers by request hash.',
     'image_embeddings': 'Image vectors per photo and model for visual similarity.',
     'push_subscriptions': 'Browsers that turned on alerts: the push service address only (no keys, no content).',
+    'saved_searches': 'Searches a member asked to be told about: Explore filters checked against each newly published report.',
+    'sms_messages': 'Text messages sent, failed or simulated for an account: last four digits of the number and the words only.',
     'schema_migrations': 'Which numbered migrations have been applied.',
 }
 
@@ -278,7 +280,11 @@ DESC = {
     'ai_requests.input_units': 'Tokens (or images) the provider reported as input.', 'ai_requests.output_units': 'Tokens the provider reported as output.',
     'image_embeddings.vector': 'float32 vector packed as binary.', 'image_embeddings.source_sha256': 'Hash of the photo the vector was made from.',
     'ph_city_boundaries.boundary': 'Simplified polygon (about 100 m precision).',
-    'push_subscriptions.endpoint': 'The browser's push service address (a known push service only).',
+    'users.sms_alerts': 'Wants text messages for the main alerts (opt-in).',
+    'saved_searches.filters': 'Explore filters as JSON (lost/found, species, size, colour, city), validated by the API.', 'saved_searches.label': 'The search in words, as shown to the member.',
+    'sms_messages.to_last4': 'Last four digits of the number the text went to (never the full number).', 'sms_messages.body': 'The words of the text (notification title and a pointer to the site).',
+    'sms_messages.status': 'simulated (nothing left the server), sent or failed.',
+    'push_subscriptions.endpoint': 'The browser\'s push service address (a known push service only).',
 }
 
 
@@ -356,9 +362,9 @@ for item in toc:
 p('Parts on Blackboard: Part 1 covers sections 1–6, Part 2 sections 7–12, Part 3 sections 13–19. The same consolidated document is submitted to all three, as the brief asks for one System Design Document.', italic=True, size=9.5)
 
 h1('About this document')
-p('Paws&Found already exists. Version 1 was built and deployed for ITS122P, and most of version 2.0 is implemented on the v2/ui-refinement branch. This design therefore documents the system as it is built, and marks clearly what is still planned, so nothing planned is presented as implemented (brief, section 8).')
-bullets([('Status labels', 'Implemented; Implemented (test mode), meaning the feature works through its non-AI path and live AI calls are planned; Planned.'),
-         ('Source of facts', 'The repository, the local development database (MySQL 8.4, 30 tables), api/README.md and docs/role-permissions.md, read on 26 November 2026.'),
+p('Paws&Found already exists. Version 1 was built and deployed for ITS122P, and version 2.0 is implemented on the v2/ui-refinement branch. This design therefore documents the system as it is built, and marks clearly what is still planned, so nothing planned is presented as implemented (brief, section 8).')
+bullets([('Status labels', 'Implemented; Implemented (live AI), meaning the hosted model answers and the non-AI path takes over if it fails; Pending.'),
+         ('Source of facts', 'The repository, the local development database (MySQL 8.4, 33 tables), api/README.md and docs/role-permissions.md, read on 4 December 2026. This is version 2 of the document: it adds what was built after 26 November.'),
          ('Requirement IDs', 'The approved proposal (LE1, section 9) lists the core features without numbers. This document numbers them FR-01 to FR-17 in the proposal\'s order, so every design can point back to a requirement.')])
 table(['ID', 'Functional requirement (LE1 section 9)'], C.FR, [0.8, 5.6])
 
@@ -385,14 +391,14 @@ for u in C.UC_SPECS:
 # ================================================================ 4
 h1('4. Data Flow Design')
 h2('4.1 Context diagram (Level 0)')
-p('The whole system as one process, with the external entities that send it data and receive data from it. AI flows are dashed because live calls are planned; in test mode they stay inside the system.')
+p('The whole system as one process, with the external entities that send it data and receive data from it. AI flows reach the hosted models in live mode; in test mode, or when a provider fails, they stay inside the system.')
 figure(PNG('d-context'), 'Figure 3. Context diagram (DFD Level 0)')
 landscape()
 h2('4.2 Level 1 DFD')
 figure(PNG('d-dfd1'), 'Figure 4. Level 1 data flow diagram', width=9.3)
 portrait()
 table(['Process', 'What it does', 'Data stores'], C.DFD_PROCESSES, [2.0, 3.6, 1.0])
-p('Data stores: D1 Users & sessions (users, user_sessions, auth_tokens, login_attempts, privacy_consents); D2 Pet reports & photos (pet_reports, report_images, report_revisions, revision_images, report_drafts, locations); D3 Matches & signals (match_claims, match_signals); D4 Notifications; D5 Logs (status_logs, publication_logs, audit_logs, user_activity_logs, ai_requests).', size=9.5)
+p('Data stores: D1 Users & sessions (users, user_sessions, auth_tokens, login_attempts, privacy_consents); D2 Pet reports & photos (pet_reports, report_images, report_revisions, revision_images, report_drafts, locations); D3 Matches & signals (match_claims, match_signals); D4 Notifications and alerts (notifications, push_subscriptions, saved_searches, sms_messages); D5 Logs (status_logs, publication_logs, audit_logs, user_activity_logs, ai_requests).', size=9.5)
 
 # ================================================================ 5
 h1('5. Process Design')
@@ -412,7 +418,7 @@ figure(PNG('d-seq3'), 'Figure 11. Sequence diagram: AI photo suggestion')
 # ================================================================ 7
 landscape()
 h1('7. Database Design (Entity Relationship Diagram)')
-p('The database has 30 tables. Figure 12 shows the case data; Figure 13 the accounts, security and AI tables. Cardinality is marked 1 and N on each relationship. Every table uses InnoDB (foreign keys, transactions) and utf8mb4.')
+p('The database has 33 tables. Figure 12 shows the case data; Figure 13 the accounts, security and AI tables. Cardinality is marked 1 and N on each relationship. Every table uses InnoDB (foreign keys, transactions) and utf8mb4.')
 figure(PNG('d-erd'), 'Figure 12. ERD: core case data', width=9.3)
 figure(PNG('d-erd2'), 'Figure 13. ERD: accounts, security and AI', width=9.3)
 h3('Key relationships')
@@ -569,12 +575,15 @@ figure(PNG('d-emerging'), 'Figure 16. Emerging technology integration: AI assist
 table(['Item', 'Design'], C.EMERGING, [1.6, 5.1], first_bold=True)
 h3('Interaction between users, the AI service and the application')
 table(['AI feature', 'Information submitted', 'Expected response', 'Where it appears', 'Status'], [
-    ('Report suggestions', 'Photo (WebP, no metadata) and/or description', 'Species, colours, size, markings, date, each with its source', 'Report form panel; ticked values only', 'Implemented (test mode)'),
-    ('Visual similarity', 'Published photos of candidates that passed the rules', 'Visual similarity N% and the comparison method', 'Report page and match comparison', 'Implemented (test mode)'),
-    ('Review hints', 'A pending report', 'Hints with reasons (missing details, quality, reused photo, strong match)', 'Coordinator review screen', 'Implemented (test mode)'),
-    ('Ask Paws Data', 'Staff question (≤ 300 characters)', 'Sentence plus facts table, or a reasoned decline', 'Reports & analytics', 'Implemented (test mode)'),
+    ('Report suggestions', 'Photo (WebP, no metadata) and/or description', 'Species, colours, size, markings, date, each with its source', 'Report form panel; ticked values only', 'Implemented (live AI)'),
+    ('Visual similarity', 'Published photos of candidates that passed the rules', 'Visual similarity N% and the comparison method', 'Report page and match comparison', 'Implemented (local comparison until a Voyage key is set)'),
+    ('Review hints', 'A pending report', 'Hints with reasons (missing details, quality, reused photo, strong match)', 'Coordinator review screen', 'Implemented'),
+    ('Ask Paws Data', 'Staff question (≤ 300 characters)', 'Sentence plus facts table, or a reasoned decline', 'Reports & analytics', 'Implemented (live AI)'),
     ('Voice input', 'Speech (browser recognition, fil-PH or en-PH)', 'Editable text in the description box', 'Report form', 'Implemented'),
-    ('Help assistant', 'Help question with the closest Help passages', 'Short answer citing Help sections', 'Help page', 'Planned'),
+    ('Help assistant', 'Help question with the closest Help passages', 'Short answer citing Help sections', 'Help page', 'Implemented (live AI)'),
+    ('Search by meaning', 'A sentence describing a pet', 'Explore filters as removable chips', 'Explore', 'Implemented (live AI)'),
+    ('Pet detection', 'The main report photo, read on the device', '"Looks like a dog" with the detected box', 'Report form, photo step', 'Implemented (on device)'),
+    ('Ask Paws (on-site assistant)', 'A member\'s message', 'A Help answer, Explore results or report status, with links', 'Public and customer pages', 'Implemented'),
 ], [1.1, 1.5, 1.6, 1.4, 1.1], size=8.5)
 
 # ================================================================ 18

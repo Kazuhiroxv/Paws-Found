@@ -25,6 +25,7 @@ const PLAN = [
   ['guest', '/pet/25', 'gate', 1366],
   ['user', '/report/lost', 'form-photos', 1366],
   ['user', '/report/lost', 'form-validation', 1366, 'validate'],
+  ['user', '/report/lost', 'form-confirm', 1366, 'confirm'],
   ['user', '/pet/25', 'detail', 1366],
   ['user', '/pet/25', 'detail-story', 1366, 'story'],
   ['user', '/dashboard', 'dashboard', 1366],
@@ -47,12 +48,15 @@ for (const [role, url, name, w, action] of PLAN) {
   await p.setViewport({ width: 1366, height: 860 })
   await p.evaluateOnNewDocument(() => localStorage.setItem('paws:privacy-notice', '2026-10-03'))
   await p.goto(BASE + '/', { waitUntil: 'networkidle0' }); await sleep(300)
-  if (role !== 'guest') { await p.select('header select:has(option[value=guest])', role); await sleep(1500) }
+  if (role !== 'guest') { await p.select('aside select:has(option[value=guest])', role); await sleep(1500) }
   if (w !== 1366) await p.setViewport({ width: w, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
   else await p.setViewport({ width: 1366, height: 860, deviceScaleFactor: 1.5 })
   await p.goto(BASE + url, { waitUntil: 'networkidle0' }); await sleep(1200)
   // Let reveal animations finish.
   await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } window.scrollTo(0, 0) }); await sleep(1500)
+  if (action === 'confirm') {
+    await p.evaluate(() => [...document.querySelectorAll('button')].find((x) => /^Continue/i.test(x.textContent.trim()))?.click()); await sleep(1200)
+  }
   if (action === 'validate') {
     // Move to the pet step and press Continue with nothing filled in, to show the validation messages.
     const clickText = async (re) => p.evaluate((src) => { const r = new RegExp(src, 'i'); const el = [...document.querySelectorAll('button')].find((x) => r.test(x.textContent.trim())); el?.click(); return Boolean(el) }, re)
@@ -63,6 +67,7 @@ for (const [role, url, name, w, action] of PLAN) {
   if (action === 'story') {
     await p.evaluate(() => { const h = document.getElementById('story-heading'); window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 140) }); await sleep(1200)
   }
+  await p.addStyleTag({ content: 'aside:has(select option[value=guest]) { display: none !important }' })
   await p.screenshot({ path: path.join(out, name + '.png') })
   console.log('shot', name)
   await ctx.close()

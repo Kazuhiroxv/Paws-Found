@@ -140,7 +140,7 @@
     <div class="flowdown"><b>⇅</b> prepared SQL statements (PDO) and file reads/writes; private photos only after an access check</div>
     <div class="layer"><div class="title">3. Data layer</div>
       <div class="row">
-        <div class="n blue" id="a-db"><b>MySQL 8.4</b><small>30 tables: accounts, reports, matches, revisions, places (PSGC), logs, AI log</small></div>
+        <div class="n blue" id="a-db"><b>MySQL 8.4</b><small>33 tables: accounts, reports, matches, revisions, places (PSGC), alerts, logs, AI log</small></div>
         <div class="n blue" id="a-pub"><b>Public photo storage</b><small>published photos, re-encoded WebP, metadata removed</small></div>
         <div class="n blue" id="a-priv"><b>Private photo storage</b><small>unpublished and revision photos, served only after an access check</small></div>
       </div>
@@ -150,15 +150,16 @@
       <div class="row">
         <div class="n green" id="x-osm"><b>OpenStreetMap tiles</b><small>loaded by the browser</small></div>
         <div class="n green" id="x-mail"><b>Email (Brevo API or SMTP)</b><small>verification, password reset</small></div>
-        <div class="n green dashed" id="x-llm"><b>Claude or Gemini</b><small>text and photo suggestions, Ask Paws Data · live calls planned</small></div>
-        <div class="n green dashed" id="x-voy"><b>Voyage AI</b><small>image embeddings · live calls planned</small></div>
+        <div class="n green" id="x-llm"><b>Gemini (or Claude)</b><small>text and photo suggestions, Help, search, Ask Paws Data · live</small></div>
+        <div class="n green dashed" id="x-voy"><b>Voyage AI</b><small>image embeddings · built, no key yet</small></div>
+        <div class="n green dashed" id="x-sms"><b>SMS Gateway for Android</b><small>texts through a phone on the network · simulated until set up</small></div>
         <div class="n green" id="x-psgc"><b>PSGC reference data</b><small>imported into MySQL (no live call)</small></div>
       </div>
     </div>
     <svg class="wires"></svg>
   </div>
   <div class="legend">
-    <span><i></i>Component built and running</span><span><i class="dashed green"></i>External service planned for live use (code built, tested against a stand-in)</span>
+    <span><i></i>Component built and running</span><span><i class="dashed green"></i>External service built and tested against a stand-in, not yet running live</span>
     
     <span>Deployment: Docker Compose locally (MySQL 8.4, PHP 8.3 Apache, Vite); Railway with HTTPS planned for the presentation</span>
   </div>
@@ -205,18 +206,18 @@
     <div class="ent abs" id="c-staff" style="left:20px;top:520px">Pet Coordinator</div>
     <div class="ent abs" id="c-admin" style="left:1000px;top:40px">Administrator</div>
     <div class="ent abs" id="c-mail" style="left:1000px;top:250px">Email service</div>
-    <div class="ent abs" id="c-ai" style="left:1000px;top:420px;border-style:dashed">AI services<br><small style="font-weight:400">Claude / Gemini, Voyage</small></div>
+    <div class="ent abs" id="c-ai" style="left:1000px;top:420px">AI services<br><small style="font-weight:400">Claude / Gemini, Voyage</small></div>
     <div class="ent abs" id="c-osm" style="left:520px;top:540px">Map tile service</div>
     <svg class="wires"></svg>
   </div>
-  <div class="legend"><span><i class="grey" style="border-color:#222"></i>External entity</span><span><i style="border-radius:50%"></i>Process</span><span><i class="line"></i>Data flow (arrow shows direction)</span><span><i class="dline"></i>Planned live flow</span></div>
+  <div class="legend"><span><i class="grey" style="border-color:#222"></i>External entity</span><span><i style="border-radius:50%"></i>Process</span><span><i class="line"></i>Data flow (arrow shows direction)</span></div>
   <script type="application/json" class="links">[
     ["c-guest","c-sys","search criteria",{"curve":-34}],["c-sys","c-guest","published summaries",{"curve":-34}],
     ["c-cust","c-sys","reports, photos, edits, replies",{"curve":-34}],["c-sys","c-cust","matches, notifications",{"curve":-34}],
     ["c-staff","c-sys","decisions, questions",{"curve":-34}],["c-sys","c-staff","queues, hints, analytics",{"curve":-34}],
     ["c-admin","c-sys","moderation, account changes",{"curve":34}],["c-sys","c-admin","flags, accounts, logs",{"curve":34}],
     ["c-sys","c-mail","verification and reset messages",{}],
-    ["c-sys","c-ai","photo, text, question",{"dash":1,"curve":-34}],["c-ai","c-sys","JSON, embeddings",{"dash":1,"curve":-34}],
+    ["c-sys","c-ai","photo, text, question",{"curve":-34}],["c-ai","c-sys","JSON, embeddings",{"curve":-34}],
     ["c-osm","c-sys","map tiles (via browser)",{}]
   ]</script>
 </div>
@@ -228,7 +229,7 @@
   <div class="canvas" style="height:960px">
     <div class="ent abs" id="e-mail" style="left:10px;top:30px">Email service</div>
     <div class="ent abs" id="e-cust" style="left:10px;top:230px">Customer</div>
-    <div class="ent abs" id="e-ai" style="left:10px;top:470px;border-style:dashed">AI services</div>
+    <div class="ent abs" id="e-ai" style="left:10px;top:470px">AI services</div>
     <div class="ent abs" id="e-guest" style="left:10px;top:700px">Guest</div>
     <div class="ent abs" id="e-cust2" style="left:330px;top:880px">Customer*</div>
     <div class="ent abs" id="e-staff" style="left:1060px;top:20px">Pet Coordinator</div>
@@ -250,11 +251,11 @@
     <div class="store abs" id="s4" style="left:620px;top:890px"><b>D4</b>Notifications</div>
     <svg class="wires"></svg>
   </div>
-  <div class="legend"><span><i class="grey" style="border-color:#222"></i>External entity</span><span><i style="border-radius:50%"></i>Process</span><span style="gap:6px"><i style="border:0;border-top:2px solid #222;border-bottom:2px solid #222;border-left:2px solid #222;border-radius:0"></i>Data store</span><span><i class="dline"></i>Planned live flow</span></div>
+  <div class="legend"><span><i class="grey" style="border-color:#222"></i>External entity</span><span><i style="border-radius:50%"></i>Process</span><span style="gap:6px"><i style="border:0;border-top:2px solid #222;border-bottom:2px solid #222;border-left:2px solid #222;border-radius:0"></i>Data store</span></div>
   <script type="application/json" class="links">[
     ["e-cust","p1","registration, sign-in",{}],["p1","e-mail","verification / reset link",{}],["p1","s1","account, session",{}],
     ["e-cust","p2","report, photos, edits",{}],["p2","s2","pending report / revision",{}],
-    ["p2","p6","photo, words",{"dash":1,"curve":30}],["p6","p2","suggestions to tick",{"dash":1,"curve":30}],["p6","e-ai","WebP photo, text",{"dash":1,"curve":24}],["e-ai","p6","JSON, embeddings",{"dash":1,"curve":24}],
+    ["p2","p6","photo, words",{"curve":30}],["p6","p2","suggestions to tick",{"curve":30}],["p6","e-ai","WebP photo, text",{"curve":24}],["e-ai","p6","JSON, embeddings",{"curve":24}],
     ["e-guest","p3","search, filters",{"curve":24}],["p3","e-guest","results, approximate map",{"curve":24}],["s2","p3","published reports",{}],
     ["s2","p4","pending items",{"curve":-20}],["p4","s2","publication state",{"curve":-20}],["e-staff","p4","approve / not approved",{}],["p4","s5","publication log",{}],
     ["p4","p5","published report",{}],["e-staff","p5","verification decision",{}],["p5","s3","possible matches, 7 signals",{}],["p5","p7","match events",{}],
@@ -455,7 +456,7 @@
 <!-- ===================================================================== 13 -->
 <div class="diagram wide" id="d-erd2">
   <h2>Figure 13. Entity relationship diagram: accounts, security and AI</h2>
-  <p class="sub">Supporting entities: account tokens, sessions, the activity and audit trail, consent records, rate limits and the AI log.</p>
+  <p class="sub">Supporting entities: account tokens, sessions, the activity and audit trail, consent records, rate limits, alerts (push, SMS, saved searches) and the AI log.</p>
   <div class="canvas" id="erd2-canvas" style="height:860px"></div>
   <div class="legend"><span><i style="background:#2b2b2b;border-color:#2b2b2b"></i>Security and account</span><span><i style="background:#9a7400;border-color:#9a7400"></i>AI</span><span>auth_rate_limits, ai_cache and schema_migrations have no relationships (keyed by hashes or version).</span></div>
 </div>
@@ -500,19 +501,20 @@
   <p class="sub">Paws&amp;Found's own REST API and the outside services it uses. Keys live only in the server's environment; the browser never calls an AI provider.</p>
   <div class="canvas" style="height:640px">
     <div class="n abs" id="i-browser" style="left:10px;top:220px;width:200px"><b>Browser / PWA</b><small>React app</small></div>
-    <div class="n grey abs" id="i-api" style="left:330px;top:150px;width:300px;height:230px;text-align:left"><b>Paws&amp;Found REST API</b><small style="text-align:left">/api/auth · /reports · /drafts · /matches · /notifications · /users · /moderation · /reference · /analytics · /logs · /ai (photo, draft, ask, help, search, feedback) · /push (subscribe, unsubscribe)<br><br>JSON over HTTPS · PHP session cookie · CSRF token on every change · standard status codes (200, 201, 401, 403, 404, 409, 422, 429)</small></div>
+    <div class="n grey abs" id="i-api" style="left:330px;top:150px;width:300px;height:230px;text-align:left"><b>Paws&amp;Found REST API</b><small style="text-align:left">/api/auth · /reports · /drafts · /matches · /notifications · /users · /moderation · /reference · /analytics · /logs · /ai (photo, draft, ask, help, search, feedback) · /push (subscribe, unsubscribe) · /sms · /saved-searches<br><br>JSON over HTTPS · PHP session cookie · CSRF token on every change · standard status codes (200, 201, 401, 403, 404, 409, 422, 429)</small></div>
     <div class="n green abs" id="i-mail" style="left:820px;top:10px;width:300px"><b>Brevo email API (or SMTP)</b><small>REST · API key · verification and reset links</small></div>
-    <div class="n green dashed abs" id="i-llm" style="left:820px;top:130px;width:300px"><b>Anthropic Claude / Google Gemini</b><small>REST · key in header · JSON-schema output</small></div>
+    <div class="n green abs" id="i-llm" style="left:820px;top:130px;width:300px"><b>Google Gemini / Anthropic Claude</b><small>REST · key in header · JSON-schema output</small></div>
     <div class="n green dashed abs" id="i-voy" style="left:820px;top:250px;width:300px"><b>Voyage AI embeddings</b><small>REST · Bearer key · image batch</small></div>
     <div class="n green abs" id="i-osm" style="left:10px;top:420px;width:260px"><b>OpenStreetMap tiles</b><small>HTTPS image tiles, loaded by Leaflet in the browser</small></div>
     <div class="n green abs" id="i-psgc" style="left:820px;top:390px;width:300px"><b>PSGC + city boundaries</b><small>files imported into MySQL by a script; no runtime call</small></div>
+    <div class="n green dashed abs" id="i-sms" style="left:330px;top:520px;width:300px"><b>SMS Gateway for Android</b><small>REST on the local network · Basic auth · POST /message</small></div>
     <div class="n green dashed abs" id="i-push" style="left:820px;top:520px;width:300px"><b>Browser push services</b><small>Web Push · empty message signed with VAPID · needs server keys</small></div>
     <svg class="wires"></svg>
   </div>
   <div class="legend"><span><i class="green"></i>External service in use</span><span><i class="green dashed"></i>External service built, live use planned</span></div>
   <script type="application/json" class="links">[
-    ["i-browser","i-api","fetch (JSON)",{}],["i-api","i-mail","POST message",{}],["i-api","i-llm","POST prompt + schema",{"dash":1}],["i-api","i-voy","POST images",{"dash":1}],
-    ["i-browser","i-osm","GET tiles",{}],["i-psgc","i-api","import script",{"dash":0}],["i-api","i-push","POST (no content)",{"dash":1}]
+    ["i-browser","i-api","fetch (JSON)",{}],["i-api","i-mail","POST message",{}],["i-api","i-llm","POST prompt + schema",{}],["i-api","i-voy","POST images",{"dash":1}],
+    ["i-browser","i-osm","GET tiles",{}],["i-psgc","i-api","import script",{"dash":0}],["i-api","i-push","POST (no content)",{"dash":1}],["i-api","i-sms","POST text",{"dash":1}]
   ]</script>
 </div>
 
@@ -529,16 +531,16 @@
     <div class="n abs" id="m-in6" style="left:10px;top:570px;width:220px"><b>A sentence on Explore</b><small>search by meaning → filters</small></div>
     <div class="n blue abs" id="m-dev" style="left:330px;top:10px;width:270px"><b>On-device detector</b><small>MediaPipe in the browser: dog, cat or bird in the photo; the photo stays on the device</small></div>
     <div class="n gold abs" id="m-b" style="left:330px;top:190px;width:270px;height:250px;text-align:left"><b>AI boundary · api/ai.php</b><small style="text-align:left">Mode: live · test · off<br>Cache by request hash<br>Daily ceiling + per-account limits<br>20 s timeout, one retry<br>JSON schema + server validation<br>Log without prompts, images or keys<br>Provider: Claude or Gemini (setting); Voyage for images</small></div>
-    <div class="n green dashed abs" id="m-live" style="left:690px;top:240px;width:230px"><b>Live models</b><small>planned for presentation</small></div>
+    <div class="n green abs" id="m-live" style="left:690px;top:240px;width:230px"><b>Live models</b><small>Gemini 3.5 Flash-Lite, live since 3 Dec 2026; Voyage when a key is set</small></div>
     <div class="n blue abs" id="m-test" style="left:690px;top:400px;width:230px"><b>Non-AI path</b><small>photo colours, word rules, keyword routing, colour-and-layout descriptor</small></div>
     <div class="n abs" id="m-out" style="left:1000px;top:200px;width:200px"><b>Suggestions with sources</b><small>never applied automatically</small></div>
     <div class="n grey abs" id="m-person" style="left:1000px;top:420px;width:200px"><b>A person decides</b><small>reporter ticks; coordinator approves, verifies</small></div>
     <svg class="wires"></svg>
   </div>
-  <div class="legend"><span><i class="gold"></i>AI boundary</span><span><i class="blue"></i>Always available fallback</span><span><i class="green dashed"></i>Live provider (planned)</span><span><i class="grey"></i>Human decision</span></div>
+  <div class="legend"><span><i class="gold"></i>AI boundary</span><span><i class="blue"></i>Always available fallback</span><span><i class="green"></i>Live provider</span><span><i class="grey"></i>Human decision</span></div>
   <script type="application/json" class="links">[
     ["m-in1","m-b","",{}],["m-in2","m-b","",{}],["m-in3","m-b","",{}],["m-in4","m-b","",{}],["m-in5","m-b","",{}],["m-in6","m-b","",{}],["m-in1","m-dev","",{}],["m-dev","m-out","",{}],
-    ["m-b","m-live","live mode",{"dash":1}],["m-b","m-test","test / failure",{}],["m-live","m-out","",{"dash":1}],["m-test","m-out","",{}],["m-out","m-person","",{}]
+    ["m-b","m-live","live mode",{}],["m-b","m-test","test / failure",{}],["m-live","m-out","",{}],["m-test","m-out","",{}],["m-out","m-person","",{}]
   ]</script>
 </div>
 
