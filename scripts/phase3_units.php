@@ -378,6 +378,29 @@ check('SMS-4', 'With texts on, a possible match is stored as simulated, with the
 db()->prepare('UPDATE users SET sms_alerts = 0 WHERE user_id = :u')->execute([':u' => $smsUser]);
 db()->exec("DELETE FROM sms_messages WHERE user_id = {$smsUser}");
 
+// ---- SMS-A: the Android gateway (sms.php, SMS_DRIVER=android) -------------
+// Its own process, so the Android settings apply without touching this one.
+$android = function (string $code): string {
+    $env = 'SMS_DRIVER=android SMS_GATEWAY_URL=http://127.0.0.1:9911 SMS_GATEWAY_USER=unit SMS_GATEWAY_PASSWORD=unit-pass '
+         . 'SMS_ALLOWED_NUMBERS=' . escapeshellarg('+63 917 555 0101, 09998887777') . ' ';
+    return trim((string) shell_exec($env . 'php -r ' . escapeshellarg("require '/app/api/helpers.php'; " . $code)));
+};
+check('SMS-A1', 'Philippine numbers are read in either form; others are not',
+    $android("echo json_encode([sms_e164('0917 555 0101'), sms_e164('+63-917-555-0101'), sms_e164('12345')]);") === '["+639175550101","+639175550101",null]');
+check('SMS-A2', 'Only a number on the allowed list gets a real text',
+    $android("echo json_encode([sms_number_allowed('09175550101'), sms_number_allowed('+639998887777'), sms_number_allowed('09170000000')]);") === '[true,true,false]');
+check('SMS-A3', 'With the simulated driver no number is allowed a real text', sms_number_allowed('09175550101') === false);
+$server = proc_open(['php', '-S', '127.0.0.1:9911', '/app/scripts/phase3_stub.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+usleep(400_000);
+$scenario('push_ok');
+$sent = $android("echo sms_send_android('+639175550101', 'Paws&Found: A possible match was found. Open Paws&Found to see it.') ? 'yes' : 'no';");
+$req = $lastRequest();
+proc_terminate($server);
+check('SMS-A4', 'A real text is POST /message with Basic auth, textMessage.text and phoneNumbers, as the app expects',
+    $sent === 'yes' && ($req['path'] ?? '') === '/message' && str_starts_with($req['headers']['authorization'] ?? '', 'Basic ')
+    && ($req['body']['phoneNumbers'] ?? null) === ['+639175550101'] && str_starts_with($req['body']['textMessage']['text'] ?? '', 'Paws&Found:'),
+    json_encode([$sent, $req['path'] ?? null]));
+
 // ---- DRA-R: the draft's word rules (found in the live check, 3 Dec 2026) --
 $d1 = ai_draft_rules('May nakita akong brown na aso malapit sa SM Makati, may pulang collar', '2026-12-03');
 $d2 = ai_draft_rules('itim at puting pusa, red harness', '2026-12-03');

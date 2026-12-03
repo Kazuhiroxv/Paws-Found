@@ -1,0 +1,884 @@
+{
+    "run": "2026-12-03T13:33:11+00:00",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "reports": 31,
+    "kind": "seed-based check (not an independent evaluation)",
+    "summary": {
+        "photo": {
+            "species": {
+                "right": 31,
+                "wrong": 0,
+                "no_answer": 0,
+                "answered": 31,
+                "accuracy_when_answered": 100
+            },
+            "colour (names one of the report's colours)": {
+                "right": 31,
+                "wrong": 0,
+                "no_answer": 0,
+                "answered": 31,
+                "accuracy_when_answered": 100
+            },
+            "size": {
+                "right": 23,
+                "wrong": 8,
+                "no_answer": 0,
+                "answered": 31,
+                "accuracy_when_answered": 74.2
+            }
+        },
+        "words": {
+            "lost or found": {
+                "right": 27,
+                "wrong": 1,
+                "no_answer": 3,
+                "answered": 28,
+                "accuracy_when_answered": 96.4
+            },
+            "species": {
+                "right": 20,
+                "wrong": 0,
+                "no_answer": 11,
+                "answered": 20,
+                "accuracy_when_answered": 100
+            },
+            "main colour (one of the report's colours)": {
+                "right": 4,
+                "wrong": 0,
+                "no_answer": 27,
+                "answered": 4,
+                "accuracy_when_answered": 100
+            }
+        }
+    },
+    "rows": [
+        {
+            "report_id": 1,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": null,
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 2,
+            "truth": {
+                "type": "found",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "Tan"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 3,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "Orange",
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Orange",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "cat",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 4,
+            "truth": {
+                "type": "found",
+                "species": "cat",
+                "colours": [
+                    "Orange",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Orange",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "cat",
+                "colour": "Orange"
+            }
+        },
+        {
+            "report_id": 5,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Black",
+                    "Tan"
+                ],
+                "size": "large"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Black",
+                    "Tan"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 6,
+            "truth": {
+                "type": "found",
+                "species": "bird",
+                "colours": [
+                    "Green",
+                    "Peach"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "bird",
+                "colours": [
+                    "Green",
+                    "Orange"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "bird",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 7,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "White",
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 8,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Tricolour",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Black",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 10,
+            "truth": {
+                "type": "found",
+                "species": "cat",
+                "colours": [
+                    "White",
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "White"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "cat",
+                "colour": "White"
+            }
+        },
+        {
+            "report_id": 11,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Cream",
+                    "White"
+                ],
+                "size": "large"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 12,
+            "truth": {
+                "type": "found",
+                "species": "dog",
+                "colours": [
+                    "Cream",
+                    "White"
+                ],
+                "size": "large"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "dog",
+                "colour": "Cream"
+            }
+        },
+        {
+            "report_id": 13,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "White",
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "White",
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "cat",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 14,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": null,
+                "colour": "Brown"
+            }
+        },
+        {
+            "report_id": 15,
+            "truth": {
+                "type": "found",
+                "species": "cat",
+                "colours": [
+                    "Grey",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "cat",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 16,
+            "truth": {
+                "type": "lost",
+                "species": "rabbit",
+                "colours": [
+                    "White",
+                    "Brown"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "rabbit",
+                "colours": [
+                    "White",
+                    "Brown"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "rabbit",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 17,
+            "truth": {
+                "type": "found",
+                "species": "dog",
+                "colours": [
+                    "Tan",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Tan"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 18,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Golden"
+                ],
+                "size": "large"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Golden",
+                    "White"
+                ],
+                "size": "large"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": null,
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 19,
+            "truth": {
+                "type": "found",
+                "species": "bird",
+                "colours": [
+                    "Grey",
+                    "Yellow"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "bird",
+                "colours": [
+                    "Grey",
+                    "Yellow"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "bird",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 20,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "Cream",
+                    "Brown"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Brown",
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "cat",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 21,
+            "truth": {
+                "type": "found",
+                "species": "dog",
+                "colours": [
+                    "Black",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Black",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 22,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Orange",
+                    "Cream"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Orange"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 23,
+            "truth": {
+                "type": "found",
+                "species": "cat",
+                "colours": [
+                    "Grey",
+                    "Black"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Grey",
+                    "Black"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 24,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "Brown",
+                    "Black"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Brown",
+                    "Black"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "cat",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 25,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 26,
+            "truth": {
+                "type": "found",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 27,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "Orange",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Orange",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 28,
+            "truth": {
+                "type": "found",
+                "species": "cat",
+                "colours": [
+                    "Grey",
+                    "White"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Grey",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": null,
+                "colour": null
+            }
+        },
+        {
+            "report_id": 29,
+            "truth": {
+                "type": "lost",
+                "species": "dog",
+                "colours": [
+                    "Tricolour",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "Brown",
+                    "White"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "dog",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 30,
+            "truth": {
+                "type": "found",
+                "species": "rabbit",
+                "colours": [
+                    "White",
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "rabbit",
+                "colours": [
+                    "White",
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "found",
+                "species": "rabbit",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 31,
+            "truth": {
+                "type": "lost",
+                "species": "cat",
+                "colours": [
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "cat",
+                "colours": [
+                    "Cream"
+                ],
+                "size": "medium"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": "lost",
+                "species": "cat",
+                "colour": null
+            }
+        },
+        {
+            "report_id": 32,
+            "truth": {
+                "type": "found",
+                "species": "dog",
+                "colours": [
+                    "White",
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "photo": {
+                "outcome": "ok",
+                "species": "dog",
+                "colours": [
+                    "White",
+                    "Grey"
+                ],
+                "size": "small"
+            },
+            "words": {
+                "outcome": "ok",
+                "type": null,
+                "species": null,
+                "colour": null
+            }
+        }
+    ]
+}

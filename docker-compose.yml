@@ -52,6 +52,9 @@ services:
       # Optional: without it, alerts on a device are not offered.
       - path: .env.push.local
         required: false
+      # SMS through an Android phone (V2, D16): git-ignored; see sms.php.
+      - path: .env.sms.local
+        required: false
     environment:
       APP_ENV: development
       DB_HOST: devdb

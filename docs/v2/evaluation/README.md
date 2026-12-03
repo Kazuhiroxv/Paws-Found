@@ -105,3 +105,40 @@ PAWS_EVAL_TAGLISH=eval-data/taglish-holdout.csv python scripts/ai_eval.py
 ```
 
 Run it in test mode for the word rules, and in live mode for Claude. Report both.
+
+## Seed-based check, 3 December 2026 (not the evaluation above)
+
+`scripts/ai_seed_check.php`, run live with `gemini-3.5-flash-lite` (free tier, fictional
+seed data only). Every one of the 31 published seed reports went through the live photo
+suggester (its main photo) and the live draft feature (its own description); answers
+were scored against what the report records. All 62 calls succeeded (none from the
+cache). Raw results: `seed-check-2026-12-03.json`.
+
+| Feature | Field | Right / answered | When it answered | Did not answer |
+| --- | --- | --- | --- | --- |
+| Photo | Species | 31 / 31 | 100% | 0 |
+| Photo | Colour (names one of the report's colours) | 31 / 31 | 100% | 0 |
+| Photo | Size | 23 / 31 | 74% | 0 |
+| Words | Lost or found | 27 / 28 | 96% | 3 |
+| Words | Species | 20 / 20 | 100% | 11 |
+| Words | Main colour (one of the report's colours) | 4 / 4 | 100% | 27 |
+
+**What it shows.** On these photos the model always got the species and a colour
+right; size was its weak point (8 misses, every one a neighbouring size: small↔medium
+or medium↔large, never small↔large). From the descriptions it read lost or found
+correctly 27 times out of 28 (report 7, a lost report, was read as found), and when it
+named a species or colour it was right; it often gave none, because many seed
+descriptions do not repeat them.
+
+**What it does not show.** This is not an accuracy figure to quote as real-world:
+- the project chose the photos and wrote the descriptions, so they are cleaner than a
+  real report and the description test is partly extraction of fields we wrote in;
+- 31 items is small: with 31/31 the true rate could still be several points lower;
+- the colour test is lenient (either of two colours counts), and size has three
+  values, so it is easier than it looks.
+
+Say it this way: *"On our 31 fictional seed reports, the live model identified species
+and colour every time and size about three times in four. An independent test with
+consented photos and Taglish sentences written by teammates is planned."* The planned
+sets (templates in this folder) are still to be collected.
+

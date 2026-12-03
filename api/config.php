@@ -261,6 +261,17 @@ defined('VAPID_SUBJECT') || define('VAPID_SUBJECT', (string) (getenv('VAPID_SUBJ
 defined('PUSH_URL_OVERRIDE') || define('PUSH_URL_OVERRIDE',
     APP_ENV === 'production' ? '' : (string) (getenv('PUSH_URL_OVERRIDE') ?: ''));
 
+// SMS (D16; api/sms.php). 'simulated' (the default) sends nothing; 'android'
+// sends through the open-source SMS Gateway for Android app in Local Server
+// mode on a phone on the same network (its address and the Basic-auth user
+// and password the app shows). Real texts go ONLY to SMS_ALLOWED_NUMBERS: the
+// seed's numbers are fictional and could belong to real strangers.
+defined('SMS_DRIVER') || define('SMS_DRIVER', getenv('SMS_DRIVER') === 'android' ? 'android' : 'simulated');
+defined('SMS_GATEWAY_URL') || define('SMS_GATEWAY_URL', rtrim((string) (getenv('SMS_GATEWAY_URL') ?: ''), '/'));
+defined('SMS_GATEWAY_USER') || define('SMS_GATEWAY_USER', (string) (getenv('SMS_GATEWAY_USER') ?: ''));
+defined('SMS_GATEWAY_PASSWORD') || define('SMS_GATEWAY_PASSWORD', (string) (getenv('SMS_GATEWAY_PASSWORD') ?: ''));
+defined('SMS_ALLOWED_NUMBERS') || define('SMS_ALLOWED_NUMBERS', (string) (getenv('SMS_ALLOWED_NUMBERS') ?: ''));
+
 
 // The key that turns an address or an IP into the subject_hash stored in
 // auth_rate_limits. The table counts; it does not need to know who.

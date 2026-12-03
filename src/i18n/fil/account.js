@@ -219,6 +219,8 @@ export const profile = {
     turnOff: 'I-off',
     simulatedTitle: 'Demonstrasyon: hindi pa talaga ipinapadala ang mga text',
     simulatedBody: 'Walang SMS provider ang Paws&Found hanggang sa presentasyon (walang bayad). Itinatago muna rito ang bawat text, sa eksaktong salitang gagamitin ng tunay.',
+    androidTitle: 'Tunay na text, sa Android phone ng team',
+    androidBody: 'Nasa listahan ng demonstrasyon ang numerong ito, kaya tunay na ipinapadala ang mga text nito, mula sa phone na may libreng SMS gateway app at gamit ang sariling load ng phone.',
     recent: 'Mga huling text',
     to: 'Para sa ••••{last4}',
     notSent: 'hindi talaga naipadala',

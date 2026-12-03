@@ -219,6 +219,8 @@ export const profile = {
     turnOff: 'Turn off',
     simulatedTitle: 'Demonstration: texts are not actually sent yet',
     simulatedBody: 'Paws&Found has no SMS provider until the presentation (no-payment rule). Each text is kept here instead, with exactly the words a real one would have.',
+    androidTitle: 'Real texts, through the team’s Android phone',
+    androidBody: 'This number is on the demonstration’s allowed list, so its texts are really sent, from a phone running a free SMS gateway app and paid with that phone’s own load.',
     recent: 'Recent texts',
     to: 'To ••••{last4}',
     notSent: 'not actually sent',

@@ -56,10 +56,17 @@ export function SmsAlerts() {
       </div>
       {problem && <p role="alert" className="text-sm text-danger">{problem}</p>}
 
-      <div className="rounded-control bg-warm-band p-3.5 text-sm ring-1 ring-accent/30">
-        <p className="font-bold text-fg">{t('profile.sms.simulatedTitle')}</p>
-        <p className="text-fg">{t('profile.sms.simulatedBody')}</p>
-      </div>
+      {data.provider === 'android' ? (
+        <div className="rounded-control bg-seafoam p-3.5 text-sm ring-1 ring-brand/20">
+          <p className="font-bold text-fg">{t('profile.sms.androidTitle')}</p>
+          <p className="text-fg">{t('profile.sms.androidBody')}</p>
+        </div>
+      ) : (
+        <div className="rounded-control bg-warm-band p-3.5 text-sm ring-1 ring-accent/30">
+          <p className="font-bold text-fg">{t('profile.sms.simulatedTitle')}</p>
+          <p className="text-fg">{t('profile.sms.simulatedBody')}</p>
+        </div>
+      )}
 
       {data.messages.length > 0 && (
         <div>
