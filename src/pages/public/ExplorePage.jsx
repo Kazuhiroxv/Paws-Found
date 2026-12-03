@@ -159,6 +159,9 @@ export function ExplorePage({ role }) {
     reportType: searchParams.get('type') ?? '',
     species: searchParams.get('species') ?? '',
     city: searchParams.get('city') ?? '',
+    // From the assistant (D17): a search it read, handed over whole.
+    size: searchParams.get('size') ?? '',
+    color: searchParams.get('colour') ?? '',
   }))
   const [searchDraft, setSearchDraft] = useState(() => searchParams.get('q') ?? '')
   const searchRef = useRef(null)

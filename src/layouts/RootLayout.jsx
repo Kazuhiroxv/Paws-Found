@@ -12,6 +12,7 @@ import { t } from '@/i18n'
 import { ROLES } from '@/constants'
 import { logService } from '@/services'
 import { cn } from '@/utils/cn'
+import { PawsAssistant } from '@/components/assistant/PawsAssistant'
 
 /**
  * Which environment the page is in. The four canvases share one recipe and
@@ -177,6 +178,9 @@ export function RootLayout({
       </main>
 
       {!isWorkspace && <Footer />}
+      {/* The assistant (D17): public and customer pages, not over the report
+          form's action bar or the printable poster. */}
+      {!isWorkspace && !pathname.startsWith('/report/') && !pathname.endsWith('/poster') && <PawsAssistant />}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { lazy, useCallback } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import { RootLayout } from '@/layouts/RootLayout'
 import { WorkspaceLayout } from '@/layouts/WorkspaceLayout'
@@ -202,7 +202,7 @@ export default function App() {
           <Route path="/disclaimer" element={<DisclaimerPage />} />
           <Route element={<AdminStaysInWorkspace role={role} />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/explore" element={<ExplorePage role={role} />} />
+            <Route path="/explore" element={<ExploreRoute role={role} />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/help" element={<HelpPage />} />
 
@@ -362,4 +362,14 @@ export default function App() {
       </Routes>
     </BrowserRouter>
   )
+}
+
+/**
+ * Explore reads ?type, ?species, ?city, ?size and ?colour once, on arrival,
+ * and never writes the address itself. A link that changes them while Explore
+ * is open (the assistant's "Show the reports") is a new search: start again.
+ */
+function ExploreRoute(props) {
+  const { search } = useLocation()
+  return <ExplorePage key={search} {...props} />
 }
