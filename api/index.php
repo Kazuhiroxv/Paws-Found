@@ -125,6 +125,9 @@ try {
         case 'push':
             handle_push($method, $identifier);
 
+        case 'sms':
+            handle_sms($method, $identifier);
+
         case 'saved-searches':
             require __DIR__ . '/saved_searches.php';
             handle_saved_searches($method, $identifier);

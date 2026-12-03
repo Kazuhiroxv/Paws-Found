@@ -178,6 +178,7 @@ function saved_searches_notify(int $reportId): void
         }
         $notify->execute([':u' => $userId, ':body' => 'Your alert: ' . $search['label'] . '. Open the report to see if it could be the pet.', ':r' => $reportId]);
         push_queue_user($userId);
+        sms_queue_user($userId, 'search_alert', 'A new report fits your alert');
         $told[$userId] = true;
     }
 }

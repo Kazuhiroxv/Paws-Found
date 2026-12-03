@@ -471,6 +471,7 @@ function match_provide_information(array $match, array $user, string $answer): v
             ':match_id' => (int) $match['match_id'],
         ]);
         push_queue_user((int) $staffId);
+        sms_queue_user((int) $staffId, 'verification_requested', $user['full_name'] . ' sent more information');
     }
 }
 
@@ -709,6 +710,7 @@ function notify_both(array $match, string $type, string $title, ?string $body): 
             ':match_id' => (int) $match['match_id'],
         ]);
         push_queue_user($userId);
+        sms_queue_user($userId, $type, $title);
     }
 }
 

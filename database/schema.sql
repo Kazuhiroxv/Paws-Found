@@ -55,6 +55,7 @@ CREATE DATABASE IF NOT EXISTS pawsandfound
 USE pawsandfound;
 
 -- Dropped in reverse dependency order so the file can be re-run while we build.
+DROP TABLE IF EXISTS sms_messages;
 DROP TABLE IF EXISTS saved_searches;
 DROP TABLE IF EXISTS push_subscriptions;
 DROP TABLE IF EXISTS image_embeddings;
@@ -155,6 +156,9 @@ CREATE TABLE users (
   notify_matches    BOOLEAN       NOT NULL DEFAULT TRUE,
   notify_status     BOOLEAN       NOT NULL DEFAULT TRUE,
   notify_staff      BOOLEAN       NOT NULL DEFAULT TRUE,
+  -- Text messages for the most important updates (migration 019, D16): off
+  -- until the person turns them on, and only with a contact number.
+  sms_alerts        BOOLEAN       NOT NULL DEFAULT FALSE,
   created_at      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
 
@@ -1095,6 +1099,26 @@ CREATE TABLE saved_searches (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
+-- sms_messages — text messages sent, or simulated, to an account (migration 019)
+-- -----------------------------------------------------------------------------
+CREATE TABLE sms_messages (
+  sms_message_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id        INT UNSIGNED NOT NULL,
+  -- The number's last four digits only: enough for "sent to ••••1234".
+  to_last4       CHAR(4)      NOT NULL,
+  body           VARCHAR(320) NOT NULL,
+  -- 'simulated' while no provider is configured (D16): nothing left the server.
+  status         ENUM('simulated','sent','failed') NOT NULL,
+  created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (sms_message_id),
+  KEY idx_sms_messages_user (user_id, created_at),
+  CONSTRAINT fk_sms_messages_user
+    FOREIGN KEY (user_id) REFERENCES users (user_id)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
 -- Infrastructure, not a domain table, and not on the ERD.
 --
 -- A database built from this file already contains everything the migrations
@@ -1109,14 +1133,14 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A fresh import of this file already contains everything migrations 001 to
--- 018 do, so it records all eighteen as applied. Otherwise somebody running the
+-- 019 do, so it records all nineteen as applied. Otherwise somebody running the
 -- migrations afterwards would re-apply changes that are already here.
 --
 -- 004 and 005 were missing from this list: the baseline had their schema
 -- changes but claimed only three migrations had run. Harmless until somebody
 -- trusted the list.
 INSERT INTO schema_migrations (version)
-VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015'), ('016'), ('017'), ('018')
+VALUES ('001'), ('002'), ('003'), ('004'), ('005'), ('006'), ('007'), ('008'), ('009'), ('010'), ('011'), ('012'), ('013'), ('014'), ('015'), ('016'), ('017'), ('018'), ('019')
   ON DUPLICATE KEY UPDATE version = version;
 
 

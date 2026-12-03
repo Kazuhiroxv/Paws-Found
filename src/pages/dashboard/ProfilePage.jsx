@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SmsAlerts } from '@/components/SmsAlerts'
 import {
   Check, KeyRound, Lock, MailCheck, MailWarning, MapPin, Pencil, ShieldCheck, UserRound,
 } from 'lucide-react'
@@ -79,6 +80,7 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-6">
       <ProfileForm key={user.id} user={user} onSaved={reload} />
+      <SmsAlerts />
       <AccountSecurity email={user.email} />
     </div>
   )

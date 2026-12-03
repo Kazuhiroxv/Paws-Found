@@ -84,6 +84,8 @@ both. Every `information_schema` lookup inside them uses `DATABASE()`.
     018_saved_searches.sql  V2: saved_searches (Explore filters a newly published
                             report is checked against) and the search_alert
                             notification type.
+    019_sms_alerts.sql      V2 (D16): users.sms_alerts and sms_messages (texts sent,
+                            or simulated while no provider is configured).
 
 **013 is the one migration that removes something.** Every other file here is
 additive. 013 drops a column only after evidence that it held nothing, and it

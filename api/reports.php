@@ -580,6 +580,7 @@ function notify_report_owner(int $userId, int $reportId, string $type, string $t
         ':report_id' => $reportId,
     ]);
     push_queue_user($userId);
+    sms_queue_user($userId, $type, $title);
 }
 
 /** Edit a report. Only the person who filed it may change its details. */

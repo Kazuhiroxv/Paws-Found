@@ -311,6 +311,7 @@ function matching_store(array $suggestions): array
                     ':match' => $matchId,
                 ]);
                 push_queue_user((int) $side['user_id']);
+                sms_queue_user((int) $side['user_id'], 'match_suggested', 'A possible match was found');
             }
 
             matching_mark_possible($suggestion['lost']['report_id'], $suggestion['lost']['status']);

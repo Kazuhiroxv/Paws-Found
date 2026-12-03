@@ -209,6 +209,21 @@ export const notifications = {
 }
 
 export const profile = {
+  sms: {
+    title: 'Mga text message',
+    lead: 'Text para sa pinakamahahalagang balita: posibleng tugma, tanong o kumpirmasyon ng coordinator, ang pagsusuri sa report mo, at ang mga alerto ng naka-save mong paghahanap.',
+    on: 'Naka-on. Ipinapadala ang text sa numerong nagtatapos sa {last4}.',
+    off: 'Naka-off. Ipapadala sana sa numerong nagtatapos sa {last4}.',
+    noNumber: 'Magdagdag ng contact number sa profile mo para ma-on ang text.',
+    turnOn: 'I-on ang text',
+    turnOff: 'I-off',
+    simulatedTitle: 'Demonstrasyon: hindi pa talaga ipinapadala ang mga text',
+    simulatedBody: 'Walang SMS provider ang Paws&Found hanggang sa presentasyon (walang bayad). Itinatago muna rito ang bawat text, sa eksaktong salitang gagamitin ng tunay.',
+    recent: 'Mga huling text',
+    to: 'Para sa ••••{last4}',
+    notSent: 'hindi talaga naipadala',
+    status: { sent: 'naipadala', failed: 'hindi naihatid' },
+  },
   description: 'Ang mga detalye ng pakikipag-ugnayan mo, ang mga gusto mong maabisuhan, at ang password mo.',
   loadFailed: 'Hindi ma-load ang profile mo.',
   loadFailedBecause: 'Hindi ma-load ang profile mo: {message}',

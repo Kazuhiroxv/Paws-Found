@@ -209,6 +209,21 @@ export const notifications = {
 }
 
 export const profile = {
+  sms: {
+    title: 'Text messages',
+    lead: 'A text for the most important updates: a possible match, a coordinator asking you something or confirming, your report\u2019s review, and your saved-search alerts.',
+    on: 'On. Texts go to the number ending in {last4}.',
+    off: 'Off. They would go to the number ending in {last4}.',
+    noNumber: 'Add a contact number to your profile to turn texts on.',
+    turnOn: 'Turn on texts',
+    turnOff: 'Turn off',
+    simulatedTitle: 'Demonstration: texts are not actually sent yet',
+    simulatedBody: 'Paws&Found has no SMS provider until the presentation (no-payment rule). Each text is kept here instead, with exactly the words a real one would have.',
+    recent: 'Recent texts',
+    to: 'To ••••{last4}',
+    notSent: 'not actually sent',
+    status: { sent: 'sent', failed: 'not delivered' },
+  },
   description: 'Your contact details, what you want to be told about, and your password.',
   loadFailed: 'Your profile could not be loaded.',
   loadFailedBecause: 'Your profile could not be loaded: {message}',

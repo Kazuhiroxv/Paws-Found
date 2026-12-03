@@ -358,6 +358,26 @@ check('SAVE-3', 'Fits: every set filter must hold; the colour may be either colo
     && !saved_search_fits(['size' => 'small'], $report));
 check('SAVE-4', 'Label reads as one line', saved_search_label(['report_type' => 'found', 'species' => 'dog', 'city' => 'Makati']) === 'Found · dog · Makati');
 
+// ---- SMS: text alerts, simulated (api/sms.php, migration 019, D16) -------
+check('SMS-1', 'Only a usable number gives last four digits',
+    sms_last4('+63 917 555 0101') === '0101' && sms_last4('0917-555-0101') === '0101' && sms_last4('12345') === null && sms_last4(null) === null);
+$smsUser = (int) db()->query("SELECT user_id FROM users WHERE contact_number IS NOT NULL AND role = 'user' ORDER BY user_id LIMIT 1")->fetchColumn();
+$texts = fn () => (int) db()->query("SELECT COUNT(*) FROM sms_messages WHERE user_id = {$smsUser}")->fetchColumn();
+db()->prepare('UPDATE users SET sms_alerts = 0 WHERE user_id = :u')->execute([':u' => $smsUser]);
+$before = $texts();
+sms_queue_user($smsUser, 'match_suggested', 'A possible match was found');
+check('SMS-2', 'Texts are off until the person turns them on', $texts() === $before);
+db()->prepare('UPDATE users SET sms_alerts = 1 WHERE user_id = :u')->execute([':u' => $smsUser]);
+sms_queue_user($smsUser, 'status_changed', 'A possible match is no longer open');
+check('SMS-3', 'A kind that is not worth a text sends none, even when texts are on', $texts() === $before);
+sms_queue_user($smsUser, 'match_suggested', 'A possible match was found');
+$last = db()->query("SELECT status, body, to_last4 FROM sms_messages WHERE user_id = {$smsUser} ORDER BY sms_message_id DESC LIMIT 1")->fetch();
+check('SMS-4', 'With texts on, a possible match is stored as simulated, with the title only and the last four digits',
+    $texts() === $before + 1 && $last['status'] === 'simulated' && $last['body'] === 'Paws&Found: A possible match was found. Open Paws&Found to see it.'
+    && strlen($last['to_last4']) === 4, json_encode($last));
+db()->prepare('UPDATE users SET sms_alerts = 0 WHERE user_id = :u')->execute([':u' => $smsUser]);
+db()->exec("DELETE FROM sms_messages WHERE user_id = {$smsUser}");
+
 $failed = count(array_filter($results, fn ($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " passed\n";
 exit($failed === 0 ? 0 : 1);
