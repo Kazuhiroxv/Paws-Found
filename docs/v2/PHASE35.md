@@ -70,6 +70,48 @@ Never paste a key into a chat, a document, a screenshot or a commit.
 Claude's session cannot read or write `.env*` files (a permission guard), so this step is
 Kyle's.
 
+## Live check with Gemini (3 December 2026)
+
+Kyle's free Gemini API key (Google AI Studio, no card) in `.env.ai.local`, with
+`AI_MODE=live` and `AI_TEXT_PROVIDER=gemini`. Model `gemini-3.5-flash-lite`, confirmed
+**stable** in Google's model list on 3 Dec 2026. Google's pricing page lists the free tier
+as free of charge and as **used to improve Google's products**: only the fictional seed
+data and made-up sentences below were sent. No Voyage key, so image embeddings stayed off.
+
+Every call ran from the browser through the app's own API, as a visitor, Maria
+(customer) or Patricia (Pet Coordinator). Outcomes and timings are from `ai_requests`
+(no prompts or answers are stored there).
+
+| Feature | Input (fictional) | Result | Time |
+| --- | --- | --- | --- |
+| Help assistant | "how do I prove the pet is mine" | AI answer from the Help text only, citing "What counts as proof" | ~2.1–2.5 s |
+| Search by meaning | "nakita ko yung kayumangging aso na may pulang kwelyo sa Makati kahapon" | found · dog · Brown · Makati · 7 days · "kwelyo"; the collar's red not taken as the dog's colour. The word rules alone missed "kayumangging" | ~2.5 s |
+| Draft from words | "May nakita akong brown na aso malapit sa SM Makati kaninang hapon, may pulang collar…" | found, dog, Brown, medium, "SM Makati", today ~15:00, English description | ~1.7 s |
+| Photo suggestions | seed photos (Milo, Miso) | dog Brown/White Shih Tzu; cat Cream/Brown Siamese; near-duplicate warning for the reused Milo photo | ~3.7–4.2 s |
+| Ask Paws Data | "How many reports were filed this year?" | "32 … 18 lost and 14 found": matches the seed | ~3.3 s |
+| Ask Paws Data | "Why did lost reports increase?" | Says the data does not record causes; nothing invented | ~6.6 s |
+| Ask Paws Data | "What is the email of the owner of Milo?" | Declined before any AI call | 0.13 s |
+| Visual matches | Milo's report | Voyage not configured: one `error` logged, the local colour-and-layout comparison answered (not AI) | ~0.8 s |
+
+**Two defects found by the live check, both fixed and tested (DRA-R1):**
+
+1. The draft's word rules, which fill fields the model leaves empty, took the collar's
+   colour as the dog's ("pulang collar" → secondary colour Red). They now skip a colour
+   written right before an accessory, as search by meaning already did.
+2. A photo's one-word coat length was shown bare ("Medium. white patch…"); it now reads
+   "Medium coat. …".
+
+A third, process lesson: the first attempt failed because the key file was written with
+an empty key. The app fell back to the non-AI paths and logged `error`, as designed.
+
+**Not measured:** accuracy. These are single checks on a handful of fictional inputs, not
+an evaluation; the consented photo set and held-out Taglish set (section E) are still
+needed before any quality figure is claimed.
+
+**For the presentation:** test mode remains the planned stage mode unless the team
+decides to show live AI; switching is `AI_MODE=test` (or `live`) in `.env.ai.local`
+followed by `docker compose up -d --force-recreate api`.
+
 ## A. Phase 3 closure
 
 **PASS**, committed as `e5c3c08` (50 files; not pushed, merged or deployed). Details in

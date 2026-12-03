@@ -203,7 +203,9 @@ function ai_photo_fields(array $d): array
     $put('primaryColor', $d['primary_color']);
     $put('secondaryColor', $d['secondary_color'] !== $d['primary_color'] ? $d['secondary_color'] : null);
     $put('size', $d['size']);
-    $marks = trim(implode('. ', array_filter([$d['coat'] ? ucfirst($d['coat']) : null, $d['markings']])));
+    // The coat is often one word ("medium", "short"): say what it is.
+    $coat = $d['coat'] ? ucfirst($d['coat']) . (preg_match('/\b(coat|hair|fur|balahibo)\b/i', $d['coat']) ? '' : ' coat') : null;
+    $marks = trim(implode('. ', array_filter([$coat, $d['markings']])));
     $put('distinctiveMarkings', $marks !== '' ? mb_substr($marks, 0, 250) : null);
     // Shown as "visually resembles", never written into the breed field by itself.
     $put('breedResemblance', $d['breed_resemblance']);
@@ -394,7 +396,10 @@ function ai_draft_rules(string $text, string $today): array
         foreach ($words as $w) {
             foreach ($forms($w) as $f) {
                 $pos = mb_strpos($t, ' ' . $f . ' ');
-                if ($pos !== false) {
+                // A colour right before an accessory is the accessory's ("pulang
+                // collar", "red harness"), not the animal's (found live, 3 Dec 2026).
+                if ($pos !== false && !preg_match('/^(collar|kwelyo|harness|leash|tali|bandana|tag|ribbon|laso)\b/u',
+                        mb_substr($t, $pos + mb_strlen($f) + 2))) {
                     $seen[$name] = min($seen[$name] ?? PHP_INT_MAX, $pos);
                 }
             }

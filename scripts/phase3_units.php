@@ -378,6 +378,14 @@ check('SMS-4', 'With texts on, a possible match is stored as simulated, with the
 db()->prepare('UPDATE users SET sms_alerts = 0 WHERE user_id = :u')->execute([':u' => $smsUser]);
 db()->exec("DELETE FROM sms_messages WHERE user_id = {$smsUser}");
 
+// ---- DRA-R: the draft's word rules (found in the live check, 3 Dec 2026) --
+$d1 = ai_draft_rules('May nakita akong brown na aso malapit sa SM Makati, may pulang collar', '2026-12-03');
+$d2 = ai_draft_rules('itim at puting pusa, red harness', '2026-12-03');
+check('DRA-R1', 'A colour right before an accessory ("pulang collar", "red harness") is not the animal\'s; real colours kept',
+    ($d1['primaryColor']['value'] ?? null) === 'Brown' && !isset($d1['secondaryColor'])
+    && ($d2['primaryColor']['value'] ?? null) === 'Black' && ($d2['secondaryColor']['value'] ?? null) === 'White',
+    json_encode([$d1['secondaryColor'] ?? null, $d2['secondaryColor'] ?? null]));
+
 $failed = count(array_filter($results, fn ($ok) => !$ok));
 echo "\n" . (count($results) - $failed) . '/' . count($results) . " passed\n";
 exit($failed === 0 ? 0 : 1);
