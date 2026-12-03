@@ -94,6 +94,12 @@ WORKDIR /var/www/html
 COPY --from=build /build/dist/ ./
 COPY api/ ./api/
 
+# The seeded demonstration photographs ship with the frontend, not in uploads,
+# so api/visual.php reads them from src/assets/ (beside api/) for the visual
+# comparison and image embeddings. Without them every seed report has no
+# photograph on the server. They are already public in the built site.
+COPY src/assets/pet-* ./src/assets/
+
 # public/.htaccess is written for the local deployment, which lives at
 # /pawsandfound/. At a domain root the base is /. These two disagreeing is the
 # single most likely way a first deployment fails, and the symptom is a blank
