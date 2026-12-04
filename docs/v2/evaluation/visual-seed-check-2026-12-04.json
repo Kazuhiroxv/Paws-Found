@@ -1,0 +1,97 @@
+{
+    "date": "2026-12-04",
+    "photos": 32,
+    "found_reports": 14,
+    "pairs": [
+        {
+            "lost": 1,
+            "found": 2,
+            "kind": "same animal",
+            "voyage-multimodal-3.5": {
+                "score": 76,
+                "rank_of_all": 1,
+                "rank_same_species": 1,
+                "compared": 14,
+                "best_other": 64.2
+            },
+            "local-colour-layout-v1": {
+                "score": 96.9,
+                "rank_of_all": 1,
+                "rank_same_species": 1,
+                "compared": 14,
+                "best_other": 96.4
+            }
+        },
+        {
+            "lost": 7,
+            "found": 10,
+            "kind": "same animal",
+            "voyage-multimodal-3.5": {
+                "score": 62.3,
+                "rank_of_all": 2,
+                "rank_same_species": 2,
+                "compared": 14,
+                "best_other": 75.2
+            },
+            "local-colour-layout-v1": {
+                "score": 89.3,
+                "rank_of_all": 7,
+                "rank_same_species": 4,
+                "compared": 14,
+                "best_other": 95.4
+            }
+        },
+        {
+            "lost": 25,
+            "found": 26,
+            "kind": "same animal",
+            "voyage-multimodal-3.5": {
+                "score": 92.3,
+                "rank_of_all": 1,
+                "rank_same_species": 1,
+                "compared": 14,
+                "best_other": 69
+            },
+            "local-colour-layout-v1": {
+                "score": 98.1,
+                "rank_of_all": 1,
+                "rank_same_species": 1,
+                "compared": 14,
+                "best_other": 95.1
+            }
+        },
+        {
+            "lost": 3,
+            "found": 4,
+            "kind": "near miss",
+            "voyage-multimodal-3.5": {
+                "score": 64.7,
+                "rank_of_all": 1,
+                "rank_same_species": 1,
+                "compared": 14,
+                "best_other": 48.4
+            },
+            "local-colour-layout-v1": {
+                "score": 89.9,
+                "rank_of_all": 5,
+                "rank_same_species": 2,
+                "compared": 14,
+                "best_other": 94.5
+            }
+        }
+    ],
+    "separation": {
+        "voyage-multimodal-3.5": {
+            "same_animal_mean": 76.9,
+            "other_pairs_mean": 39.1,
+            "other_pairs_90th_percentile": 57.7,
+            "other_pairs": 235
+        },
+        "local-colour-layout-v1": {
+            "same_animal_mean": 94.8,
+            "other_pairs_mean": 85.8,
+            "other_pairs_90th_percentile": 93.7,
+            "other_pairs": 235
+        }
+    }
+}

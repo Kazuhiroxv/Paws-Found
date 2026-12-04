@@ -142,3 +142,56 @@ and colour every time and size about three times in four. An independent test wi
 consented photos and Taglish sentences written by teammates is planned."* The planned
 sets (templates in this folder) are still to be collected.
 
+## Visual similarity: Voyage against the local comparison, 4 December 2026
+
+Image embeddings (`voyage-multimodal-3.5`, free allowance, no payment method) compared
+with the non-AI colour-and-layout comparison, on two small sets. Both are smoke checks,
+not accuracy figures.
+
+**1. The seed reports** (`scripts/visual_seed_check.php`, `visual-seed-check-2026-12-04.json`).
+32 published seed photos; for each of the three designed same-animal pairs, the true
+found report is ranked among all 14 found reports.
+
+| Pair (lost → found) | Voyage: rank, score vs best other | Local: rank, score vs best other |
+| --- | --- | --- |
+| Milo 1 → 2 | 1st, 76 vs 64 | 1st, 96.9 vs 96.4 |
+| Persian 7 → 10 | 2nd, 62 vs 75 | 7th, 89.3 vs 95.4 |
+| Chico 25 → 26 | 1st, 92 vs 69 | 1st, 98.1 vs 95.1 |
+
+Mean similarity of the same-animal pairs against all 235 other lost/found pairings:
+Voyage 77 vs 39; local 95 vs 86. The local comparison gives almost everything a high
+score, so its ranking is close to chance; Voyage separates the same animal clearly, but
+still put another white cat above the Persian's true match.
+
+**2. Openly licensed photos of named animals** (`scripts/visual_photo_check.php`,
+`visual-commons-check-2026-12-04.json`, sources and licences listed in that file;
+the photos are not stored here). 19 photos from Wikimedia Commons of six animals,
+chosen because they look alike: three black dogs (Bo and Sunny, Portuguese Water Dogs;
+Barney, a Scottish Terrier), a black cat (Gladstone), two black-and-white cats
+(Palmerston; Larry as a distractor only). Every photo is a query once; the gallery is
+every other photo, all species together.
+
+| | Voyage | Local comparison |
+| --- | --- | --- |
+| Nearest photo shows the same animal (top-1) | 12 / 18 | 5 / 18 |
+| Same animal among the 3 nearest (top-3) | 16 / 18 | 11 / 18 |
+| Mean similarity, same animal vs other pairs | 57 vs 39 | 75 vs 69 |
+
+Voyage's six misses were the hard look-alikes (Barney to Sunny and Bo; Palmerston and
+Gladstone to each other), and one crossed species (Palmerston to Bo), which the app
+would never show: visual matches come only after the rule filter (same species, opposite
+report type, 30 days, 25 km).
+
+**What this supports:** on these photos, the embeddings rank the same animal first far
+more often than the local comparison, so "Visual similarity" is worth showing beside the
+rule-based score. **What it does not:** 18 queries of famous, well-photographed animals,
+chosen by hand, are not lost-pet photos; black dogs of similar breeds still get confused,
+which is exactly why the score stays a hint and a Pet Coordinator verifies ownership.
+
+**Free-tier limits measured:** a batch of four photos costs about 3,200 tokens; the
+fourth batch within a minute was refused (about 10,000 tokens a minute). After three
+failures the site pauses embeddings for 15 minutes and uses the local comparison, as
+designed. For a deployment, the seed photos' vectors are computed once here and loaded
+after the seed (`scripts/export_seed_vectors.php` writes `database/railway/seed_vectors.sql`),
+because the first visual-match request would otherwise ask for 40 photos at once.
+
