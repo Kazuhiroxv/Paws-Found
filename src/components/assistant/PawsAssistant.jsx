@@ -96,18 +96,27 @@ export function PawsAssistant() {
     }
   }
 
+  // What the assistant can do, offered whenever an answer has no link of its own.
+  const nextSteps = [
+    { to: '/report/lost', label: t('nav.reportLost') },
+    { to: '/report/found', label: t('nav.reportFound') },
+    { to: '/explore', label: t('assistant.browse') },
+    { to: '/help', label: t('assistant.openHelp') },
+  ]
+
   const helpReply = async (text) => {
     const passages = closestPassages(text, helpPassages(fill))
-    if (passages.length === 0) {
-      return { text: t('assistant.notCovered'), actions: [{ to: '/help', label: t('assistant.openHelp') }] }
-    }
     const links = (ids) => passages.filter((passage) => ids.includes(passage.id)).map((passage) => ({ to: `/help${passage.href}`, label: passage.title }))
     if (aiMode !== 'off') {
-      const result = await aiService.askHelp(text, getLanguage(), passages.map(({ id, title, text: body }) => ({ id, title, text: body }))).catch(() => null)
+      // general: a pet question Help does not answer gets labelled general advice (D17).
+      const result = await aiService.askHelp(text, getLanguage(), passages.map(({ id, title, text: body }) => ({ id, title, text: body })), true).catch(() => null)
       if (result?.basis === 'ai' && result.answer) {
+        if (result.kind === 'general') return { text: result.answer, actions: nextSteps, note: t('assistant.generalNote') }
+        if (result.kind === 'off_topic' || result.kind === 'not_covered') return { text: result.answer, actions: nextSteps }
         return { text: result.answer, actions: links(result.sources), note: t('assistant.aiNote') }
       }
     }
+    if (passages.length === 0) return { text: t('assistant.notCovered'), actions: nextSteps }
     const top = passages.slice(0, 2)
     return { text: `${top[0].text}`, actions: links(top.map((passage) => passage.id)), note: t('assistant.fromHelp') }
   }

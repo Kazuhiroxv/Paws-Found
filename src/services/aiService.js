@@ -45,8 +45,8 @@ export async function ask(question) {
  * The Help assistant: a question plus the Help passages the page chose for it.
  * Open to visitors; the server answers only from those passages.
  */
-export async function askHelp(question, language, passages) {
-  const payload = await apiFetch('/ai/help', { method: 'POST', body: JSON.stringify({ question, language, passages }) })
+export async function askHelp(question, language, passages, general = false) {
+  const payload = await apiFetch('/ai/help', { method: 'POST', body: JSON.stringify({ question, language, passages, general }) })
   return payload.data
 }
 

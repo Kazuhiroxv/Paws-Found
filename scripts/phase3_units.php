@@ -401,6 +401,20 @@ check('SMS-A4', 'A real text is POST /message with Basic auth, textMessage.text 
     && ($req['body']['phoneNumbers'] ?? null) === ['+639175550101'] && str_starts_with($req['body']['textMessage']['text'] ?? '', 'Paws&Found:'),
     json_encode([$sent, $req['path'] ?? null]));
 
+// ---- HLP-G: Ask Paws general advice (help_assistant.php, 5 Dec 2026) -------
+require_once '/app/api/help_assistant.php';
+$ids = ['matching-score', 'account-locked'];
+$v = help_general_validate(['answer' => 'From Help.', 'kind' => 'help', 'sources' => ['matching-score', 'made-up']], $ids);
+check('HLP-G1', 'A Help answer keeps only sources that were sent', $v['kind'] === 'help' && $v['covered'] === true && $v['sources'] === ['matching-score']);
+$v = help_general_validate(['answer' => 'Sounds right.', 'kind' => 'help', 'sources' => ['made-up']], $ids);
+check('HLP-G2', 'An answer that cites no Help passage is not presented as from Help', $v['kind'] === 'general' && $v['covered'] === false && $v['sources'] === []);
+$v = help_general_validate(['answer' => 'Keep the gate closed.', 'kind' => 'general', 'sources' => ['matching-score']], $ids);
+check('HLP-G3', 'General advice and site questions Help does not cover carry no Help links',
+    $v['sources'] === [] && help_general_validate(['answer' => 'Not in Help.', 'kind' => 'not_covered', 'sources' => []], $ids)['kind'] === 'not_covered');
+check('HLP-G4', 'An unknown kind or an empty answer is refused',
+    help_general_validate(['answer' => 'x', 'kind' => 'diagnosis', 'sources' => []], $ids) === null
+    && help_general_validate(['answer' => '', 'kind' => 'general', 'sources' => []], $ids) === null);
+
 // ---- DRA-R: the draft's word rules (found in the live check, 3 Dec 2026) --
 $d1 = ai_draft_rules('May nakita akong brown na aso malapit sa SM Makati, may pulang collar', '2026-12-03');
 $d2 = ai_draft_rules('itim at puting pusa, red harness', '2026-12-03');
