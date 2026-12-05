@@ -193,6 +193,18 @@ function mail_capture(string $toAddress, string $subject, string $html, string $
 {
     $directory = MAIL_CAPTURE_DIR;
 
+    // Only an absolute path for THIS operating system. A Windows path such as
+    // C:/Users/.../Temp/... handed to the Linux API container is relative there:
+    // mkdir() built it under /app/api, and the Windows bind mount turned the
+    // colon into U+F03A, leaving captured tokens in an untracked folder in the
+    // repository. Refuse it loudly instead of writing somewhere nobody looks.
+    $absolute = PHP_OS_FAMILY === 'Windows'
+        ? preg_match('#^([A-Za-z]:[\\\\/]|[\\\\/]{2})#', $directory) === 1
+        : str_starts_with($directory, '/');
+    if (!$absolute) {
+        throw new MailFailure('MAIL_CAPTURE_DIR is not an absolute path on this server.');
+    }
+
     if (!is_dir($directory) && !mkdir($directory, 0770, true) && !is_dir($directory)) {
         throw new MailFailure('Could not write the captured message.');
     }

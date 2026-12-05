@@ -17,6 +17,8 @@ export default {
       '<b>Tinatayang lokasyon lang ang ipinapakita.</b> Barangay ang itinuturo ng report, hindi ang mismong pintuan mo.',
     password:
       '<b>Hindi kailanman iniimbak ang password mo.</b> Isang one-way hash lang nito ang iniimbak, na hindi kayang basahin pabalik ninuman — kami man.',
+    ai:
+      '<b>Nagmumungkahi lang ang AI.</b> Kung gagamitin mo ang mga AI feature, ipinapadala ang larawan o mga salita mo sa isang AI service sa labas, at ikinukumpara ng isa ang mga nakalathalang larawan. Tao pa rin ang nagpapasya sa anumang mahalaga.',
     activity:
       '<b>Itinatala ang ginagawa mo habang naka-sign in</b> — ang mga pag-sign in mo, ang network address at browser na pinanggalingan nito, ang mga pahinang binubuksan mo at ang mahahalagang bagay na ginagawa mo, kasama ang oras. Para ito sa seguridad at para masagot kung ano ang nangyari sa isang account. Hindi itinatala ang pagba-browse nang hindi naka-sign in.',
   },
@@ -43,6 +45,9 @@ export default {
       'Kung aling mga update ang gusto mong maabisuhan.',
       'Isang rekord ng mga pag-sign in, mga bigong pag-sign in, at mga pagbabago sa account mo — kasama ang petsa, oras at ang network address na pinanggalingan ng kahilingan. Ito ang nagpapahintulot sa aming makilala ang account na na-lock dahil sa tatlong maling password mula sa account na pinapasok ng iba.',
       'Isang rekord ng bawat session habang naka-sign in: kung kailan ito nagsimula, kung kailan huling ginamit at kung kailan natapos (at kung bakit — nag-sign out, nag-time out, tinapos dahil sa pagpapalit ng password), ang network (IP) address na pinanggalingan nito, at ang paglalarawan ng browser mo sa sarili nito — ang "user agent" nito, na nagsasabi ng browser at operating system. Wala nang ibang kinokolekta tungkol sa device mo.',
+      'Kung bubuksan mo ang text alerts: ginagamit ang numero mo para ipadala ang mga ito, at itinatago ang mga salita ng bawat text, ang oras nito at ang huling apat na digit ng numero, para makita mo sa profile mo kung ano ang naipadala.',
+      'Kung bubuksan mo ang alerts sa isang device: ang address na ibinibigay ng push service ng device na iyon. Walang laman ang mga alert; sinasabihan lang nito ang device na tumingin sa Paws&Found.',
+      'Kung magse-save ka ng paghahanap: ang mga filter na pinili mo, para masabihan ka tungkol sa mga bagong report na tugma sa mga ito.',
       'Habang naka-sign in ka: ang address ng bawat pahina ng Paws&Found na binubuksan mo, at ang mahahalagang bagay na ginagawa mo — pag-save ng draft, pagpasa, pag-edit o pagsasara ng report, mga desisyon sa pagsusuri at pagtutugma, mga flag at moderasyon, mga pagbabago sa profile at account, pagbasa ng mga abiso — bawat isa ay may petsa, oras at IP address.',
     ],
     note:
@@ -81,9 +86,20 @@ export default {
   matching: {
     title: 'Paano gumagana ang matching, at ang ginagawa nito nang mag-isa',
     body: [
-      'Kinukumpara ng Paws&Found ang bawat bagong report sa mga report na naka-file na, at nagmumungkahi ng mga maaaring iisang hayop. Aritmetika ang paghahambing, hindi paghuhusga: binibigyan nito ng puntos ang uri ng hayop, lahi, kulay, laki, ang layo ng dalawang lokasyon at ang agwat ng dalawang petsa, at pinagsasama-sama ang mga ito. Walang artificial intelligence dito at walang larawang sinusuri — para sa mga tao ang mga larawan, at mga tao lang ang tumitingin sa mga ito.',
+      'Kinukumpara ng Paws&Found ang bawat bagong report sa mga report na naka-file na, at nagmumungkahi ng mga maaaring iisang hayop. Aritmetika ang match score, hindi paghuhusga: pinagsasama nito ang mga puntos para sa uri ng hayop, lahi, kulay, laki, layo ng dalawang lokasyon at layo ng dalawang petsa. Walang artificial intelligence na nagpapasya rito. Sa tabi nito, maaaring may ipakitang “visual similarity”, mula sa paghahambing ng mga nakalathalang larawan (tingnan ang “Tulong mula sa AI” sa ibaba). Hindi ito kailanman idinadagdag sa score.',
       'Mungkahi lang ang isang mungkahi. <b>Walang awtomatikong napagpapasyahan tungkol sa iyo.</b> Hindi binabago ng posibleng tugma ang report mo, hindi nito inilalabas ang mga detalye ng pakikipag-ugnayan mo, at hindi nito sinasabi sa sinuman na kanila ang alaga. Kailangang may taong magbukas nito, may taong mag-claim nito, at kailangan itong beripikahin ng isang Pet Coordinator bago may mangyari.',
       'Ipinapakita ng bawat mungkahi ang mga dahilan nito at ang nakuhang puntos sa bawat isa, para makita mo kung bakit inakala ng sistema na sulit paghambingin ang dalawang report — at para makatutol ka.',
+    ],
+  },
+  ai: {
+    title: 'Tulong mula sa AI, at kung ano ang ipinapadala rito',
+    body: [
+      'May ilang feature na gumagamit ng artificial intelligence. Nagmumungkahi lang ang bawat isa: wala itong pinupunan nang kusa, walang inilalathala, walang tinatanggihan, at hindi kailanman nagpapasya na iyo ang isang hayop. Tao palagi ang nagpapasya, at gumagana pa rin ang bawat feature kahit naka-off ang AI.',
+      '<b>Ang mga salita at larawan mo.</b> Kung hihingi ka ng mungkahi sa report form, ipinapadala sa Gemini service ng Google ang pangunahing larawan mo (inalis na ang location data nito) at ang mga salitang tinype mo. Kung maghahanap ka ayon sa kahulugan, magtatanong sa Help assistant o gagamit ng Ask Paws, ipinapadala rin doon ang pangungusap na tinype mo. Ang mga tanong ng Pet Coordinator sa reporting assistant ay ipinapadala kasama ang mga bilang na sumasagot dito, hindi kailanman ang mga pangalan o detalye ng pakikipag-ugnayan.',
+      '<b>Mga nakalathalang larawan.</b> Kapag nailathala na ang isang report, ipinapadala ang mga larawan nito sa Voyage AI, na ginagawang listahan ng mga numero ang bawat isa para makapagmungkahi ng mga report na magkamukha. Hindi kailanman ipinapadala ang isang larawan habang naghihintay pa ng review ang report nito. Kapag nakita ng pet check sa device mo ang hayop, kina-crop muna ang larawan sa hayop.',
+      '<b>Sa device mo lang.</b> Tumatakbo sa sarili mong device ang pet check sa photo step (“Mukhang aso”). Hindi ipinapadala kahit saan ang larawan para rito.',
+      '<b>Ang itinatago namin.</b> Isang rekord ng bawat AI request: aling feature, aling service, gaano katagal at kung gumana ito, pero hindi ang mga salita o larawan mo. Maaaring itago nang ilang panahon ang isang mungkahi para hindi na maipadala ulit ang parehong tanong. Itinatago kasama ng larawan ang mga numerong ginawa mula sa isang nakalathalang larawan.',
+      'Habang student project pa ang Paws&Found, ginagamit ang mga service na ito sa kanilang libreng tier. Sa ilalim ng mga tuntuning iyon, maaaring gamitin ng mga provider ang ipinapadala sa kanila para pagandahin ang kanilang mga produkto, kaya huwag isulat sa paglalarawan ang anumang ayaw mong maibahagi sa ganoong paraan.',
     ],
   },
   keep: {

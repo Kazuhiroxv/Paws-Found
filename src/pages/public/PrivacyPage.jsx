@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lock, MapPin, ScrollText } from 'lucide-react'
+import { Eye, EyeOff, Lock, MapPin, ScrollText, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { ProseList, ProseSection, ReadingLayout } from '@/components/ProseSection'
 import { PROJECT_CONTACT_EMAIL } from '@/constants'
@@ -18,7 +18,7 @@ import { Rich } from '@/i18n/Rich'
  * the acknowledgement message, neither of which changes what is collected,
  * shown or kept (docs/DECISIONS.md).
  */
-export const PRIVACY_NOTICE_VERSION = '2026-10-03'
+export const PRIVACY_NOTICE_VERSION = '2026-12-05'
 
 /** Bold and italic inside a sentence, as the dictionary marks them. */
 const EMPHASIS = {
@@ -32,6 +32,7 @@ const SHORT_VERSION = [
   ['location', MapPin],
   ['password', Lock],
   ['activity', ScrollText],
+  ['ai', Sparkles],
 ]
 
 /**
@@ -50,7 +51,7 @@ const SHORT_VERSION = [
  * notice is a translation of this one, not a second policy.
  */
 /** The sections in page order, for the "On this page" list. */
-const SECTION_KEYS = ['collect', 'why', 'public', 'inside', 'matching', 'keep', 'rights', 'who', 'changes']
+const SECTION_KEYS = ['collect', 'why', 'public', 'inside', 'matching', 'ai', 'keep', 'rights', 'who', 'changes']
 
 export function PrivacyPage() {
   return (
@@ -105,6 +106,11 @@ export function PrivacyPage() {
 
       <ProseSection id="privacy-matching" title={t('privacy.matching.title')}>
         <Paragraphs k="privacy.matching.body" />
+      </ProseSection>
+
+      {/* V2 (5 Dec 2026): what each AI feature sends, to whom, and what is kept. */}
+      <ProseSection id="privacy-ai" title={t('privacy.ai.title')}>
+        <Paragraphs k="privacy.ai.body" />
       </ProseSection>
 
       <ProseSection id="privacy-keep" title={t('privacy.keep.title')}>

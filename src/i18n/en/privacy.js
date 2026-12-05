@@ -16,6 +16,8 @@ export default {
     location: '<b>Locations are approximate.</b> A report points at a barangay, not at your front door.',
     password:
       '<b>Your password is never stored.</b> Only a one-way hash of it is, which nobody — including us — can read back.',
+    ai:
+      '<b>AI only suggests.</b> If you use the AI features, your photo or words are sent to an outside AI service, and published photographs are compared by one. A person always decides anything that matters.',
     activity:
       '<b>What you do while signed in is recorded</b> — your sign-ins, the network address and browser they came from, the pages you open and the important things you do, with the time. It is for security and for answering what happened to an account. Browsing without signing in is not recorded.',
   },
@@ -42,6 +44,9 @@ export default {
       'Which updates you want to be told about.',
       'A record of sign-ins, failed sign-ins, and changes made to your account — including the date, time and the network address the request came from. This is what lets us tell an account being locked after three wrong passwords from an account being broken into.',
       'A record of each signed-in session: when it started, when it was last used and when it ended (and why — signed out, timed out, ended by a password change), the network (IP) address it came from, and the description your browser gives of itself — its "user agent", which names the browser and operating system. Nothing else about your device is collected.',
+      'If you turn on text alerts: your phone number is used to send them, and each text’s words, its time and the last four digits of the number are kept, so you can see on your profile what was sent.',
+      'If you turn on alerts on a device: the address that device’s push service gives for it. The alerts carry no content; they only tell the device to check Paws&Found.',
+      'If you save a search: the filters you chose, so you can be told about new reports that fit them.',
       'While you are signed in: the address of each Paws&Found page you open, and the important things you do — saving a draft, submitting, editing or closing a report, review and matching decisions, flags and moderation, profile and account changes, reading notifications — each with the date, time and IP address.',
     ],
     note:
@@ -80,9 +85,20 @@ export default {
   matching: {
     title: 'How matching works, and what it does on its own',
     body: [
-      'Paws&Found compares every new report against the reports already filed and suggests the ones that might be the same animal. The comparison is arithmetic, not judgement: it scores species, breed, colour, size, how far apart the two locations are and how far apart the two dates are, and adds the parts up. There is no artificial intelligence in it and no photograph is analysed — the pictures are for people to look at, and only people look at them.',
+      'Paws&Found compares every new report against the reports already filed and suggests the ones that might be the same animal. The match score is arithmetic, not judgement: it adds up points for species, breed, colour, size, how far apart the two locations are and how far apart the two dates are. No artificial intelligence decides it. Beside it, a “visual similarity” figure may be shown, from comparing the published photographs (see “Help from AI” below). That figure is never added into the score.',
       'A suggestion is only a suggestion. <b>Nothing is decided about you automatically.</b> A possible match does not change your report, does not release your contact details, and does not tell anyone the pet is theirs. A person has to open it, a person has to claim it, and a Pet Coordinator has to verify it before anything happens.',
       'Every suggestion shows the reasons it was made and what it scored on each, so you can see why the system thought two reports were worth comparing — and disagree with it.',
+    ],
+  },
+  ai: {
+    title: 'Help from AI, and what it is sent',
+    body: [
+      'Some features use artificial intelligence. Each one only suggests: it fills nothing in by itself, publishes nothing, rejects nothing and never decides that a pet is yours. A person always decides, and every feature still works with the AI switched off.',
+      '<b>Your words and photos.</b> If you ask for suggestions on the report form, your main photograph (with its location data removed) and the words you typed are sent to Google’s Gemini service. If you search by meaning, ask the Help assistant or use Ask Paws, the sentence you typed is sent there too. A Pet Coordinator’s questions to the reporting assistant are sent with the counts that answer them, never names or contact details.',
+      '<b>Published photographs.</b> Once a report is published, its photographs are sent to Voyage AI, which turns each one into a list of numbers so that similar-looking reports can be suggested. A photograph is never sent while its report is waiting for review. When the pet check on your device found the animal, the photograph is cropped to it first.',
+      '<b>On your device only.</b> The pet check on the photo step (“Looks like a dog”) runs on your own device. The photo is not sent anywhere for it.',
+      '<b>What we keep.</b> A record of each AI request: which feature, which service, how long it took and whether it worked, but not your words or your photo. A suggestion may be kept for a while so that the same question is not sent twice. The numbers made from a published photograph are kept with it.',
+      'While Paws&Found is a student project, these services are used on their free tiers. Under those terms the providers may use what is sent to them to improve their products, so do not write anything in a description that you would not want shared that way.',
     ],
   },
   keep: {

@@ -10,6 +10,13 @@
  * detector) each photo is cut to its box first (visual_crop; 5 Dec 2026) and
  * vectors go to <folder>/.vectors-crop.json; a photo without a box stays whole.
  *
+ * Learned hint bar (5 Dec 2026): every pair of photos of the same species (a
+ * `species` column in labels.csv; without it, every pair) is treated as a
+ * coordinator's decision, confirmed when both show the same animal and
+ * rejected otherwise, and given to the site's own visual_hint_learned(). The
+ * result shows the bar it would learn, and how often pairs at or above that
+ * bar really were the same animal.
+ *
  * <folder> holds the photos and labels.csv with a header and at least
  * `file,animal_id` (the format of the planned consented set,
  * docs/v2/evaluation/README.md). Every photo is a query once; the gallery is
@@ -44,9 +51,11 @@ if (AI_MODE !== 'live' || VOYAGE_API_KEY === '') {
 $rows = array_map('str_getcsv', file("{$folder}/labels.csv", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
 $head = array_shift($rows);
 $photos = [];   // file => animal
+$species = [];  // file => species, when labels.csv has the column
 foreach ($rows as $r) {
     $r = array_combine($head, array_pad($r, count($head), ''));
     $photos[$r['file']] = $r['animal_id'];
+    $species[$r['file']] = $r['species'] ?? '';
 }
 
 $cacheFile = $boxes === null ? "{$folder}/.vectors.json" : "{$folder}/.vectors-crop.json";
@@ -135,7 +144,24 @@ foreach ($models as $name => $vectors) {
             $misses[] = "{$q} -> {$ranked[0]}";
         }
     }
+    // The pairs a coordinator could have decided: same species only, as the
+    // rule filter would allow; the label says what the right decision was.
+    $decisions = [];
+    $files = array_keys($photos);
+    foreach ($files as $i => $a) {
+        foreach (array_slice($files, $i + 1) as $b) {
+            if ($species[$a] === $species[$b]) {
+                $decisions[] = ['similarity' => (int) round(ai_cosine($vectors[$a], $vectors[$b]) * 100),
+                                'confirmed' => $photos[$a] === $photos[$b]];
+            }
+        }
+    }
+    $learned = visual_hint_learned($decisions);
+    $atBar = array_filter($decisions, fn ($d) => $d['similarity'] >= $learned['bar']);
+    $learned['pairs_at_or_above_bar'] = count($atBar);
+    $learned['same_animal_at_or_above_bar'] = count(array_filter($atBar, fn ($d) => $d['confirmed']));
     $result['models'][$name] = [
+        'learned_hint_bar' => $learned,
         'queries' => $queries,
         'top1' => "{$top1}/{$queries}", 'top3' => "{$top3}/{$queries}",
         'same_animal_mean' => round(array_sum($same) / max(1, count($same)) * 100, 1),

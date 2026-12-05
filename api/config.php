@@ -440,8 +440,10 @@ function config_problems(): array
 }
 
 // Changed on 2026-10-03 (Correction 5): the notice now says what the session
-// and activity logs record. See src/pages/public/PrivacyPage.jsx.
-defined('PRIVACY_NOTICE_VERSION') || define('PRIVACY_NOTICE_VERSION', '2026-10-03');
+// and activity logs record. Changed on 2026-12-05 (V2): it says which features
+// use AI and what they send, corrects "no photograph is analysed", and covers
+// texts, device alerts and saved searches. See src/pages/public/PrivacyPage.jsx.
+defined('PRIVACY_NOTICE_VERSION') || define('PRIVACY_NOTICE_VERSION', '2026-12-05');
 
 /**
  * The matching trace: one server-log line per filing with the candidates, their

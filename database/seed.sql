@@ -68,20 +68,20 @@ INSERT INTO privacy_consents (user_id, notice_version, consented_at) VALUES
   (9, '2026-09-23', '2026-02-10 01:05:00'),
   (10, '2026-09-23', '2026-01-05 00:30:00');
 
--- And each account's agreement to the current notice (2026-10-03), so the
+-- And each account's agreement to the current notice (2026-12-05), so the
 -- demonstration accounts are not stopped by the Privacy Notice dialog. The
 -- privacy tests take one account back to the older agreement themselves.
 INSERT INTO privacy_consents (user_id, notice_version, consented_at) VALUES
-  (1, '2026-10-03', '2026-10-04 09:10:00'),
-  (2, '2026-10-03', '2026-10-04 09:11:00'),
-  (3, '2026-10-03', '2026-10-04 09:12:00'),
-  (4, '2026-10-03', '2026-10-04 09:13:00'),
-  (5, '2026-10-03', '2026-10-04 09:14:00'),
-  (6, '2026-10-03', '2026-10-04 09:15:00'),
-  (7, '2026-10-03', '2026-10-04 09:16:00'),
-  (8, '2026-10-03', '2026-10-04 09:17:00'),
-  (9, '2026-10-03', '2026-10-04 09:18:00'),
-  (10, '2026-10-03', '2026-10-04 09:19:00');
+  (1, '2026-12-05', '2026-12-05 09:10:00'),
+  (2, '2026-12-05', '2026-12-05 09:11:00'),
+  (3, '2026-12-05', '2026-12-05 09:12:00'),
+  (4, '2026-12-05', '2026-12-05 09:13:00'),
+  (5, '2026-12-05', '2026-12-05 09:14:00'),
+  (6, '2026-12-05', '2026-12-05 09:15:00'),
+  (7, '2026-12-05', '2026-12-05 09:16:00'),
+  (8, '2026-12-05', '2026-12-05 09:17:00'),
+  (9, '2026-12-05', '2026-12-05 09:18:00'),
+  (10, '2026-12-05', '2026-12-05 09:19:00');
 
 -- One location per report. Coordinates are barangay-level (approximate).
 INSERT INTO locations (location_id, label, city, province, city_code, latitude, longitude, `precision`) VALUES
@@ -155,40 +155,40 @@ INSERT INTO pet_reports (report_id, user_id, category_id, breed_id, location_id,
 
 -- 33 photographs. report-009 has none: the scam report was filed
 -- without one, which is part of why it was flagged.
-INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo) VALUES
-  (1, 'pet-001-milo-1.jpg', 'Small brown Shih Tzu with a white chest patch, sitting on a tiled floor', TRUE),
-  (1, 'pet-001-milo-2.jpg', 'Close-up of the same brown Shih Tzu showing his slightly bent left ear', FALSE),
-  (2, 'pet-002-dog.jpg', 'Small brown Shih Tzu with a red collar, photographed on a doormat', TRUE),
-  (3, 'pet-003-kitkat.jpg', 'Orange tabby cat with a short kinked tail, resting on a windowsill', TRUE),
-  (4, 'pet-004-cat.jpg', 'Thin orange and white cat sitting beside a garage door at night', TRUE),
-  (5, 'pet-005-bantay.jpg', 'Large black and tan native dog standing in a yard', TRUE),
-  (6, 'pet-006-bird.jpg', 'Green lovebird with a peach-coloured face perched inside a wire cage', TRUE),
-  (7, 'pet-007-mochi.jpg', 'Long-haired white Persian cat wearing a blue collar', TRUE),
-  (10, 'pet-010-cat.jpg', 'Long-haired white cat with a matted coat sitting on a folded towel', TRUE),
-  (8, 'pet-008-coco.jpg', 'Tricolour beagle with floppy ears sitting on grass', TRUE),
-  (11, 'pet-011-nala.jpg', 'Large cream-coloured Labrador wearing a blue collar', TRUE),
-  (12, 'pet-012-dog.jpg', 'Cream-coloured Labrador lying on a blanket in a garage', TRUE),
-  (13, 'pet-013-ming.jpg', 'Young white and grey cat with one pale blue eye', TRUE),
-  (14, 'pet-014-brownie.jpg', 'Brown native dog with a white blaze on its muzzle', TRUE),
-  (15, 'pet-015-cat.jpg', 'Long-haired grey Persian cat with a matted coat', TRUE),
-  (16, 'pet-016-bunbun.jpg', 'White lop-eared rabbit with brown patches around its eyes', TRUE),
-  (17, 'pet-017-dog.jpg', 'Small tan Chihuahua wearing a knitted red sweater', TRUE),
-  (18, 'pet-018-simba.jpg', 'Elderly golden retriever with a greying muzzle', TRUE),
-  (19, 'pet-019-bird.jpg', 'Grey cockatiel with a yellow crest and orange cheek patches', TRUE),
-  (20, 'pet-020-miso.jpg', 'Siamese cat with a cream body and dark brown face', TRUE),
-  (21, 'pet-021-dog.jpg', 'Thin black native dog with a white chest', TRUE),
-  (22, 'pet-022-cookie.jpg', 'Small fluffy orange Pomeranian with a pink collar', TRUE),
-  (23, 'pet-023-cat.jpg', 'Grey tabby cat with a notched right ear', TRUE),
-  (24, 'pet-024-tabby.jpg', 'Large brown tabby cat with a missing left ear tip', TRUE),
-  (9, 'pet-009-rex.png', 'Large black and tan dog with upright ears and a long muzzle, lying on a concrete driveway beside potted plants', TRUE),
-  (25, 'pet-025-chico.png', 'Brown Aspin with a white blaze down the muzzle, a white chest and white front socks, standing in a concrete alley beside potted plants', TRUE),
-  (26, 'pet-026-dog.png', 'Brown and white Aspin seen from its left side on a residential street, with a white face stripe, white paws and a curled tail', TRUE),
-  (27, 'pet-027-pilo.png', 'Orange tabby cat with a white chin, chest and front paws, sitting on a concrete step beside a potted plant', TRUE),
-  (28, 'pet-028-cat.png', 'Long-haired grey and white cat wearing a blue collar, standing on a concrete path with its bushy tail raised', TRUE),
-  (29, 'pet-029-sabel.png', 'Tricolour beagle with a white-tipped tail, wearing a red collar with a small brass bell, standing on grass', TRUE),
-  (30, 'pet-030-rabbit.png', 'White lop-eared rabbit with grey ears and a grey patch over one eye, sitting inside a wire cage', TRUE),
-  (31, 'pet-031-tuna.png', 'Cream Persian cat with a flat face and a thick ruff, its body coat clipped short, sitting on a concrete floor', TRUE),
-  (32, 'pet-032-dog.png', 'Small white and grey shih tzu with a badly matted coat, standing on a damp concrete path', TRUE);
+INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo, pet_box) VALUES
+  (1, 'pet-001-milo-1.jpg', 'Small brown Shih Tzu with a white chest patch, sitting on a tiled floor', TRUE, '0.0350,0.0756,0.7275,0.8478'),
+  (1, 'pet-001-milo-2.jpg', 'Close-up of the same brown Shih Tzu showing his slightly bent left ear', FALSE, '0.0000,0.0500,0.8650,0.9333'),
+  (2, 'pet-002-dog.jpg', 'Small brown Shih Tzu with a red collar, photographed on a doormat', TRUE, '0.1642,0.0911,0.6125,0.8156'),
+  (3, 'pet-003-kitkat.jpg', 'Orange tabby cat with a short kinked tail, resting on a windowsill', TRUE, '0.1592,0.0544,0.5350,0.8311'),
+  (4, 'pet-004-cat.jpg', 'Thin orange and white cat sitting beside a garage door at night', TRUE, '0.2733,0.1389,0.5333,0.7111'),
+  (5, 'pet-005-bantay.jpg', 'Large black and tan native dog standing in a yard', TRUE, '0.0633,0.1778,0.7850,0.8156'),
+  (6, 'pet-006-bird.jpg', 'Green lovebird with a peach-coloured face perched inside a wire cage', TRUE, '0.4300,0.1856,0.1817,0.4933'),
+  (7, 'pet-007-mochi.jpg', 'Long-haired white Persian cat wearing a blue collar', TRUE, '0.2117,0.0778,0.7567,0.9167'),
+  (10, 'pet-010-cat.jpg', 'Long-haired white cat with a matted coat sitting on a folded towel', TRUE, '0.2450,0.2289,0.5542,0.5133'),
+  (8, 'pet-008-coco.jpg', 'Tricolour beagle with floppy ears sitting on grass', TRUE, '0.2075,0.0922,0.6125,0.7844'),
+  (11, 'pet-011-nala.jpg', 'Large cream-coloured Labrador wearing a blue collar', TRUE, '0.2475,0.1156,0.5242,0.8489'),
+  (12, 'pet-012-dog.jpg', 'Cream-coloured Labrador lying on a blanket in a garage', TRUE, '0.1267,0.3111,0.8317,0.5778'),
+  (13, 'pet-013-ming.jpg', 'Young white and grey cat with one pale blue eye', TRUE, '0.1858,0.1956,0.6725,0.6989'),
+  (14, 'pet-014-brownie.jpg', 'Brown native dog with a white blaze on its muzzle', TRUE, '0.3283,0.1156,0.4242,0.8644'),
+  (15, 'pet-015-cat.jpg', 'Long-haired grey Persian cat with a matted coat', TRUE, '0.2225,0.1589,0.6000,0.7256'),
+  (16, 'pet-016-bunbun.jpg', 'White lop-eared rabbit with brown patches around its eyes', TRUE, '0.1925,0.0922,0.5567,0.7844'),
+  (17, 'pet-017-dog.jpg', 'Small tan Chihuahua wearing a knitted red sweater', TRUE, NULL),
+  (18, 'pet-018-simba.jpg', 'Elderly golden retriever with a greying muzzle', TRUE, '0.1967,0.1722,0.4758,0.8167'),
+  (19, 'pet-019-bird.jpg', 'Grey cockatiel with a yellow crest and orange cheek patches', TRUE, '0.3000,0.1744,0.3633,0.6733'),
+  (20, 'pet-020-miso.jpg', 'Siamese cat with a cream body and dark brown face', TRUE, '0.1458,0.2111,0.6975,0.4578'),
+  (21, 'pet-021-dog.jpg', 'Thin black native dog with a white chest', TRUE, '0.2767,0.1311,0.4942,0.8011'),
+  (22, 'pet-022-cookie.jpg', 'Small fluffy orange Pomeranian with a pink collar', TRUE, '0.1758,0.1322,0.5650,0.6711'),
+  (23, 'pet-023-cat.jpg', 'Grey tabby cat with a notched right ear', TRUE, '0.0000,0.0278,0.9808,0.9433'),
+  (24, 'pet-024-tabby.jpg', 'Large brown tabby cat with a missing left ear tip', TRUE, '0.2900,0.2944,0.3050,0.2333'),
+  (9, 'pet-009-rex.png', 'Large black and tan dog with upright ears and a long muzzle, lying on a concrete driveway beside potted plants', TRUE, '0.0163,0.1478,0.9543,0.7553'),
+  (25, 'pet-025-chico.png', 'Brown Aspin with a white blaze down the muzzle, a white chest and white front socks, standing in a concrete alley beside potted plants', TRUE, '0.2838,0.0525,0.5345,0.9346'),
+  (26, 'pet-026-dog.png', 'Brown and white Aspin seen from its left side on a residential street, with a white face stripe, white paws and a curled tail', TRUE, '0.1285,0.0617,0.7134,0.9328'),
+  (27, 'pet-027-pilo.png', 'Orange tabby cat with a white chin, chest and front paws, sitting on a concrete step beside a potted plant', TRUE, '0.2804,0.0239,0.5035,0.9512'),
+  (28, 'pet-028-cat.png', 'Long-haired grey and white cat wearing a blue collar, standing on a concrete path with its bushy tail raised', TRUE, '0.1402,0.0138,0.6982,0.9715'),
+  (29, 'pet-029-sabel.png', 'Tricolour beagle with a white-tipped tail, wearing a red collar with a small brass bell, standing on grass', TRUE, '0.2044,0.0820,0.6105,0.9171'),
+  (30, 'pet-030-rabbit.png', 'White lop-eared rabbit with grey ears and a grey patch over one eye, sitting inside a wire cage', TRUE, '0.5352,0.2799,0.2286,0.5230'),
+  (31, 'pet-031-tuna.png', 'Cream Persian cat with a flat face and a thick ruff, its body coat clipped short, sitting on a concrete floor', TRUE, '0.0214,0.1197,0.8419,0.8738'),
+  (32, 'pet-032-dog.png', 'Small white and grey shih tzu with a badly matted coat, standing on a damp concrete path', TRUE, '0.1616,0.1989,0.3239,0.6234');
 
 -- Possible pairings, with the score the matching algorithm produced.
 INSERT INTO match_claims (match_id, lost_report_id, found_report_id, submitted_by_user_id, reviewed_by_user_id, match_score, match_status, proof_notes, staff_notes, created_at, updated_at) VALUES

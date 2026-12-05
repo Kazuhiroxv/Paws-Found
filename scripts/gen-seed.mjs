@@ -186,13 +186,13 @@ L.push(users.map((u, i) =>
   `  (${i + 1}, '2026-09-23', ${ts(u.createdAt) === 'NULL' ? 'CURRENT_TIMESTAMP' : ts(u.createdAt)})`
 ).join(',\n') + ';')
 L.push('')
-// And the agreement to the current notice (2026-10-03), given the morning after
+// And the agreement to the current notice (2026-12-05), given the morning after
 // it took effect, so the Privacy Notice dialog does not stop the demo accounts.
-L.push("-- And each account's agreement to the current notice (2026-10-03), so the")
+L.push("-- And each account's agreement to the current notice (2026-12-05), so the")
 L.push('-- demonstration accounts are not stopped by the Privacy Notice dialog. The')
 L.push('-- privacy tests take one account back to the older agreement themselves.')
 L.push('INSERT INTO privacy_consents (user_id, notice_version, consented_at) VALUES')
-L.push(users.map((u, i) => `  (${i + 1}, '2026-10-03', '2026-10-04 09:${String(10 + i).padStart(2, '0')}:00')`).join(',\n') + ';')
+L.push(users.map((u, i) => `  (${i + 1}, '2026-12-05', '2026-12-05 09:${String(10 + i).padStart(2, '0')}:00')`).join(',\n') + ';')
 L.push('')
 
 // The PSGC code of each report's city (migration 009), found the way the
@@ -250,19 +250,57 @@ L.push(petReports.map((r) => {
 }).join(',\n') + ';')
 L.push('')
 
+// Where the in-browser pet detector saw the animal in each seed photo (x,y,width,height as
+// fractions; D18). Measured once with src/utils/petDetector.js on 5 Dec 2026; a photo it
+// found nothing in is left out and stays whole.
+const PET_BOXES = {
+  'pet-001-milo-1.jpg': '0.0350,0.0756,0.7275,0.8478',
+  'pet-001-milo-2.jpg': '0.0000,0.0500,0.8650,0.9333',
+  'pet-002-dog.jpg': '0.1642,0.0911,0.6125,0.8156',
+  'pet-003-kitkat.jpg': '0.1592,0.0544,0.5350,0.8311',
+  'pet-004-cat.jpg': '0.2733,0.1389,0.5333,0.7111',
+  'pet-005-bantay.jpg': '0.0633,0.1778,0.7850,0.8156',
+  'pet-006-bird.jpg': '0.4300,0.1856,0.1817,0.4933',
+  'pet-007-mochi.jpg': '0.2117,0.0778,0.7567,0.9167',
+  'pet-010-cat.jpg': '0.2450,0.2289,0.5542,0.5133',
+  'pet-008-coco.jpg': '0.2075,0.0922,0.6125,0.7844',
+  'pet-011-nala.jpg': '0.2475,0.1156,0.5242,0.8489',
+  'pet-012-dog.jpg': '0.1267,0.3111,0.8317,0.5778',
+  'pet-013-ming.jpg': '0.1858,0.1956,0.6725,0.6989',
+  'pet-014-brownie.jpg': '0.3283,0.1156,0.4242,0.8644',
+  'pet-015-cat.jpg': '0.2225,0.1589,0.6000,0.7256',
+  'pet-016-bunbun.jpg': '0.1925,0.0922,0.5567,0.7844',
+  'pet-018-simba.jpg': '0.1967,0.1722,0.4758,0.8167',
+  'pet-019-bird.jpg': '0.3000,0.1744,0.3633,0.6733',
+  'pet-020-miso.jpg': '0.1458,0.2111,0.6975,0.4578',
+  'pet-021-dog.jpg': '0.2767,0.1311,0.4942,0.8011',
+  'pet-022-cookie.jpg': '0.1758,0.1322,0.5650,0.6711',
+  'pet-023-cat.jpg': '0.0000,0.0278,0.9808,0.9433',
+  'pet-024-tabby.jpg': '0.2900,0.2944,0.3050,0.2333',
+  'pet-009-rex.png': '0.0163,0.1478,0.9543,0.7553',
+  'pet-025-chico.png': '0.2838,0.0525,0.5345,0.9346',
+  'pet-026-dog.png': '0.1285,0.0617,0.7134,0.9328',
+  'pet-027-pilo.png': '0.2804,0.0239,0.5035,0.9512',
+  'pet-028-cat.png': '0.1402,0.0138,0.6982,0.9715',
+  'pet-029-sabel.png': '0.2044,0.0820,0.6105,0.9171',
+  'pet-030-rabbit.png': '0.5352,0.2799,0.2286,0.5230',
+  'pet-031-tuna.png': '0.0214,0.1197,0.8419,0.8738',
+  'pet-032-dog.png': '0.1616,0.1989,0.3239,0.6234',
+}
+
 // report_images
 const images = []
 petReports.forEach((r) => {
   ;(r.photos ?? []).forEach((p) => {
     if (!p.url) return // report-009 (the scam report) was filed with no photo
-    images.push([reportId.get(r.id), p.url, p.alt, p.isPrimary])
+    images.push([reportId.get(r.id), p.url, p.alt, p.isPrimary, PET_BOXES[p.url] ?? null])
   })
 })
 L.push(`-- ${images.length} photographs. report-009 has none: the scam report was filed`)
 L.push('-- without one, which is part of why it was flagged.')
-L.push('INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo) VALUES')
-L.push(images.map(([rid, url, alt, prim]) =>
-  `  (${rid}, ${q(url)}, ${q(alt)}, ${b(prim)})`).join(',\n') + ';')
+L.push('INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo, pet_box) VALUES')
+L.push(images.map(([rid, url, alt, prim, box]) =>
+  `  (${rid}, ${q(url)}, ${q(alt)}, ${b(prim)}, ${box ? q(box) : 'NULL'})`).join(',\n') + ';')
 L.push('')
 
 // match_claims

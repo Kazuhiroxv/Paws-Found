@@ -277,8 +277,9 @@ def visual_cases():
     incident = sql(f'SELECT incident_date FROM pet_reports WHERE report_id = {lost_id};')
     found_id, _ = file_report('finder', report_type='found', species=species, area_code=area, city_code=city,
                               incident_date=incident, pet_name=None, has_collar='unknown')
-    # Attach the same photograph as a public image of the new found report.
-    sql(f"INSERT INTO report_images (report_id, image_path, is_primary_photo, is_public) VALUES ({found_id}, '{lost_photo}', 1, 1);")
+    # Attach the same photograph, with the same detector box (D18), as a public image of the new found report.
+    sql(f"INSERT INTO report_images (report_id, image_path, is_primary_photo, is_public, pet_box) "
+        f"SELECT {found_id}, image_path, 1, 1, pet_box FROM report_images WHERE report_id = {lost_id} AND image_path = '{lost_photo}' LIMIT 1;")
 
     viewer = owner_role or 'staff'
     code, payload = call(viewer, 'GET', f'/reports/{lost_id}/visual-matches')

@@ -104,7 +104,9 @@ Run with:
 PAWS_EVAL_TAGLISH=eval-data/taglish-holdout.csv python scripts/ai_eval.py
 ```
 
-Run it in test mode for the word rules, and in live mode for Claude. Report both.
+Run it in test mode for the word rules, and in live mode for the hosted model (Google Gemini
+since 3 Dec 2026). Report both. A ready-to-send request for teammates is in
+[taglish-teammate-sheet.md](taglish-teammate-sheet.md).
 
 ## Seed-based check, 3 December 2026 (not the evaluation above)
 
@@ -220,6 +222,19 @@ crops each photo to the detector's box before comparing it (migration 020 stores
 box). **What it does not:** two extra correct answers out of 18 is a small, hand-picked
 sample; the direction is clear, but not the size.
 
+**The seed photos, cropped too (5 Dec).** 32 of the 33 seed photos now carry the
+detector's box in `database/seed.sql` (pet-017 has none and stays whole), and their
+Voyage vectors were rebuilt (`visual-seed-check-2026-12-05.json`, against the whole-photo
+`visual-seed-check-2026-12-04.json`):
+
+| Pair (Voyage) | Whole: score, rank | Cropped: score, rank |
+| --- | --- | --- |
+| Milo, lost #1 and found #2 | 76.0, 1st | 78.4, 1st |
+| Persian, #7 and #10 | 62.3, 2nd | 60.8, 2nd |
+| Chico, #25 and #26 | 92.3, 1st | 96.1, 1st |
+| Near miss, #3 and #4 | 64.7, 1st | 74.9, 1st |
+| Same animal vs other pairs, mean | 76.9 vs 39.1 | 78.5 vs 41.1 |
+
 ## Visual hint bar learned from coordinators, 5 December 2026
 
 The "strong visual match" hint in a coordinator's review was shown at a fixed 85% AI
@@ -239,3 +254,50 @@ similarity, a first guess. It is now learned from the coordinators' own decision
 Tested on fixed decision lists (`scripts/phase3_units.php` HNT-1..4). On the seed data
 there is 1 confirmed and 0 rejected pair with vectors, so the default 85% is in use.
 
+
+## Visual similarity on a larger set, 5–6 December 2026
+
+32 Wikimedia Commons photos of 10 named animals: 6 dogs (three of them German
+Shepherds, the hardest look-alikes) and 4 cats. 23 photos are public domain, 6 OGL 3,
+2 CC BY 2.0 and 1 CC BY-SA 2.0; each photo's title, author, licence and page are in
+`visual-commons32-2026-12-06.json`. The photos themselves are not in the repository.
+Each was compared whole (5 Dec), then cut to the pet detector's box (6 Dec; 29 of 32
+boxed, the rest whole). 30 photos have at least one other photo of the same animal.
+
+| 30 queries | Voyage, whole | Voyage, cropped | Local comparison, whole | Local, cropped |
+| --- | --- | --- | --- | --- |
+| Top-1 | 15 / 30 | 21 / 30 | 10 / 30 | 10 / 30 |
+| Top-3 | 27 / 30 | 27 / 30 | 18 / 30 | 16 / 30 |
+| Mean similarity, same animal vs other pairs | 57.0 vs 37.9 | 62.2 vs 40.5 | 75.2 vs 68.4 | 76.1 vs 69.1 |
+
+Cropping again helps Voyage and does nothing for the colour summary. Of the nine
+cropped misses, four are German Shepherd confused with German Shepherd, three are cat
+confused with cat, one is Barney (a Scottish Terrier) put first with Sunny (a
+Portuguese Water Dog), both small and black, and one is commander-01, the photo the
+detector found no dog in, compared whole and put first with Barney.
+
+**The learned hint bar on this set (item 6).** Every pair of photos of the same species
+was handed to the site's own `visual_hint_learned()` as if a coordinator had decided it:
+confirmed when both show the same animal (46 pairs), rejected otherwise (219).
+
+| Voyage similarity at least | Whole: pairs / same animal | Cropped: pairs / same animal |
+| --- | --- | --- |
+| 70% | 10 / 4 | 22 / 12 |
+| 75% | 5 / 3 | 8 / 5 |
+| 77% | – | 5 / 4 |
+| 80% | 3 / 2 | 5 / 4 |
+| 85% | 1 / 1 | 2 / 2 |
+
+- **Whole photos:** no bar from 70 to 95 has at least 5 pairs with 4 in 5 the same
+  animal, so the bar is **not learned and stays 85%**. That is the rule working: on
+  look-alikes, a lower bar would have flagged mostly wrong pairs.
+- **Cropped:** the bar learned is **77%** (5 pairs, 4 the same animal). It sits on the
+  minimum of 5 pairs, so one more wrong pair at 77–79% would push it up again.
+- The local comparison would need 92% cropped, because it scores almost everything
+  of the same species high.
+
+**What this supports:** cropping, now the site's default, and the learning rule's
+refusal to lower the bar without evidence. **What it does not:** these are public
+photos of famous animals, not lost-and-found photos taken on phones by owners and
+finders, and "same species" is a looser filter than the site's rules. The bar a real
+deployment learns will come from real coordinators' decisions.

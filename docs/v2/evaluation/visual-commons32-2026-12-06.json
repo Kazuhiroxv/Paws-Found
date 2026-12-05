@@ -1,0 +1,412 @@
+{
+  "set": "32 Wikimedia Commons photos of 10 named animals: 6 dogs (3 of them German Shepherds) and 4 cats",
+  "note": "Same photos twice: whole (5 Dec) and cut to the in-browser pet detector box (6 Dec; 29 of 32 boxed). learned_hint_bar treats every same-species pair as a coordinator decision: confirmed when it is the same animal.",
+  "whole": {
+    "set": "commons-32-whole",
+    "date": "2026-12-05",
+    "photos": 32,
+    "animals": 10,
+    "cropped_to_pet": null,
+    "models": {
+      "voyage": {
+        "learned_hint_bar": {
+          "bar": 85,
+          "learned": false,
+          "confirmed": 46,
+          "rejected": 219,
+          "pairs_at_or_above_bar": 1,
+          "same_animal_at_or_above_bar": 1
+        },
+        "queries": 30,
+        "top1": "15/30",
+        "top3": "27/30",
+        "same_animal_mean": 57,
+        "other_pairs_mean": 37.9,
+        "top1_misses": [
+          "bo-10.jpg -> major-02.jpg",
+          "barney-02.jpg -> commander-01.jpg",
+          "barney-04.jpg -> sunny-07.jpg",
+          "barney-10.jpg -> bo-10.jpg",
+          "gladstone-04.jpg -> palmerston-06.jpg",
+          "palmerston-01.jpg -> gladstone-04.jpg",
+          "palmerston-02.jpg -> bo-10.jpg",
+          "palmerston-06.jpg -> gladstone-04.jpg",
+          "champ-04.jpg -> commander-08.jpg",
+          "champ-06.jpg -> commander-07.jpg",
+          "champ-07.jpg -> major-03.jpg",
+          "commander-01.jpg -> barney-02.jpg",
+          "commander-07.jpg -> champ-06.jpg",
+          "commander-08.jpg -> major-03.jpg",
+          "major-02.jpg -> bo-10.jpg"
+        ]
+      },
+      "local": {
+        "learned_hint_bar": {
+          "bar": 85,
+          "learned": false,
+          "confirmed": 46,
+          "rejected": 219,
+          "pairs_at_or_above_bar": 33,
+          "same_animal_at_or_above_bar": 14
+        },
+        "queries": 30,
+        "top1": "10/30",
+        "top3": "18/30",
+        "same_animal_mean": 75.2,
+        "other_pairs_mean": 68.4,
+        "top1_misses": [
+          "bo-07.jpg -> barney-02.jpg",
+          "bo-08.jpg -> gladstone-04.jpg",
+          "bo-10.jpg -> sunny-09.jpg",
+          "sunny-06.jpg -> gladstone-04.jpg",
+          "barney-02.jpg -> bo-07.jpg",
+          "barney-04.jpg -> sunny-09.jpg",
+          "barney-10.jpg -> gladstone-03.jpg",
+          "gladstone-01.jpg -> barney-10.jpg",
+          "gladstone-04.jpg -> sunny-06.jpg",
+          "gladstone-07.jpg -> barney-10.jpg",
+          "palmerston-01.jpg -> commander-01.jpg",
+          "palmerston-02.jpg -> champ-07.jpg",
+          "palmerston-06.jpg -> bo-07.jpg",
+          "champ-04.jpg -> barney-02.jpg",
+          "champ-05.jpg -> palmerston-02.jpg",
+          "champ-07.jpg -> commander-07.jpg",
+          "commander-01.jpg -> palmerston-01.jpg",
+          "commander-02.jpg -> bo-07.jpg",
+          "commander-07.jpg -> champ-07.jpg",
+          "commander-08.jpg -> major-03.jpg"
+        ]
+      }
+    }
+  },
+  "cropped": {
+    "set": "commons-32-crop",
+    "date": "2026-12-06",
+    "photos": 32,
+    "animals": 10,
+    "cropped_to_pet": 29,
+    "models": {
+      "voyage": {
+        "learned_hint_bar": {
+          "bar": 77,
+          "learned": true,
+          "confirmed": 46,
+          "rejected": 219,
+          "pairs_at_or_above_bar": 5,
+          "same_animal_at_or_above_bar": 4
+        },
+        "queries": 30,
+        "top1": "21/30",
+        "top3": "27/30",
+        "same_animal_mean": 62.2,
+        "other_pairs_mean": 40.5,
+        "top1_misses": [
+          "barney-04.jpg -> sunny-07.jpg",
+          "palmerston-01.jpg -> gladstone-04.jpg",
+          "palmerston-02.jpg -> larry-08.jpg",
+          "palmerston-06.jpg -> gladstone-04.jpg",
+          "champ-06.jpg -> commander-07.jpg",
+          "champ-07.jpg -> major-03.jpg",
+          "commander-01.jpg -> barney-02.jpg",
+          "commander-07.jpg -> champ-06.jpg",
+          "commander-08.jpg -> major-03.jpg"
+        ]
+      },
+      "local": {
+        "learned_hint_bar": {
+          "bar": 92,
+          "learned": true,
+          "confirmed": 46,
+          "rejected": 219,
+          "pairs_at_or_above_bar": 5,
+          "same_animal_at_or_above_bar": 4
+        },
+        "queries": 30,
+        "top1": "10/30",
+        "top3": "16/30",
+        "same_animal_mean": 76.1,
+        "other_pairs_mean": 69.1,
+        "top1_misses": [
+          "bo-07.jpg -> palmerston-06.jpg",
+          "bo-08.jpg -> gladstone-04.jpg",
+          "bo-10.jpg -> sunny-09.jpg",
+          "sunny-06.jpg -> gladstone-04.jpg",
+          "barney-04.jpg -> champ-04.jpg",
+          "gladstone-01.jpg -> champ-07.jpg",
+          "gladstone-03.jpg -> commander-07.jpg",
+          "gladstone-04.jpg -> sunny-06.jpg",
+          "gladstone-05.jpg -> champ-07.jpg",
+          "palmerston-01.jpg -> commander-01.jpg",
+          "palmerston-02.jpg -> champ-07.jpg",
+          "palmerston-06.jpg -> bo-07.jpg",
+          "champ-04.jpg -> barney-04.jpg",
+          "champ-05.jpg -> palmerston-02.jpg",
+          "champ-07.jpg -> gladstone-05.jpg",
+          "commander-01.jpg -> palmerston-01.jpg",
+          "commander-02.jpg -> bo-07.jpg",
+          "commander-07.jpg -> champ-07.jpg",
+          "commander-08.jpg -> major-03.jpg",
+          "major-03.jpg -> commander-08.jpg"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "file": "larry-08.jpg",
+      "animal": "larry",
+      "title": "File:In London, Leaders of Ukraine, the United Kingdom, France, and Germany Discussed Diplomatic Engagement with the United States and Further Defense Support for Ukraine. - 54975714080.jpg",
+      "license": "Public domain",
+      "author": "President Of Ukraine",
+      "source": "https://commons.wikimedia.org/wiki/File:In_London,_Leaders_of_Ukraine,_the_United_Kingdom,_France,_and_Germany_Discussed_Diplomatic_Engagement_with_the_United_States_and_Further_Defense_Support_for_Ukraine._-_54975714080.jpg"
+    },
+    {
+      "file": "palmerston-01.jpg",
+      "animal": "palmerston",
+      "title": "File:FCO Chief Mouser Palmerston.jpg",
+      "license": "Public domain",
+      "author": "U.S. Embassy in U.K.",
+      "source": "https://commons.wikimedia.org/wiki/File:FCO_Chief_Mouser_Palmerston.jpg"
+    },
+    {
+      "file": "palmerston-02.jpg",
+      "animal": "palmerston",
+      "title": "File:London October 5 2018 (38) Palmerston Chief Mouser of the Foreign & Commonwealth Office at Whitehall (44210185305).jpg",
+      "license": "CC BY 2.0",
+      "author": "DAVID HOLT from London, England",
+      "source": "https://commons.wikimedia.org/wiki/File:London_October_5_2018_(38)_Palmerston_Chief_Mouser_of_the_Foreign_%26_Commonwealth_Office_at_Whitehall_(44210185305).jpg"
+    },
+    {
+      "file": "palmerston-06.jpg",
+      "animal": "palmerston",
+      "title": "File:Palmerston (26341565621).jpg",
+      "license": "CC BY 2.0",
+      "author": "Foreign and Commonwealth Office",
+      "source": "https://commons.wikimedia.org/wiki/File:Palmerston_(26341565621).jpg"
+    },
+    {
+      "file": "gladstone-01.jpg",
+      "animal": "gladstone",
+      "title": "File:2019 Easter blessing from Gladstone.jpg",
+      "license": "OGL 3",
+      "author": "HM Treasury",
+      "source": "https://commons.wikimedia.org/wiki/File:2019_Easter_blessing_from_Gladstone.jpg"
+    },
+    {
+      "file": "gladstone-03.jpg",
+      "animal": "gladstone",
+      "title": "File:Gladstone a year in Treasury (1).jpg",
+      "license": "OGL 3",
+      "author": "HM Treasury",
+      "source": "https://commons.wikimedia.org/wiki/File:Gladstone_a_year_in_Treasury_(1).jpg"
+    },
+    {
+      "file": "gladstone-04.jpg",
+      "animal": "gladstone",
+      "title": "File:Gladstone a year in Treasury (10).jpg",
+      "license": "OGL 3",
+      "author": "HM Treasury",
+      "source": "https://commons.wikimedia.org/wiki/File:Gladstone_a_year_in_Treasury_(10).jpg"
+    },
+    {
+      "file": "gladstone-05.jpg",
+      "animal": "gladstone",
+      "title": "File:Gladstone a year in Treasury (2).jpg",
+      "license": "OGL 3",
+      "author": "HM Treasury",
+      "source": "https://commons.wikimedia.org/wiki/File:Gladstone_a_year_in_Treasury_(2).jpg"
+    },
+    {
+      "file": "gladstone-07.jpg",
+      "animal": "gladstone",
+      "title": "File:Gladstone a year in Treasury (4).jpg",
+      "license": "OGL 3",
+      "author": "HM Treasury",
+      "source": "https://commons.wikimedia.org/wiki/File:Gladstone_a_year_in_Treasury_(4).jpg"
+    },
+    {
+      "file": "gladstone-09.jpg",
+      "animal": "gladstone",
+      "title": "File:Gladstone a year in Treasury (6).jpg",
+      "license": "OGL 3",
+      "author": "HM Treasury",
+      "source": "https://commons.wikimedia.org/wiki/File:Gladstone_a_year_in_Treasury_(6).jpg"
+    },
+    {
+      "file": "bo-07.jpg",
+      "animal": "bo",
+      "title": "File:Bo Obama Jan. 20, 2010.jpg",
+      "license": "Public domain",
+      "author": "The White House from Washington, DC",
+      "source": "https://commons.wikimedia.org/wiki/File:Bo_Obama_Jan._20,_2010.jpg"
+    },
+    {
+      "file": "bo-08.jpg",
+      "animal": "bo",
+      "title": "File:Bo Obama March 2010 (a).jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Bo_Obama_March_2010_(a).jpg"
+    },
+    {
+      "file": "bo-10.jpg",
+      "animal": "bo",
+      "title": "File:Bo Poses for a Photo on the South Lawn of the White House - DPLA - 430b78ae686996df069f072834ae1a4c.JPG",
+      "license": "Public domain",
+      "author": "President (2009-2017 : Obama). Office of Management and Administration. Office of White House Person",
+      "source": "https://commons.wikimedia.org/wiki/File:Bo_Poses_for_a_Photo_on_the_South_Lawn_of_the_White_House_-_DPLA_-_430b78ae686996df069f072834ae1a4c.JPG"
+    },
+    {
+      "file": "sunny-06.jpg",
+      "animal": "sunny",
+      "title": "File:Obama family pet Sunny sits at a table in the State Dining Room of the White House, 2014.jpg",
+      "license": "Public domain",
+      "author": "The White House from Washington, DC",
+      "source": "https://commons.wikimedia.org/wiki/File:Obama_family_pet_Sunny_sits_at_a_table_in_the_State_Dining_Room_of_the_White_House,_2014.jpg"
+    },
+    {
+      "file": "sunny-07.jpg",
+      "animal": "sunny",
+      "title": "File:P081913PS-0371 (12241568733).jpg",
+      "license": "Public domain",
+      "author": "The White House from Washington, DC",
+      "source": "https://commons.wikimedia.org/wiki/File:P081913PS-0371_(12241568733).jpg"
+    },
+    {
+      "file": "sunny-09.jpg",
+      "animal": "sunny",
+      "title": "File:Sunny in 2013 (cropped).jpg",
+      "license": "Public domain",
+      "author": "The White House from Washington, DC",
+      "source": "https://commons.wikimedia.org/wiki/File:Sunny_in_2013_(cropped).jpg"
+    },
+    {
+      "file": "barney-02.jpg",
+      "animal": "barney",
+      "title": "File:Barney Looks at Presents Under a Christmas Tree in the East Room of the White House - DPLA - 0db79a7657a22e8dcedd37e1f4d42461.JPG",
+      "license": "Public domain",
+      "author": "President (2001-2009 : Bush). Office of Management and Administration. Office of White House Managem",
+      "source": "https://commons.wikimedia.org/wiki/File:Barney_Looks_at_Presents_Under_a_Christmas_Tree_in_the_East_Room_of_the_White_House_-_DPLA_-_0db79a7657a22e8dcedd37e1f4d42461.JPG"
+    },
+    {
+      "file": "barney-04.jpg",
+      "animal": "barney",
+      "title": "File:Barney P2964-04.jpg",
+      "license": "Public domain",
+      "author": "Bush White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Barney_P2964-04.jpg"
+    },
+    {
+      "file": "barney-10.jpg",
+      "animal": "barney",
+      "title": "File:Barney oval office.jpg",
+      "license": "Public domain",
+      "author": "White House photo by Eric Draper",
+      "source": "https://commons.wikimedia.org/wiki/File:Barney_oval_office.jpg"
+    },
+    {
+      "file": "major-01.jpg",
+      "animal": "major",
+      "title": "File:Champ and Major arrive at the White House 02 (1).jpg",
+      "license": "Public domain",
+      "author": "Adam Schultz",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ_and_Major_arrive_at_the_White_House_02_(1).jpg"
+    },
+    {
+      "file": "major-02.jpg",
+      "animal": "major",
+      "title": "File:Champ and Major arrive at the White House 02.jpg",
+      "license": "Public domain",
+      "author": "Adam Schultz",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ_and_Major_arrive_at_the_White_House_02.jpg"
+    },
+    {
+      "file": "major-03.jpg",
+      "animal": "major",
+      "title": "File:Champ and Major arrive at the White House 03 (1).jpg",
+      "license": "Public domain",
+      "author": "Adam Schultz",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ_and_Major_arrive_at_the_White_House_03_(1).jpg"
+    },
+    {
+      "file": "champ-04.jpg",
+      "animal": "champ",
+      "title": "File:Champ in August 2015.jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ_in_August_2015.jpg"
+    },
+    {
+      "file": "champ-05.jpg",
+      "animal": "champ",
+      "title": "File:Champ in Oval Office, 24 February 2021 (cropped).jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ_in_Oval_Office,_24_February_2021_(cropped).jpg"
+    },
+    {
+      "file": "champ-06.jpg",
+      "animal": "champ",
+      "title": "File:Champ, Dog of Joe Biden.jpg",
+      "license": "Public domain",
+      "author": "Chuck Kennedy",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ,_Dog_of_Joe_Biden.jpg"
+    },
+    {
+      "file": "champ-07.jpg",
+      "animal": "champ",
+      "title": "File:Champ, First Dog (cropped).png",
+      "license": "Public domain",
+      "author": "Adam Schultz",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ,_First_Dog_(cropped).png"
+    },
+    {
+      "file": "champ-08.jpg",
+      "animal": "champ",
+      "title": "File:Champ, First Dog.png",
+      "license": "Public domain",
+      "author": "Adam Schultz",
+      "source": "https://commons.wikimedia.org/wiki/File:Champ,_First_Dog.png"
+    },
+    {
+      "file": "commander-01.jpg",
+      "animal": "commander",
+      "title": "File:Christmas decoration in White House that looks like Commander.jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Christmas_decoration_in_White_House_that_looks_like_Commander.jpg"
+    },
+    {
+      "file": "commander-02.jpg",
+      "animal": "commander",
+      "title": "File:Commander (Biden dog) in December 2021 (1).jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Commander_(Biden_dog)_in_December_2021_(1).jpg"
+    },
+    {
+      "file": "commander-07.jpg",
+      "animal": "commander",
+      "title": "File:Commander (Biden dog) in February 2022.jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Commander_(Biden_dog)_in_February_2022.jpg"
+    },
+    {
+      "file": "commander-08.jpg",
+      "animal": "commander",
+      "title": "File:Commander Biden 22 December 2021 (1).jpg",
+      "license": "Public domain",
+      "author": "The White House",
+      "source": "https://commons.wikimedia.org/wiki/File:Commander_Biden_22_December_2021_(1).jpg"
+    },
+    {
+      "file": "grumpy-06.jpg",
+      "animal": "grumpy",
+      "title": "File:Grumpy Cat (14351391937).jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "Gage Skidmore from Peoria, AZ, United States of America",
+      "source": "https://commons.wikimedia.org/wiki/File:Grumpy_Cat_(14351391937).jpg"
+    }
+  ]
+}
