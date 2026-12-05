@@ -7,6 +7,7 @@ import { formatDate } from '@/utils/date'
 import { cn } from '@/utils/cn'
 import { errorText } from '@/i18n/apiErrors'
 import { t } from '@/i18n'
+import { aiProviderName } from '@/hooks/useAiMode'
 
 /** Free text an AI might have read off a photo (a phone number, a link). */
 const FREE_TEXT = ['distinctiveMarkings', 'locationLabel', 'description']
@@ -109,7 +110,7 @@ export function AiOffer({ source, values, onChange, mode }) {
             {source === 'photo' ? t('aiAssist.photoOffer') : t('aiAssist.storyOffer')}
           </h3>
           <p className="text-sm text-fg-muted">{source === 'photo' ? t('aiAssist.photoOfferBody') : t('aiAssist.storyOfferBody')}</p>
-          <p className="mt-1 text-xs text-fg-muted">{t(mode === 'live' ? 'aiAssist.privacyLive' : 'aiAssist.privacyTest')}</p>
+          <p className="mt-1 text-xs text-fg-muted">{mode === 'live' ? t('aiAssist.privacyLive', { provider: aiProviderName() ?? t('aiAssist.providerUnnamed') }) : t('aiAssist.privacyTest')}</p>
         </div>
         {!result && (
           <Button type="button" variant="secondary" onClick={suggest} isLoading={busy} disabled={busy || !canAsk}>

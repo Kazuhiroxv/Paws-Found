@@ -60,9 +60,10 @@ Both have been tested end to end. If the venue's internet is in doubt, use test 
    (step 2), so the live run starts from the same numbers.
 8. **Restart Chrome** (and accept any pending Chrome update) before the session. In early
    December the test browsers on this laptop hung on closing until Chrome was restarted.
-9. **Warm up the pet detector (step 16):** open *Report a lost pet* once and add a photo. The
-   first time downloads about 7.5 MB; after that it loads from the browser's cache and the
-   "Looks like a dog" result appears in about a second.
+9. **Warm up (steps 3 and 16):** open *Report a lost pet* once, add a photo and press
+   *Suggest from this photo*. The pet detector downloads about 7.5 MB the first time, then
+   loads from the browser's cache; in live mode the first AI suggestion of the day is the
+   slow one (about 13 seconds on 5 December, then 3–4). Cancel the report afterwards.
 10. **Push alerts (steps 17 and 20) need internet and Chrome**, not Incognito, with Windows
     notifications allowed and Do not disturb off. `.env.push.local` must exist (it does on this
     laptop); check `http://localhost:5173/api/config` shows a `push_public_key`. With no
@@ -96,13 +97,13 @@ loaded", Docker has stopped (step 6).
 | # | Who | Do | Point out |
 | --- | --- | --- | --- |
 | 1 | — | Chrome on the preview: ⋮ → *Install Paws&Found*; open it from the desktop or home screen | Installable app (manifest, icons, standalone). Offline it opens and says "You're offline", and never pretends to send |
-| 2 | Maria | *Report → Report a found pet* | Wizard: Pet details → Location & date → Photos → Review |
-| 3 | Maria | Open "Start from a photo or your own words" (a single row at the top of step 1), then choose `pet-001-milo-2.jpg` (on a phone: *Take a photo*), type or speak: *May nakita akong brown na aso malapit sa SM kaninang hapon* | Speak (Chrome) puts the words in the box to edit first |
-| 4 | Maria | *Suggest details* | Each suggestion says where it came from (photo colours / your words); a filled field is never replaced unless ticked; "the photo looks very similar to one already used in another report"; the place is the words said, never guessed from the photo |
-| 5 | Maria | Untick anything wrong, *Use the ticked details*; finish the required fields | Accepted values are ordinary form entries |
+| 2 | Maria | *Report a pet → I found a pet* | The wizard: Photos → The pet → Look for → Where & when → Story & contact → Review |
+| 3 | Maria | Photos: add `pet-001-milo-2.jpg` (on a phone: *Take a photo*), then *Want help identifying details?* → *Suggest from this photo* | "Looks like a dog" from the on-device detector first; then suggestions, each marked "suggested by AI" (live) or from photo colours (test). The note names the service the photo goes to. In live mode the first suggestion of the day can take 10–15 seconds: do it once before the session |
+| 4 | Maria | *Use the ticked details*; later, on *Story & contact*, type or speak *May nakita akong brown na aso malapit sa SM kaninang hapon* → *Suggest from my words* | A filled field is never replaced unless ticked; the place is the words said, never guessed from the photo; Speak (Chrome) puts the words in the box to edit first |
+| 5 | Maria | Untick anything wrong; finish the required fields | Accepted values are ordinary form entries |
 | 6 | Maria | Location: choose Metro Manila → City of Makati (the map moves there); drop the pin in Pasay | "You chose City of Makati, but the pin is in Pasay City" → Use / Keep / Move the pin. Nothing changes without a click |
-| 7 | Maria | Photos → Review → Submit | "Waiting for a Pet Coordinator": nothing is public yet |
-| 8 | Patricia | *Staff workspace → New reports* → open the new report | **Review hints:** photo used in report #1, strong visual match (colour and layout, not AI). "Hints only. You decide" |
+| 7 | Maria | *Continue* to *Review* → Submit | "Waiting for a Pet Coordinator": nothing is public yet |
+| 8 | Patricia | *New reports* (from the Operations Desk) → open the new report | **Review hints:** the same photo is already used in another report; a strong visual match (colour and layout, not AI: a report in review has private photos, and private photos never go to an AI service). "Hints only. You decide" |
 | 9 | Patricia | Approve it | Publication is a person's decision |
 | 10 | Maria | Open Milo's lost report (#1) → *Possible visual matches* | Visual similarity next to the traditional score, never merged; "Already a possible match"; *Compare side by side*; "not proof it is the same animal" |
 | 11 | Patricia or Grace | *Analytics* | Date ranges in Philippine days, defined metrics, CSV export, print/PDF, cities under 3 reports grouped |

@@ -104,6 +104,9 @@ try {
                 'turnstile_site_key' => TURNSTILE_ENABLED ? TURNSTILE_SITE_KEY : null,
                 // live, test or off (V2 Phase 3): whether to offer AI help. Never a key.
                 'ai_mode' => AI_MODE,
+                // Which service reads a photo or words in live mode, named so
+                // the form's privacy note is true whichever is configured.
+                'ai_provider' => AI_MODE === 'live' ? (AI_TEXT_PROVIDER === 'gemini' ? 'Google Gemini' : 'Anthropic Claude') : null,
                 // Web Push (D14): the public half of the VAPID pair, or null when off.
                 'push_public_key' => push_enabled() ? push_public_key() : null,
             ]]);

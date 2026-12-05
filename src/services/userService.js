@@ -259,6 +259,8 @@ export async function getPublicConfig() {
     turnstileSiteKey: payload.data?.turnstile_site_key ?? null,
     // 'live', 'test' or 'off' (V2 Phase 3): whether to offer AI help.
     aiMode: ['live', 'test'].includes(payload.data?.ai_mode) ? payload.data.ai_mode : 'off',
+    // The live text and photo service's name, for privacy notes; null otherwise.
+    aiProvider: typeof payload.data?.ai_provider === 'string' ? payload.data.ai_provider : null,
     // Web Push (D14): the server's public VAPID key, or null when alerts are off.
     pushPublicKey: payload.data?.push_public_key ?? null,
   }
