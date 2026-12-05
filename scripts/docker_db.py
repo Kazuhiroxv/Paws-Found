@@ -59,6 +59,18 @@ def load_and_verify(service):
         if loaded.returncode:
             fail(f'{rel}: {loaded.stderr.strip()[-300:]}')
 
+    # The seed photos' Voyage vectors, if they were exported here
+    # (scripts/export_seed_vectors.php; git-ignored). Without them the first
+    # visual-match page asks Voyage for all 32 photos at once, which the free
+    # allowance refuses; with them a reset demo shows AI similarity at once.
+    vectors = os.path.join(ROOT, 'database', 'railway', 'seed_vectors.sql')
+    if os.path.exists(vectors):
+        with open(vectors, encoding='utf-8') as source:
+            loaded = compose(*base, 'pawsandfound', input=source.read())
+        if loaded.returncode:
+            fail(f'seed_vectors.sql: {loaded.stderr.strip()[-300:]}')
+        print('  seed photo vectors loaded (database/railway/seed_vectors.sql)')
+
     out = compose(*base, '-N', '-B', 'pawsandfound', '-e',
                   "SELECT VERSION(), (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()), "
                   "(SELECT COUNT(*) FROM pet_reports), (SELECT COUNT(*) FROM users)")

@@ -440,7 +440,7 @@ function PrivacyAndAccount() {
           <div id="account" tabIndex={-1} className="scroll-mt-32 rounded-[1.75rem] bg-warm-band p-6 outline-none ring-1 ring-border">
             <h3 id="account-heading" className="text-xl font-extrabold text-brand-deep">{t('help.account.title')}</h3>
             <dl className="mt-3 flex flex-col gap-3 text-sm">
-              {['reports', 'locked'].map((key) => (
+              {['reports', 'password', 'locked'].map((key) => (
                 <div key={key}>
                   <dt className="font-bold text-fg">{t(`help.account.${key}Title`)}</dt>
                   <dd className="mt-0.5 text-fg">{fill(t(`help.account.${key}Body`))}</dd>

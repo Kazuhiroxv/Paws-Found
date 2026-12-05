@@ -127,6 +127,9 @@ export default {
       'Locked means three wrong passwords in a row; suspended means an administrator stopped the account. Either way only the Paws&Found Administrator, {name}, can restore it, and a password reset does not. Contact them at {email} from the address you sign in with. You can still browse reports without signing in.',
     reportsTitle: 'Your reports',
     reportsBody: 'Everything you have filed — drafts, reports in review, published reports and their changes — is in My reports.',
+    passwordTitle: 'Changing your password',
+    passwordBody:
+      'Signed in: open Profile, then Account & security, and choose Send reset link. Signed out: choose “Forgot your password?” on the sign-in page. Either way a link goes to your verified email; it works once and expires in an hour. Setting the new password signs you out on every device.',
   },
   faq: {
     title: 'Common questions',

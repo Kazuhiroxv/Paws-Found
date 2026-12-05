@@ -129,6 +129,9 @@ export default {
       'Ang naka-lock ay tatlong sunud-sunod na maling password; ang sinuspinde ay itinigil ng isang administrator ang account. Alinman dito, ang Administrator ng Paws&Found lang, si {name}, ang makapagbabalik nito, at hindi ito naibabalik ng pag-reset ng password. Makipag-ugnayan sa {email} mula sa address na ginagamit mo sa pag-sign in. Maaari ka pa ring tumingin ng mga report nang hindi naka-sign in.',
     reportsTitle: 'Ang mga report mo',
     reportsBody: 'Nasa Mga Report Ko ang lahat ng isinumite mo — mga draft, mga report na sinusuri, mga nakalathalang report at ang mga pagbabago sa mga ito.',
+    passwordTitle: 'Pagpapalit ng password',
+    passwordBody:
+      'Kung naka-sign in: buksan ang Profile, pagkatapos ang Account at seguridad, at piliin ang Ipadala ang link sa pag-reset. Kung hindi naka-sign in: piliin ang “Nakalimutan ang password?” sa pahina ng pag-sign in. Alinman dito, may link na ipapadala sa na-verify mong email; isang beses lang ito gumagana at mawawalan ng bisa pagkalipas ng isang oras. Kapag naitakda na ang bagong password, masa-sign out ka sa lahat ng device.',
   },
   faq: {
     title: 'Mga karaniwang tanong',

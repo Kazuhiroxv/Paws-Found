@@ -1,9 +1,20 @@
 # Paws&Found 2.0: defense demonstration script
 
-A deterministic walk-through of V2's strongest features. It runs entirely on the local Docker
-stack in **AI test mode**: no call to an external AI service, so no timeout can happen on
-stage. Every account, pet, report and photo shown is **fictional demonstration data**
-(`database/seed.sql`, generated from `src/mock/`). Nothing here touches production.
+A walk-through of V2's strongest features on the local Docker stack. Every account, pet,
+report and photo shown is **fictional demonstration data** (`database/seed.sql`, generated
+from `src/mock/`). Nothing here touches production.
+
+**Updated 5 December 2026.** The AI features have run live since 3 December (Gemini free
+tier for text and photo suggestions, Voyage for photo similarity), so the demo can run in
+either of two modes, chosen before the session (step 11):
+
+- **Live AI** (the laptop's `.env.ai.local`): real suggestions and AI image comparison.
+  Needs internet. Free tiers: Google may use Gemini inputs to improve its products, which is
+  why only the fictional seed data is ever shown; Voyage allows about 3 requests a minute.
+- **Test mode**: no call to any outside service, so nothing can time out on stage. The pages
+  say when a result comes from word rules or photo colours instead of AI.
+
+Both have been tested end to end. If the venue's internet is in doubt, use test mode.
 
 ## Before the session (15 minutes)
 
@@ -13,12 +24,18 @@ stage. Every account, pet, report and photo shown is **fictional demonstration d
    docker compose up -d devdb api
    ```
 
-   Check that `curl http://127.0.0.1:8080/pawsandfound/api/config` shows `"ai_mode":"test"`.
+   Check that `curl http://127.0.0.1:8080/pawsandfound/api/config` shows the `"ai_mode"` you
+   chose in step 11 (`"live"` or `"test"`).
 2. Reset the demonstration data so every number below is the same each time:
 
    ```bash
    python scripts/docker_db.py devdb
    ```
+
+   It also loads the seed photos' stored Voyage vectors (`database/railway/seed_vectors.sql`,
+   made by `scripts/export_seed_vectors.php`; it prints "seed photo vectors loaded"). Without
+   them the first visual-match page would ask Voyage for 32 photos at once and fall back to
+   the colour-and-layout comparison.
 
 3. Start the site:
 
@@ -50,8 +67,19 @@ stage. Every account, pet, report and photo shown is **fictional demonstration d
     notifications allowed and Do not disturb off. `.env.push.local` must exist (it does on this
     laptop); check `http://localhost:5173/api/config` shows a `push_public_key`. With no
     internet, skip them: the same notifications appear on the Notifications page.
-11. **AI stays in test mode** unless the live Gemini check has been done and passed. Test mode
-    is what this script describes, and what is safest on stage.
+11. **Choose the AI mode** (see the top of this file):
+
+    ```bash
+    docker compose up -d --force-recreate api
+    ```
+
+    is live AI and the phone for texts (the laptop's `.env.ai.local` and `.env.sms.local`).
+
+    ```bash
+    docker compose -f docker-compose.yml -f docker-compose.ai-test.yml up -d --force-recreate api
+    ```
+
+    is test mode, with texts simulated. Check `/api/config` afterwards.
 12. Close other heavy programs. Docker, Vite and Chrome together are what the demo needs.
 
 ### Pre-flight check (2 minutes, after step 3)
@@ -91,6 +119,16 @@ Run these after step 12, before switching AI off. All four work in test mode.
 | 15 | Anyone | *Explore* → type a sentence → *By meaning*. Sentences that match the seed: **"lost brown dog"** (3), **"found a small white dog"** (2), **"white cat with a collar"** (4), **"nakita kong asong kayumanggi"** (2), **"golden dog lost in Taguig"** (1) | The sentence becomes Explore's own filters, shown as chips anyone can remove; *Undo* puts the old filters back. "Last week" finds nothing because the seed reports are months old: avoid it on stage |
 | 16 | Maria | *Report a lost pet* → add `pet-001-milo-1.jpg` | "Looks like a dog", with a box around it, checked on this laptop; the photo is not sent anywhere for it. *Use "Dog" as the kind of animal* is a button, never automatic. The first time, it downloads about 7.5 MB, so open the photo step once before the session |
 | 17 | Maria | *Notifications* → *Turn on alerts* → Allow. Then, as Grace in another browser profile, do anything that notifies Maria (for example step 9) | A Windows alert arrives with the site closed; clicking it opens Notifications. Needs Chrome (not Incognito), Windows notifications allowed, and the push keys from `scripts/vapid_keys.php`. **Skip it if the venue has no internet**: alerts go through Google's push service |
+
+### Added 3–5 December 2026
+
+| # | Who | Do | Point out |
+| --- | --- | --- | --- |
+| 23 | Maria | *Profile* → turn on text alerts. Then do anything that notifies her (step 9) and open *Profile* again | Under *Text messages* → *Recent texts*, the text appears, marked simulated. With the phone set up (live mode), a real text arrives, but only for a number in `SMS_ALLOWED_NUMBERS`: for that, put your own number on the account you demo with, and reset the data afterwards (step 2). The seed's numbers are fictional and could belong to strangers |
+| 24 | Anyone | The *Ask Paws* button at the bottom right: "How do I report a found dog?", then "The dog I found is limping, what do I do?", then "What's the weather?" | Help answers link to the Help section; general pet advice is labelled as general advice, not from Help, and says to see a veterinarian; off-topic questions are turned back to lost and found pets. Live mode only for the second and third; test mode lists the closest Help sections |
+| 25 | Maria | Milo's lost report (#1) → *Possible visual matches* (live mode) | "Visual similarity 76% · AI image comparison" next to the 85/100 rule score, never merged. Photos are compared on the animal: each upload is cropped to the box the pet detector drew (step 16), which on a test set of look-alike pets raised the right-animal-first rate from 12 of 18 to 14 of 18 |
+| 26 | Maria | *Report a lost pet* → add one photo | "Optional: one or two more photos from another side…": a suggestion, never required. Matching keeps the closest pair of photos, so a second angle gives it more to go on |
+| 27 | Patricia | A new report's *Review hints* | A strong visual match is shown only above a bar learned from coordinators' own confirmed and rejected matches (once there are 5 of each; until then 85%), and the hint says which bar it used. A report still in review is compared by colour and layout only: its photos are private, and private photos never go to an AI service |
 
 ### Added 1 December 2026
 
@@ -134,14 +172,25 @@ docker compose up -d api
 - **The installed app shows old content:** close and reopen it. The new version takes over
   after one reload.
 - **An alert does not arrive (step 17):** check Windows *Settings → System → Notifications* and Do not disturb, and that Chrome is running. Then move on: in-app notifications show the same thing.
-- **Never demo live AI unless it has been proven stable beforehand.** Live keys are deferred
-  until the Pre-Release Gate (no-payment rule). Test mode is the planned demo mode.
+- **Live AI is slow or refuses:** switch to test mode (step 11) and reload. Every AI feature
+  has a non-AI fallback, and the page says which one answered. After three failures in 15
+  minutes the site pauses AI photo comparison by itself and uses the colour-and-layout
+  comparison.
+- **A text does not arrive (step 23):** the phone's address may have changed after it
+  reconnected to Wi-Fi. Update `SMS_GATEWAY_URL` in `.env.sms.local` and recreate the API
+  (step 11). The text is still listed under *Recent texts* on *Profile*.
 
 ## What is real and what is a stand-in (say this if asked)
 
+- **Live mode** uses Google Gemini (free tier) for suggestions, Help answers and Ask Paws, and
+  Voyage `voyage-multimodal-3.5` for photo similarity. Both were checked live on 3–5 December.
 - **Test mode** suggestions come from photo colours and English/Filipino word rules, and visual
   similarity from a colour-and-layout comparison. None of these is AI, and the page says so.
-- The live AI path (Claude, Voyage) is built and tested against a local stand-in server, but
-  not yet against the real services.
-- Quality figures are not claimed: the consented photo set and the held-out Taglish set are
-  still to be collected (`docs/v2/evaluation/`).
+- **Measured, on small sets** (`docs/v2/evaluation/README.md`): on 19 openly licensed photos of
+  six look-alike animals, Voyage put the same animal first 12 of 18 times on whole photos and
+  14 of 18 cropped to the pet, against 5 of 18 for the colour-and-layout comparison. On the
+  seed's three same-animal pairs it ranked two first and one second. These are smoke checks,
+  not accuracy figures: the consented photo set and the held-out Taglish set are still to be
+  collected.
+- **Texts** go through a free Android app on a phone (SMS Gateway for Android), paid for by
+  the phone's load, and only to numbers on an allowed list. Online, texts stay simulated.

@@ -1,0 +1,13 @@
+# Test mode for the demo or the test gate (docs/v2/DEMO.md step 11): no call to
+# any AI service and no real texts, whatever .env.ai.local and .env.sms.local say.
+#   docker compose -f docker-compose.yml -f docker-compose.ai-test.yml up -d --force-recreate api
+# For the gate, which recreates the API itself, keep the override in force with
+#   COMPOSE_FILE="docker-compose.yml;docker-compose.ai-test.yml"   (Windows; ':' elsewhere)
+# AI_MODE and AI_TEXT_PROVIDER are blanked rather than set, so the built-in
+# defaults apply (test in development) and the phase3 default checks hold.
+services:
+  api:
+    environment:
+      AI_MODE: ""
+      AI_TEXT_PROVIDER: ""
+      SMS_DRIVER: "simulated"

@@ -41,6 +41,7 @@ export function helpPassages(fill = (text) => text) {
     { id: 'privacy-flag', href: '#privacy', title: t('help.privacy.flagTitle'), text: t('help.privacy.flagBody') },
     { id: 'account-locked', href: '#account', title: t('help.account.lockedTitle'), text: fill(t('help.account.lockedBody')) },
     { id: 'account-reports', href: '#account', title: t('help.account.reportsTitle'), text: t('help.account.reportsBody') },
+    { id: 'account-password', href: '#account', title: t('help.account.passwordTitle'), text: t('help.account.passwordBody') },
   ]
   for (const group of ['reporting', 'matches', 'general']) {
     tList(`help.faq.groups.${group}.faqs`).forEach((faq, index) => {
