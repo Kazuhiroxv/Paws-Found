@@ -645,19 +645,19 @@ function revision_approve(array $approved, array $revision, array $reviewer, ?st
 
     // New photographs: rows on the report, files into public storage.
     $images = db()->prepare(
-        'SELECT revision_image_id, file_name, alt_text FROM revision_images WHERE revision_id = :id ORDER BY revision_image_id'
+        'SELECT revision_image_id, file_name, alt_text, pet_box FROM revision_images WHERE revision_id = :id ORDER BY revision_image_id'
     );
     $images->execute([':id' => $revision['revision_id']]);
     $hasPrimary = db()->prepare('SELECT COUNT(*) FROM report_images WHERE report_id = :id AND is_primary_photo = 1');
     $hasPrimary->execute([':id' => $id]);
     $needsPrimary = (int) $hasPrimary->fetchColumn() === 0;
     $insert = db()->prepare(
-        'INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo, is_public)
-         VALUES (:report, :path, :alt, :primary, 1)'
+        'INSERT INTO report_images (report_id, image_path, alt_text, pet_box, is_primary_photo, is_public)
+         VALUES (:report, :path, :alt, :box, :primary, 1)'
     );
     $moved = [];
     foreach ($images->fetchAll() as $index => $image) {
-        $insert->execute([':report' => $id, ':path' => $image['file_name'], ':alt' => $image['alt_text'],
+        $insert->execute([':report' => $id, ':path' => $image['file_name'], ':alt' => $image['alt_text'], ':box' => $image['pet_box'],
             ':primary' => $needsPrimary && $index === 0 ? 1 : 0]);
         if (!photo_move((string) $image['file_name'], true)) {
             foreach ($moved as $name) {
@@ -725,14 +725,14 @@ function revision_add_photos(int $id, array $user, array $photos): never
                 ->execute([':id' => $pending['revision_id']]);
         }
 
-        $insert = db()->prepare('INSERT INTO revision_images (revision_id, file_name, alt_text) VALUES (:revision, :name, :alt)');
+        $insert = db()->prepare('INSERT INTO revision_images (revision_id, file_name, alt_text, pet_box) VALUES (:revision, :name, :alt, :box)');
         foreach ($photos as $photo) {
             $name = photo_store($photo['bytes'], false);
             if ($name === null) {
                 throw new RuntimeException('could not store a photograph privately');
             }
             $written[] = $name;
-            $insert->execute([':revision' => $pending['revision_id'], ':name' => $name, ':alt' => $photo['alt']]);
+            $insert->execute([':revision' => $pending['revision_id'], ':name' => $name, ':alt' => $photo['alt'], ':box' => $photo['pet_box'] ?? null]);
         }
         $pdo->commit();
     } catch (Throwable $exception) {

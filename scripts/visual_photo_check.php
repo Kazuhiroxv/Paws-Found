@@ -4,7 +4,11 @@
  * neighbour show the same animal? Voyage image embeddings against the local
  * colour-and-layout comparison (V2, 4 Dec 2026).
  *
- *   docker compose exec -T api php /app/scripts/visual_photo_check.php <folder> [label]
+ *   docker compose exec -T api php /app/scripts/visual_photo_check.php <folder> [label] [boxes.json]
+ *
+ * With boxes.json ({file: {w, h, x, y, bw, bh}} in pixels, from the site's pet
+ * detector) each photo is cut to its box first (visual_crop; 5 Dec 2026) and
+ * vectors go to <folder>/.vectors-crop.json; a photo without a box stays whole.
  *
  * <folder> holds the photos and labels.csv with a header and at least
  * `file,animal_id` (the format of the planned consented set,
@@ -27,6 +31,7 @@ require_once '/app/api/visual.php';
 
 $folder = rtrim($argv[1] ?? '', '/');
 $label = $argv[2] ?? basename($folder);
+$boxes = isset($argv[3]) ? json_decode((string) file_get_contents($argv[3]), true) : null;
 if ($folder === '' || !is_file("{$folder}/labels.csv")) {
     fwrite(STDERR, "Usage: visual_photo_check.php <folder with labels.csv> [label]\n");
     exit(1);
@@ -44,7 +49,8 @@ foreach ($rows as $r) {
     $photos[$r['file']] = $r['animal_id'];
 }
 
-$cacheFile = "{$folder}/.vectors.json";
+$cacheFile = $boxes === null ? "{$folder}/.vectors.json" : "{$folder}/.vectors-crop.json";
+$cropped = 0;
 $cache = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : [];
 $local = [];
 $pending = [];
@@ -54,6 +60,19 @@ foreach ($photos as $file => $animal) {
         fwrite(STDERR, "unreadable: {$file}\n");
         unset($photos[$file]);
         continue;
+    }
+    $b = $boxes[$file] ?? null;
+    if ($b !== null && $b['w'] === imagesx($image) && $b['h'] === imagesy($image)) {
+        $crop = visual_crop($image, ['x' => $b['x'] / $b['w'], 'y' => $b['y'] / $b['h'],
+                                     'width' => $b['bw'] / $b['w'], 'height' => $b['bh'] / $b['h']]);
+        if ($crop !== null) {
+            imagedestroy($image);
+            $image = $crop;
+            $cropped++;
+        }
+    } elseif ($b !== null) {
+        fwrite(STDERR, "size differs from the box's photo, kept whole: {$file}
+");
     }
     $local[$file] = visual_local_vector($image);
     if (!isset($cache[$file])) {
@@ -80,7 +99,8 @@ foreach (array_chunk($pending, 3, true) as $n => $batch) {
 
 $models = ['voyage' => array_intersect_key($cache, $photos), 'local' => $local];
 $result = ['set' => $label, 'date' => (new DateTimeImmutable('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d'),
-           'photos' => count($photos), 'animals' => count(array_unique($photos)), 'models' => []];
+           'photos' => count($photos), 'animals' => count(array_unique($photos)),
+           'cropped_to_pet' => $boxes === null ? null : $cropped, 'models' => []];
 foreach ($models as $name => $vectors) {
     if (count($vectors) < count($photos)) {
         $result['models'][$name] = 'incomplete: ' . count($vectors) . ' of ' . count($photos) . ' photos';

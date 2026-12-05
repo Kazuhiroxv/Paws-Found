@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Check, ScanSearch } from 'lucide-react'
 import { speciesLabel } from '@/constants'
-import { detectPets } from '@/utils/petDetector'
+import { detectPets, petBoxOf } from '@/utils/petDetector'
 import { t } from '@/i18n'
 
 /**
@@ -23,7 +23,7 @@ import { t } from '@/i18n'
  * @param {string} props.species  The kind of animal chosen so far, if any.
  * @param {(species: string) => void} props.onUseSpecies
  */
-export function PetCheck({ photo, species, onUseSpecies }) {
+export function PetCheck({ photo, photos = [], species, onUseSpecies }) {
   // Results by photo id, so going back to a photo does not check it again.
   const [results, setResults] = useState({})
   // A device asking to save data is not sent the 7.5 MB detector (D13).
@@ -39,6 +39,20 @@ export function PetCheck({ photo, species, onUseSpecies }) {
       .catch(() => { if (live) setResults((current) => ({ ...current, [id]: { status: 'unavailable' } })) })
     return () => { live = false }
   }, [file, id, results])
+
+  // The other photos are checked quietly, one after another, only so the upload
+  // can say where the pet is in each (petBoxOf; the photo comparison crops to it).
+  const otherFiles = saveData ? [] : photos.filter((other) => other.file && other.id !== id).map((other) => other.file)
+  useEffect(() => {
+    let live = true
+    ;(async () => {
+      for (const other of otherFiles) {
+        if (!live) return
+        if (!petBoxOf(other)) await detectPets(other).catch(() => null)
+      }
+    })()
+    return () => { live = false }
+  }, [otherFiles.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!file) return null
   const result = results[id]

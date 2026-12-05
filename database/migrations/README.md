@@ -86,6 +86,9 @@ both. Every `information_schema` lookup inside them uses `DATABASE()`.
                             notification type.
     019_sms_alerts.sql      V2 (D16): users.sms_alerts and sms_messages (texts sent,
                             or simulated while no provider is configured).
+    020_photo_pet_box.sql   V2 (D18): report_images.pet_box and revision_images.pet_box,
+                            where the browser's pet detector saw the animal; the
+                            visual comparison crops to it.
 
 **013 is the one migration that removes something.** Every other file here is
 additive. 013 drops a column only after evidence that it held nothing, and it

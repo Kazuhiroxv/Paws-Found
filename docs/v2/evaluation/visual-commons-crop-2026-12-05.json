@@ -1,0 +1,44 @@
+{
+ "set": "Wikimedia Commons: 6 named animals, each photo cropped to the pet detector's box",
+ "date": "2026-12-05",
+ "photos": 19,
+ "animals": 6,
+ "cropped_to_pet": 17,
+ "models": {
+  "voyage": {
+   "queries": 18,
+   "top1": "14/18",
+   "top3": "17/18",
+   "same_animal_mean": 62.3,
+   "other_pairs_mean": 42.8,
+   "top1_misses": [
+    "barney-04.jpg -> sunny-07.jpg",
+    "palmerston-01.jpg -> gladstone-04.jpg",
+    "palmerston-02.jpg -> larry-08.jpg",
+    "palmerston-06.jpg -> gladstone-04.jpg"
+   ]
+  },
+  "local": {
+   "queries": 18,
+   "top1": "6/18",
+   "top3": "11/18",
+   "same_animal_mean": 74.8,
+   "other_pairs_mean": 69.4,
+   "top1_misses": [
+    "bo-07.jpg -> palmerston-06.jpg",
+    "bo-08.jpg -> gladstone-04.jpg",
+    "bo-10.jpg -> sunny-09.jpg",
+    "sunny-06.jpg -> gladstone-04.jpg",
+    "barney-04.jpg -> sunny-09.jpg",
+    "gladstone-01.jpg -> barney-02.jpg",
+    "gladstone-03.jpg -> larry-08.jpg",
+    "gladstone-04.jpg -> sunny-06.jpg",
+    "gladstone-05.jpg -> larry-08.jpg",
+    "palmerston-01.jpg -> barney-10.jpg",
+    "palmerston-02.jpg -> gladstone-05.jpg",
+    "palmerston-06.jpg -> bo-07.jpg"
+   ]
+  }
+ },
+ "note": "Same 19 photos as visual-commons-check-2026-12-04.json (sources and licences there). Boxes from src/utils/petDetector.js run in the browser; 17 of 19 photos had one (none in palmerston-02 and sunny-06, which stayed whole). Crop: visual_crop, box plus 10% a side."
+}

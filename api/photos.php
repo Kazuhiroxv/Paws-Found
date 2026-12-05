@@ -118,6 +118,28 @@ function photo_sanitize(string $path): array
 }
 
 /** Whether `$bytes` more would still fit under PHP's memory_limit. */
+/**
+ * Where the pet is in a photo, as the browser's detector sent it: "x,y,w,h",
+ * fractions of the photo. Returned in the same form, four decimals, or null for
+ * anything else. Only a cropping hint for the visual comparison, so a bad value
+ * is dropped rather than refused.
+ */
+function photo_pet_box(mixed $raw): ?string
+{
+    if (!is_string($raw) || strlen($raw) > 80) {
+        return null;
+    }
+    $parts = explode(',', $raw);
+    if (count($parts) !== 4 || array_filter($parts, fn ($p) => !is_numeric(trim($p))) !== []) {
+        return null;
+    }
+    [$x, $y, $w, $h] = array_map(fn ($p) => (float) $p, $parts);
+    if ($x < 0 || $y < 0 || $w <= 0 || $h <= 0 || $x + $w > 1.001 || $y + $h > 1.001) {
+        return null;
+    }
+    return implode(',', array_map(fn ($v) => number_format(min(1.0, $v), 4, '.', ''), [$x, $y, $w, $h]));
+}
+
 function photo_memory_allows(int $bytes): bool
 {
     $limit = trim((string) ini_get('memory_limit'));

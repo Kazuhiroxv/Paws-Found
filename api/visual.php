@@ -40,6 +40,13 @@ const VISUAL_DUPLICATE_BITS = 6;     // of 64; tuned on nothing yet: a warning t
 const VISUAL_INDEX_BATCH = 40;        // images fingerprinted per request at most
 const VISUAL_HINT_AI = 85;            // review hint: AI embedding similarity, %
 const VISUAL_HINT_LOCAL = 95;         // review hint: colour-and-layout similarity, %
+// The AI bar is learned from coordinators' decisions once there are enough
+// (visual_hint_bar, 5 Dec 2026): the lowest bar in this range at which at
+// least VISUAL_HINT_PRECISION of past pairs were confirmed.
+const VISUAL_HINT_MIN_EACH = 5;       // confirmed and rejected pairs needed, each
+const VISUAL_HINT_PRECISION = 0.8;    // 4 in 5 hinted pairs confirmed
+const VISUAL_HINT_LOWEST = 70;
+const VISUAL_HINT_HIGHEST = 95;
 /** Seeded demonstration photographs ship with the frontend, not in uploads. */
 const VISUAL_SEED_NAME = '/^pet-\d{3}-[a-z0-9-]+\.(jpg|jpeg|png|webp)$/';
 
@@ -157,7 +164,7 @@ function visual_index(array $imageIds, ?int $userId = null): void
     }
     $in = implode(',', $imageIds);   // integers only
     $rows = db()->query(
-        "SELECT i.image_id, i.image_path, i.is_public, i.content_sha256, i.phash,
+        "SELECT i.image_id, i.image_path, i.is_public, i.content_sha256, i.phash, i.pet_box,
                 (SELECT e.source_sha256 FROM image_embeddings e WHERE e.image_id = i.image_id AND e.model = '" . VISUAL_LOCAL_MODEL . "') AS local_sha,
                 (SELECT e.source_sha256 FROM image_embeddings e WHERE e.image_id = i.image_id AND e.model = " . db()->quote(AI_EMBED_MODEL) . ") AS ai_sha
            FROM report_images i WHERE i.image_id IN ({$in})"
@@ -185,11 +192,18 @@ function visual_index(array $imageIds, ?int $userId = null): void
             $needsLocal = true;
             $needsAi = $mayEmbed;
         }
+        // Compared on the animal, not the room, when the detector boxed it
+        // (migration 020); the fingerprints above stay on the whole file.
+        $box = $row['pet_box'] === null ? null : array_combine(['x', 'y', 'width', 'height'], explode(',', $row['pet_box']));
+        $subject = visual_crop($image, $box) ?? $image;
         if ($needsLocal || $row['local_sha'] !== $sha) {
-            visual_store_vector((int) $row['image_id'], VISUAL_LOCAL_MODEL, $sha, visual_local_vector($image));
+            visual_store_vector((int) $row['image_id'], VISUAL_LOCAL_MODEL, $sha, visual_local_vector($subject));
         }
         if ($needsAi) {
-            $wantAi[] = [(int) $row['image_id'], $sha, visual_webp($image)];
+            $wantAi[] = [(int) $row['image_id'], $sha, visual_webp($subject)];
+        }
+        if ($subject !== $image) {
+            imagedestroy($subject);
         }
         imagedestroy($image);
     }
@@ -201,6 +215,33 @@ function visual_index(array $imageIds, ?int $userId = null): void
             }
         }
     }
+}
+
+/**
+ * The part of the photo the pet detector boxed, with a margin of a tenth of
+ * the box on each side, so the comparison sees the animal rather than the
+ * room it stands in. $box is {x, y, width, height} as fractions (0..1) of the
+ * photo; a missing or implausible box (under 5% of either side) gives null,
+ * and the caller keeps the whole photo.
+ */
+function visual_crop(GdImage $image, ?array $box): ?GdImage
+{
+    $f = fn ($k) => is_numeric($box[$k] ?? null) ? (float) $box[$k] : null;
+    [$x, $y, $bw, $bh] = [$f('x'), $f('y'), $f('width'), $f('height')];
+    if ($x === null || $y === null || $bw === null || $bh === null || $bw < 0.05 || $bh < 0.05) {
+        return null;
+    }
+    [$w, $h] = [imagesx($image), imagesy($image)];
+    $left = max(0.0, $x - $bw * 0.1);
+    $top = max(0.0, $y - $bh * 0.1);
+    $right = min(1.0, $x + $bw * 1.1);
+    $bottom = min(1.0, $y + $bh * 1.1);
+    if ($right - $left < 0.05 || $bottom - $top < 0.05) {
+        return null;
+    }
+    $crop = imagecrop($image, ['x' => (int) round($left * $w), 'y' => (int) round($top * $h),
+        'width' => max(1, (int) round(($right - $left) * $w)), 'height' => max(1, (int) round(($bottom - $top) * $h))]);
+    return $crop instanceof GdImage ? $crop : null;
 }
 
 /** A small WebP (at most 768 px on a side) for the embedding call. */
@@ -259,6 +300,70 @@ function visual_pair_similarity(array $imagesA, array $imagesB, array $vectors):
         }
     }
     return null;
+}
+
+// ------------------------------------------------- learned review hint bar
+
+/**
+ * The AI hint bar from past decisions, each ['similarity' => 0..100,
+ * 'confirmed' => bool]. With fewer than VISUAL_HINT_MIN_EACH confirmed or
+ * rejected pairs, the default VISUAL_HINT_AI. Otherwise the lowest whole
+ * percentage from VISUAL_HINT_LOWEST to VISUAL_HINT_HIGHEST at which at least
+ * VISUAL_HINT_MIN_EACH past pairs reach the bar and at least
+ * VISUAL_HINT_PRECISION of them were confirmed; if no bar does, the default.
+ * Pure, so it is tested without a database (phase3_units HNT-*).
+ */
+function visual_hint_learned(array $decisions): array
+{
+    $confirmed = count(array_filter($decisions, fn ($d) => $d['confirmed']));
+    $rejected = count($decisions) - $confirmed;
+    $out = ['bar' => VISUAL_HINT_AI, 'learned' => false, 'confirmed' => $confirmed, 'rejected' => $rejected];
+    if ($confirmed < VISUAL_HINT_MIN_EACH || $rejected < VISUAL_HINT_MIN_EACH) {
+        return $out;
+    }
+    for ($bar = VISUAL_HINT_LOWEST; $bar <= VISUAL_HINT_HIGHEST; $bar++) {
+        $reached = array_filter($decisions, fn ($d) => $d['similarity'] >= $bar);
+        $yes = count(array_filter($reached, fn ($d) => $d['confirmed']));
+        if (count($reached) >= VISUAL_HINT_MIN_EACH && $yes / count($reached) >= VISUAL_HINT_PRECISION) {
+            return ['bar' => $bar, 'learned' => true] + $out;
+        }
+    }
+    return $out;
+}
+
+/**
+ * The bar in use now, from the last 300 matches a coordinator confirmed or
+ * rejected whose photos already have AI vectors ('dismissed' is left out: it
+ * is also set automatically when a report closes, so it is not a judgement
+ * about the photos). Reads stored vectors only; never calls the AI provider.
+ */
+function visual_hint_bar(): array
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+    $pairs = db()->query(
+        "SELECT lost_report_id, found_report_id, match_status FROM match_claims
+          WHERE match_status IN ('confirmed', 'rejected') ORDER BY updated_at DESC LIMIT 300"
+    )->fetchAll();
+    $decisions = [];
+    if ($pairs !== []) {
+        $reports = array_unique(array_merge(array_column($pairs, 'lost_report_id'), array_column($pairs, 'found_report_id')));
+        $in = implode(',', array_map('intval', $reports));
+        $images = [];
+        foreach (db()->query("SELECT report_id, image_id FROM report_images WHERE is_public = 1 AND report_id IN ({$in})") as $row) {
+            $images[(int) $row['report_id']][] = (int) $row['image_id'];
+        }
+        $vectors = visual_vectors(array_merge([], ...array_values($images)));
+        foreach ($pairs as $p) {
+            $similarity = visual_pair_similarity($images[(int) $p['lost_report_id']] ?? [], $images[(int) $p['found_report_id']] ?? [], $vectors);
+            if ($similarity !== null && $similarity[1] === AI_EMBED_MODEL) {
+                $decisions[] = ['similarity' => (int) round($similarity[0] * 100), 'confirmed' => $p['match_status'] === 'confirmed'];
+            }
+        }
+    }
+    return $cached = visual_hint_learned($decisions);
 }
 
 // ------------------------------------------------------- visual matches
@@ -591,17 +696,25 @@ function visual_triage(int $id, array $report, array $viewer): array
     $visual = visual_matches_for($id, true, (int) $viewer['user_id']);
     // The colour-and-layout descriptor scores unrelated photos of the same
     // kind of animal in the high 80s, so it needs a higher bar before a hint
-    // is worth a coordinator's time. Both bars are first guesses, not tuned
-    // on a dataset (docs/v2/PHASE3.md, evaluation).
+    // is worth a coordinator's time; that bar is a fixed first guess. The AI
+    // bar is learned from coordinators' decisions once there are enough
+    // (visual_hint_bar), and says where it came from.
+    $hint = null;
     foreach ($visual['candidates'] as $c) {
-        $bar = $c['visual_basis'] === 'ai_embedding' ? VISUAL_HINT_AI : VISUAL_HINT_LOCAL;
+        $ai = $c['visual_basis'] === 'ai_embedding';
+        $hint ??= $ai ? visual_hint_bar() : null;
+        $bar = $ai ? $hint['bar'] : VISUAL_HINT_LOCAL;
         if ($c['visual_similarity'] >= $bar) {
+            $source = !$ai ? 'the fixed bar for this comparison'
+                : ($hint['learned'] ? "learned from {$hint['confirmed']} confirmed and {$hint['rejected']} rejected matches"
+                                    : 'the default bar, until coordinators have confirmed and rejected at least ' . VISUAL_HINT_MIN_EACH . ' matches each');
             $flags[] = ['code' => 'strong_visual_match', 'kind' => 'possible_match', 'other_report_id' => $c['report_id'],
                         'why' => "Report #{$c['report_id']} has a visual similarity of {$c['visual_similarity']}% ("
-                            . ($c['visual_basis'] === 'ai_embedding' ? 'AI image comparison' : 'colour and layout, not AI')
-                            . ') and passed the species, type, date and distance checks. Possible match worth human verification.'];
+                            . ($ai ? 'AI image comparison' : 'colour and layout, not AI')
+                            . ") and passed the species, type, date and distance checks. Possible match worth human verification. "
+                            . "Shown at {$bar}% or more: {$source}."];
         }
     }
 
-    return ['report_id' => $id, 'mode' => AI_MODE, 'flags' => $flags, 'visual' => $visual];
+    return ['report_id' => $id, 'mode' => AI_MODE, 'flags' => $flags, 'visual' => $visual, 'hint_bar' => $hint];
 }

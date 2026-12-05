@@ -20,6 +20,15 @@ const SPECIES_OF = { dog: 'dog', cat: 'cat', bird: 'bird' }
 
 let detectorPromise = null
 
+// The best box found in each file, as fractions, so the upload can send it
+// (the server crops to it before comparing photos; migration 020).
+const boxes = new WeakMap()
+
+/** "x,y,width,height" as fractions of the photo, for the best pet seen in it; or null. */
+export function petBoxOf(file) {
+  return (file && boxes.get(file)) ?? null
+}
+
 /** One detector per page load, created on first use. */
 function loadDetector() {
   detectorPromise ??= import('@mediapipe/tasks-vision')
@@ -66,6 +75,11 @@ export async function detectPets(file) {
       })
       .filter((pet) => pet.species)
       .toSorted((a, b) => b.score - a.score)
+    const best = pets[0]?.box
+    if (best) {
+      boxes.set(file, [best.x / bitmap.width, best.y / bitmap.height, best.width / bitmap.width, best.height / bitmap.height]
+        .map((value) => Math.min(1, Math.max(0, value)).toFixed(4)).join(','))
+    }
     return { width: bitmap.width, height: bitmap.height, pets }
   } finally {
     bitmap.close()

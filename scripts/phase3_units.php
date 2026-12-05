@@ -415,6 +415,31 @@ check('HLP-G4', 'An unknown kind or an empty answer is refused',
     help_general_validate(['answer' => 'x', 'kind' => 'diagnosis', 'sources' => []], $ids) === null
     && help_general_validate(['answer' => '', 'kind' => 'general', 'sources' => []], $ids) === null);
 
+// ---- PBX: where the pet is in a photo (migration 020, 5 Dec 2026) ----------
+require_once '/app/api/visual.php';
+check('PBX-1', 'A detector box is kept as four fractions; anything else is dropped, not refused',
+    photo_pet_box('0.1,0.2,0.5,0.6') === '0.1000,0.2000,0.5000,0.6000'
+    && photo_pet_box('') === null && photo_pet_box('0.1,0.2,0.5') === null && photo_pet_box('a,b,c,d') === null
+    && photo_pet_box('0.8,0,0.5,0.5') === null && photo_pet_box('-0.1,0,0.5,0.5') === null && photo_pet_box(['x']) === null);
+$img = imagecreatetruecolor(200, 100);
+$crop = visual_crop($img, ['x' => '0.25', 'y' => '0.2', 'width' => '0.5', 'height' => '0.5']);
+check('PBX-2', 'The crop is the box plus a tenth of it on each side, inside the photo',
+    $crop !== null && imagesx($crop) === 120 && imagesy($crop) === 60, $crop ? imagesx($crop) . 'x' . imagesy($crop) : 'null');
+check('PBX-3', 'No box, or a box under 5% of a side, keeps the whole photo',
+    visual_crop($img, null) === null && visual_crop($img, ['x' => 0, 'y' => 0, 'width' => 0.02, 'height' => 0.5]) === null);
+
+// ---- HNT: the visual hint bar learned from coordinators (5 Dec 2026) -------
+$mk = fn (array $yes, array $no) => array_merge(array_map(fn ($s) => ['similarity' => $s, 'confirmed' => true], $yes),
+                                                 array_map(fn ($s) => ['similarity' => $s, 'confirmed' => false], $no));
+$h = visual_hint_learned($mk([90, 88, 80, 79], [60, 55, 50, 45, 40, 70]));
+check('HNT-1', 'Too few confirmed matches: the default bar, and it says so', $h['bar'] === VISUAL_HINT_AI && $h['learned'] === false);
+$h = visual_hint_learned($mk([92, 88, 81, 78, 77, 76], [74, 60, 55, 50, 45]));
+check('HNT-2', 'Enough decisions: the lowest bar where 4 in 5 reaching it were confirmed', $h['bar'] === 70 && $h['learned'] === true, json_encode($h));
+$h = visual_hint_learned($mk([92, 90, 88, 86, 84], [83, 82, 81, 80, 79]));
+check('HNT-3', 'Look-alikes rejected in the low 80s push the bar up', $h['bar'] === 83 && $h['learned'] === true, json_encode($h));
+$h = visual_hint_learned($mk([60, 58, 55, 50, 45], [99, 98, 97, 96, 70]));
+check('HNT-4', 'If no bar in range is right 4 times in 5, the default stays', $h['bar'] === VISUAL_HINT_AI && $h['learned'] === false, json_encode($h));
+
 // ---- DRA-R: the draft's word rules (found in the live check, 3 Dec 2026) --
 $d1 = ai_draft_rules('May nakita akong brown na aso malapit sa SM Makati, may pulang collar', '2026-12-03');
 $d2 = ai_draft_rules('itim at puting pusa, red harness', '2026-12-03');

@@ -1053,6 +1053,7 @@ function report_add_photos(int $id): never
     }
 
     $altText = $_POST['alt'] ?? [];
+    $petBoxes = $_POST['pet_box'] ?? [];   // from the browser's pet detector; a hint, may be absent
     $accepted = [];
     $written = [];
 
@@ -1095,6 +1096,7 @@ function report_add_photos(int $id): never
         $accepted[] = [
             'bytes' => $clean['bytes'],
             'alt' => blank_to_null(is_string($altText[$i] ?? null) ? $altText[$i] : null),
+            'pet_box' => photo_pet_box(is_array($petBoxes) ? ($petBoxes[$i] ?? null) : null),
         ];
     }
 
@@ -1124,8 +1126,8 @@ function report_add_photos(int $id): never
 
     try {
         $insert = $pdo->prepare(
-            'INSERT INTO report_images (report_id, image_path, alt_text, is_primary_photo, is_public)
-                  VALUES (:report, :path, :alt, :primary, 0)'
+            'INSERT INTO report_images (report_id, image_path, alt_text, pet_box, is_primary_photo, is_public)
+                  VALUES (:report, :path, :alt, :box, :primary, 0)'
         );
         // New photographs: a review of the report before them is stale.
         report_bump_version($id);
@@ -1135,6 +1137,7 @@ function report_add_photos(int $id): never
                 ':report' => $id,
                 ':path' => $photo['filename'],
                 ':alt' => $photo['alt'],
+                ':box' => $photo['pet_box'],
                 // The first photograph on a report that had none becomes the
                 // one shown on cards and in search results.
                 ':primary' => ($already === 0 && $index === 0) ? 1 : 0,

@@ -187,7 +187,13 @@ export function PhotosStep({ values, onChange, isEditing = false, aiOffer = null
             )}
           </ul>
 
-          {petCheck && <PetCheck photo={main} species={values.species} onUseSpecies={chooseSpecies} />}
+          {/* Optional, never required (Kyle, 5 Dec 2026): matching compares every photo
+              of both reports and keeps the closest pair, so another side gives it more to go on. */}
+          {values.photos.length < 3 && !full && (
+            <p className="text-sm text-fg-muted">{t('reportForm.photos.moreAngles')}</p>
+          )}
+
+          {petCheck && <PetCheck photo={main} photos={values.photos} species={values.species} onUseSpecies={chooseSpecies} />}
 
           {aiOffer}
 

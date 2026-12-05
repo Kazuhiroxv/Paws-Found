@@ -231,6 +231,7 @@ export default {
     describeHint: 'Used by screen readers, and helps people scanning quickly.',
     makeMain: 'Make main photo',
     photoNumber: 'photo {number}',
+    moreAngles: 'Optional: one or two more photos from another side (the face, a side view, any marking) give people and the photo comparison more to recognise.',
   },
   review: {
     name: 'Name',

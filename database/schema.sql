@@ -437,6 +437,9 @@ CREATE TABLE report_images (
   -- bytes, and a 64-bit difference hash (hex) for near copies.
   content_sha256  CHAR(64)         NULL,
   phash           CHAR(16)         NULL,
+  -- Migration 020: where the pet is, "x,y,width,height" as fractions, from the
+  -- detector in the reporter's browser. The visual comparison crops to it.
+  pet_box         VARCHAR(40)      NULL,
   uploaded_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   PRIMARY KEY (image_id),
@@ -971,6 +974,7 @@ CREATE TABLE revision_images (
   revision_id       INT UNSIGNED NOT NULL,
   file_name         VARCHAR(64)  NOT NULL,       -- generated: 32 hex characters + .webp
   alt_text          VARCHAR(180)     NULL,
+  pet_box           VARCHAR(40)      NULL,       -- migration 020, as report_images.pet_box
   uploaded_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   PRIMARY KEY (revision_image_id),

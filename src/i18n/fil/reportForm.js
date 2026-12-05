@@ -231,6 +231,7 @@ export default {
     describeHint: 'Ginagamit ng mga screen reader, at nakatutulong sa mga mabilisang tumitingin.',
     makeMain: 'Gawing pangunahing larawan',
     photoNumber: 'larawan {number}',
+    moreAngles: 'Opsyonal: isa o dalawa pang larawan mula sa ibang panig (ang mukha, ang tagiliran, anumang marka) ay nagbibigay ng mas maraming makikilala ng mga tao at ng paghahambing ng larawan.',
   },
   review: {
     name: 'Pangalan',

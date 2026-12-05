@@ -111,7 +111,8 @@ def files(folder):
                save('m-016.sql', current('database/migrations/016_ai_foundation.sql')),
                save('n-017.sql', current('database/migrations/017_push_subscriptions.sql')),
                save('o-018.sql', current('database/migrations/018_saved_searches.sql')),
-               save('p-019.sql', current('database/migrations/019_sms_alerts.sql'))]
+               save('p-019.sql', current('database/migrations/019_sms_alerts.sql')),
+               save('q-020.sql', current('database/migrations/020_photo_pet_box.sql'))]
     upgrade.append(upgrade[-1])
     MIGRATIONS.update(os.path.basename(path) for path in upgrade[2:])
     fresh = [save('e-schema.sql', current('database/schema.sql')),

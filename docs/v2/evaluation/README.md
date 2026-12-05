@@ -195,3 +195,47 @@ designed. For a deployment, the seed photos' vectors are computed once here and 
 after the seed (`scripts/export_seed_vectors.php` writes `database/railway/seed_vectors.sql`),
 because the first visual-match request would otherwise ask for 40 photos at once.
 
+## Visual similarity: cropping to the animal first, 5 December 2026
+
+The same 19 Commons photos, each first cut to the box the site's in-browser pet
+detector draws (`src/utils/petDetector.js`), plus a tenth of the box on each side
+(`visual_crop` in `api/visual.php`). The detector boxed 17 of 19; the other two were
+compared whole. Run with `scripts/visual_photo_check.php <folder> <label> boxes.json`;
+results in `visual-commons-crop-2026-12-05.json`.
+
+| Voyage, 18 queries | Whole photo (4 Dec) | Cropped to the pet (5 Dec) |
+| --- | --- | --- |
+| Top-1 | 12 / 18 | 14 / 18 |
+| Top-3 | 16 / 18 | 17 / 18 |
+| Mean similarity, same animal vs other pairs | 57 vs 39 | 62 vs 43 |
+
+Cropping fixed two of the six misses (barney-10 and gladstone-04 now find their own
+animal) and the one that crossed species (palmerston-02 now lands on another cat
+instead of a dog). The remaining misses are the look-alikes: Barney to Sunny, and
+Palmerston to Gladstone. The local comparison barely moved (top-1 5 to 6), as expected
+for a colour summary.
+
+**What this supports:** on this set, cropping helps and harms nothing, so the site now
+crops each photo to the detector's box before comparing it (migration 020 stores the
+box). **What it does not:** two extra correct answers out of 18 is a small, hand-picked
+sample; the direction is clear, but not the size.
+
+## Visual hint bar learned from coordinators, 5 December 2026
+
+The "strong visual match" hint in a coordinator's review was shown at a fixed 85% AI
+similarity, a first guess. It is now learned from the coordinators' own decisions
+(`visual_hint_learned` / `visual_hint_bar` in `api/visual.php`):
+
+- Only matches a coordinator **confirmed** or **rejected** count, and only where both
+  reports' photos already have AI vectors. "Dismissed" is left out: it is also set
+  automatically when a report closes, so it says nothing about the photos.
+- Until there are at least 5 of each, the bar stays 85%.
+- Then the bar is the lowest whole percentage from 70 to 95 at which at least 5 past
+  pairs reach it and at least 4 in 5 of them were confirmed. If no bar in that range
+  does, it stays 85%.
+- The hint's text says which bar was used and whether it was learned, and from how many
+  decisions. Nothing calls the AI provider for this; it reads stored vectors.
+
+Tested on fixed decision lists (`scripts/phase3_units.php` HNT-1..4). On the seed data
+there is 1 confirmed and 0 rejected pair with vectors, so the default 85% is in use.
+

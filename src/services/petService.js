@@ -11,6 +11,7 @@ import { NotFoundError } from './errors'
 import { apiFetch, apiUrl, assetUrl, queryString } from './api'
 import { photosFromApi, revisionPhotosFromApi } from './reportPhotos'
 import { t } from '@/i18n'
+import { petBoxOf } from '@/utils/petDetector'
 import { errorText } from '@/i18n/apiErrors'
 
 /**
@@ -315,6 +316,9 @@ export async function uploadReportPhotos(reportId, photos = []) {
     form.append('photos[]', photo.file)
     // Sent in step with the files, so the server can pair them up.
     form.append('alt[]', photo.alt ?? '')
+    // Where the pet is, if the photo step's detector found one: the photo
+    // comparison crops to it. Empty when it did not run.
+    form.append('pet_box[]', petBoxOf(photo.file) ?? '')
   }
 
   const payload = await apiFetch(`/reports/${reportId}/photos`, {
